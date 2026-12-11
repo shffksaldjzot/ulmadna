@@ -3,6 +3,8 @@ postNo: 358
 title: "레미탈 1포 무게 — 25kg·40kg 포대별 바를 수 있는 면적과 필요 포 수 계산"
 description: "레미탈 1포 무게는 25kg·40kg 두 가지. 18mm 기준 40kg 1포는 약 1.3㎡, 두께별 면적표와 평형별 필요 포 수, 파렛트 무게까지 계산법 정리."
 date: "2026-11-04"
+updated: "2026-12-11"
+boosted: "2026-12-11"
 thumbnail: "/blog/remital-bag-weight-coverage/hero.jpg"
 tags: ["레미탈 1포 무게", "레미탈 1포 면적", "레미탈 한포 몇키로", "레미탈 소요량", "레미탈 25kg 40kg", "미장 자재 계산", "셀프 인테리어"]
 faq:
