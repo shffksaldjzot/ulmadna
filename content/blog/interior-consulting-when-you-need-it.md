@@ -177,6 +177,11 @@ draft: true
 - 현관 옆방 입구 벽면 꺾임 ±15mm
 - 욕실 도막방수 미비
 
+![샷시 옆에 줄자를 세우고 레이저 선으로 수직 오차를 재는 장면](/blog/yeouido-jangmi-apartment-remodeling-consulting/01.jpg)
+*레이저와 줄자로 샷시 오차를 잰다. 눈으로는 안 보이는 7mm다.*
+
+전체 과정은 [여의도 장미아파트 컨설팅 기록](/blog/yeouido-jangmi-apartment-remodeling-consulting)에 있습니다.
+
 **견적서 검토: 도면 기준으로 물량을 직접 산출**
 
 도면과 3D 자료를 기준으로 공정별 물량을 다시 계산해 견적서와 대조했습니다. 도배가 대표 예입니다.
@@ -231,6 +236,11 @@ SK리더스뷰 남산 사례입니다. 입주 5개월 만에 안방 욕실 벽�
 - 관리사무소(방재실)에서 세대 스프링클러 도면을 받아 모든 헤드 위치를 현장과 대조하는 전수 조사
 - 화재감지기도 같은 방식으로 전수 조사, 보고서가 나오기 전에는 입주하지 않을 것을 권고
 
+
+![벽 하부만 철거하고 상부 마감을 남긴 방](/blog/sk-leadersview-namsan-leak-rebuild-inspection/05.jpg)
+*철거 셋째 날. 벽 하부만 뜯고 위쪽은 남겼다. 이 자리가 최종 점검에서 단차로 돌아왔다.*
+
+회차별 기록은 [SK리더스뷰 남산 재시공 감리 기록](/blog/sk-leadersview-namsan-leak-rebuild-inspection)에 있습니다.
 
 **전형적인 재시공 하자 패턴**
 
