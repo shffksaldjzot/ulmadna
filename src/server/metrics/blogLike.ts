@@ -39,7 +39,9 @@ export function cleanSlug(slug: string): string {
 export const getCachedPostTotals = unstable_cache(
   async (slug: string) => readPostTotals(cleanSlug(slug)),
   ['metrics-post-totals-v1'],
-  { revalidate: 3600 },
+  // [비용 — 2026-12-14] 1시간 → 하루. 봇이 글 ~400편을 매시간 다시 그리게 해 ISR 쓰기 하루 ~3.7만 회였음.
+  //   조회수 숫자는 하루 한 번 바뀜. 좋아요는 위 revalidatePath 로 즉시 반영.
+  { revalidate: 86400 },
 );
 
 /** 이 글의 현재 좋아요 수 (옛 GET /api/blog/like 호환용). 실패·없음이면 0 */

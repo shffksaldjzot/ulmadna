@@ -77,5 +77,18 @@ export function middleware(request: NextRequest) {
 export const config = {
   // 2026-10-27: /admin 보호 + 모든 화면 주소에서 유입 쿠키 심기.
   // API·Next 내부 파일·이미지·확장자 있는 파일(robots.txt 등)은 미들웨어를 안 거친다.
-  matcher: ['/((?!api/|_next/|favicon\\.ico|.*\\..*).*)'],
+  // [비용 — 2026-12-14] 미리 불러오기·화면 조각(RSC) 요청은 유입 쿠키를 안 심으므로 미들웨어를 아예 건너뛴다
+  //   (함수 실행 하루 약 5만 회의 큰 몫). 단 /admin·/partner 가드는 어떤 요청이든 항상 거친다.
+  matcher: [
+    '/admin',
+    '/admin/:path*',
+    '/partner/:path*',
+    {
+      source: '/((?!api/|_next/|favicon\\.ico|.*\\..*).*)',
+      missing: [
+        { type: 'header', key: 'rsc' },
+        { type: 'header', key: 'next-router-prefetch' },
+      ],
+    },
+  ],
 };
