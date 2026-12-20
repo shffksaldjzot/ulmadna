@@ -83,7 +83,7 @@ boosted: "2026-12-10"
 - **자석 부착식 DIY 방충망**: 1만~2만원대, 혼자 10분이면 설치. 철재 프레임이 아니면 고정력이 약하고 바람에 펄럭일 수 있습니다.
 - **맞춤 주름 방충망**: 접었다 폈다 하는 방식으로 약 10만~20만원. 전문 시공이 필요하지만 에어컨 안 쓰는 계절엔 접어둘 수 있고 비둘기 차단에도 유리합니다.
 
-방충망 종류별 통풍·가격 차이는 [미세방충망 vs 블랙스텐 vs 펫방충망 비교](/blog/screen-mesh-type-comparison-fine-vs-blacksten-vs-pet)에서 자세히 정리했습니다. 에어컨 설치 자체가 고민이라면 [시스템에어컨 비용](/blog/system-aircon-cost) 글도 참고하세요.
+일반 창문 방충망까지 바꿀 계획이라면 [방충망 교체 비용](/blog/window-screen-replacement-cost)도 같이 보시고, 방충망 종류별 통풍·가격 차이는 [미세방충망 vs 블랙스텐 vs 펫방충망 비교](/blog/screen-mesh-type-comparison-fine-vs-blacksten-vs-pet)에서 자세히 정리했습니다. 에어컨 설치 자체가 고민이라면 [시스템에어컨 비용](/blog/system-aircon-cost) 글도 참고하세요.
 
 ## 견적 받을 때 이렇게 물어보세요
 
