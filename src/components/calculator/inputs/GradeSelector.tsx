@@ -1,30 +1,26 @@
 'use client';
 
-import type { Grade } from '@/types/calculator';
+// 등급 단추(기본·중급·고급)
+// 2026년 12월 22일: 근거 없는 "평당 60~120만원" 같은 가격대 문구를 뺐다.
+//   등급을 누르면 등급을 따르는 선택(바닥재·방문·벽지·욕실 사양·상판·창호 등급)만 바뀐다.
+//   어떤 선택으로 바뀌는지는 단가표(byGrade)에서 읽어 보여 준다. 사용자가 직접 고른 선택은 그대로 남는다.
+import type { Grade } from '@/lib/calc-v2/types';
+import { pricebook } from '@/lib/calc-v2/pricebook';
 
-const OPTIONS: { value: Grade; label: string; desc: string; priceRange: string; examples: string }[] = [
-  {
-    value: 'basic',
-    label: '기본 (가성비)',
-    desc: '깔끔하게, 비용은 최소로',
-    priceRange: '평당 60~120만원',
-    examples: '합지벽지 · 장판 · 국산 보급형 도기',
-  },
-  {
-    value: 'mid',
-    label: '중급 (대중적)',
-    desc: '대부분의 아파트가 이 정도 해요',
-    priceRange: '평당 100~180만원',
-    examples: '실크벽지 · 강마루 · 대림 도기',
-  },
-  {
-    value: 'premium',
-    label: '고급 (프리미엄)',
-    desc: '인테리어 디자인 사무실 급',
-    priceRange: '평당 150~300만원',
-    examples: '수입벽지 · 원목마루 · 아메리칸스탠다드',
-  },
-];
+const LABELS: Record<Grade, string> = { basic: '기본', mid: '중급', premium: '고급' };
+/** 등급 단추 아래에 예시로 보여 줄 묶음(바닥재·벽지·욕실)과 앞에 붙일 말 */
+const EXAMPLE_GROUPS: [string, string][] = [['flooring', ''], ['wallpaper', ''], ['bathroom', '욕실 ']];
+
+function examples(grade: Grade): string {
+  return EXAMPLE_GROUPS.map(([id, prefix]) => {
+    const c = pricebook.groups.find(g => g.id === id)?.choice;
+    const optId = c?.byGrade?.[grade];
+    const label = c?.options.find(o => o.id === optId)?.label;
+    return label ? `${prefix}${label}` : null;
+  })
+    .filter(Boolean)
+    .join(' · ');
+}
 
 interface GradeSelectorProps {
   value: Grade;
@@ -35,36 +31,27 @@ export default function GradeSelector({ value, onChange }: GradeSelectorProps) {
   return (
     <div>
       <h3 className="text-sm font-semibold text-brown mb-2">어떤 느낌으로 하고 싶으세요?</h3>
-      <div className="flex flex-col gap-2">
-        {OPTIONS.map(opt => (
-          <button
-            key={opt.value}
-            onClick={() => onChange(opt.value)}
-            // 활성 칩 채움은 강조색(accent) — 갈색은 글자 전용
-            className={`w-full px-4 py-3 rounded-lg text-left transition-all
-              ${value === opt.value
-                ? 'bg-accent text-white shadow-md ring-2 ring-gold/40'
-                : 'bg-white text-gray-700 border border-gray-200 hover:border-gold'
+      <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="등급">
+        {(Object.keys(LABELS) as Grade[]).map(g => {
+          const active = value === g;
+          return (
+            <button
+              key={g}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              onClick={() => onChange(g)}
+              // 활성 칩 채움은 강조색(accent) — 갈색은 글자 전용
+              className={`px-2 py-3 rounded-lg text-center transition-all ${
+                active ? 'bg-accent text-white shadow-md' : 'bg-white text-gray-700 border border-gray-200 hover:border-gold'
               }`}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold">{opt.label}</span>
-              <span className={`text-xs font-medium ${value === opt.value ? 'text-gold' : 'text-gold/70'}`}>
-                {opt.priceRange}
-              </span>
-            </div>
-            <div className={`text-xs mt-0.5 ${value === opt.value ? 'text-cream/80' : 'text-gray-500'}`}>
-              {opt.desc}
-            </div>
-            <div className={`text-xs mt-1 ${value === opt.value ? 'text-cream/60' : 'text-gray-400'}`}>
-              {opt.examples}
-            </div>
-          </button>
-        ))}
+            >
+              <span className="block text-sm font-semibold">{LABELS[g]}</span>
+              <span className={`block text-[10px] leading-snug mt-1 ${active ? 'text-white/75' : 'text-gray-400'}`}>{examples(g)}</span>
+            </button>
+          );
+        })}
       </div>
-      <p className="text-[10px] text-gray-400 mt-2 leading-relaxed">
-        등급을 선택하면 모든 공정의 기본 자재가 설정됩니다. 공정별로 개별 변경도 가능해요.
-      </p>
     </div>
   );
 }

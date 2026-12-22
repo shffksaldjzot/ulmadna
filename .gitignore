@@ -50,3 +50,7 @@ output/playwright/
 _captures/
 check-live-result.json
 v2 data/
+
+# 단가표 생성기의 중간 산출물(후보 파일·표·변환한 엔진 코드)
+/scripts/calc-pricebook/out/
+__pycache__/

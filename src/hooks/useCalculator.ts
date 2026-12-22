@@ -1,53 +1,62 @@
 /**
- * v4 계산기 상태 관리 훅
- * - 아이템별 개별 선택 지원
- * - 등급/평수/유형 변경 → 자동 재계산
- * - localStorage 자동 저장/복원
+ * 홈 견적 계산기 상태 관리 훅 (v2 엔진)
+ * - 평형·연식·등급·묶음별 선택이 바뀔 때마다 다시 계산
+ * - 브라우저에 자동 저장/복원 (예전 구조로 저장된 값은 새 구조로 바꿔서 연다)
+ *
+ * 2026년 12월 22일: 계산 엔진을 src/lib/calc-v2 로 교체(실제 견적 기준 단가표, 묶음 16개).
  */
 
 'use client';
 
 import { useReducer, useEffect, useRef } from 'react';
-import type { CalculatorInput, CalculatorOutput, CalculatorAction } from '@/types/calculator';
+import type { EstimateAction, EstimateInput, EstimateOutput } from '@/lib/calc-v2/types';
 import {
+  applyArea,
+  applyGrade,
+  applyHousingType,
   calculate,
   createDefaultInput,
-  applyGradeChange,
-  applyAreaChange,
-  applyHousingTypeChange,
-  enableDefaultProcesses,
-} from '@/lib/calculator';
+  setChoice,
+  setExtra,
+  setQty,
+  toggleGroup,
+} from '@/lib/calc-v2/engine';
+import { normalizeInput } from '@/lib/calc-v2/migrate';
 
-const STORAGE_KEY = 'ulmadna-v4-input';
+/** 자동 저장 키(새 구조) */
+export const STORAGE_KEY = 'ulmadna-v5-input';
+/** 예전 구조 자동 저장 키 — 처음 한 번 읽어서 새 구조로 옮긴 뒤 지운다 */
+const LEGACY_STORAGE_KEY = 'ulmadna-v4-input';
 const HISTORY_KEY = 'ulmadna-history';
 
 interface CalculatorState {
-  input: CalculatorInput;
-  output: CalculatorOutput;
+  input: EstimateInput;
+  output: EstimateOutput;
 }
 
-function loadSavedInput(): CalculatorInput | null {
+function loadSavedInput(): EstimateInput | null {
   if (typeof window === 'undefined') return null;
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (!saved) return null;
-    const parsed = JSON.parse(saved) as CalculatorInput;
-    // Validate v4 structure: check first process has itemSelections
-    if (parsed.processes?.[0] && !('itemSelections' in parsed.processes[0])) {
-      return null; // old v3 format, discard
+    if (saved) return normalizeInput(JSON.parse(saved));
+    // 예전 구조로 저장돼 있던 값: 새 구조로 바꿔서 열고, 예전 키는 지운다
+    const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
+    if (legacy) {
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
+      return normalizeInput(JSON.parse(legacy));
     }
-    return parsed;
+    return null;
   } catch {
     return null;
   }
 }
 
-function saveInput(input: CalculatorInput) {
+function saveInput(input: EstimateInput) {
   if (typeof window === 'undefined') return;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(input));
   } catch {
-    // ignore
+    // 저장 공간이 없거나 막혀 있으면 조용히 넘어간다
   }
 }
 
@@ -59,9 +68,11 @@ export interface HistorySnapshot {
   total: number;
   perPyeong: number;
   processes: { id: string; name: string; amount: number }[];
+  /** 계산 기준 판 번호. 2 = 실제 견적 기준 단가표(부가세 별도, 예비비 없음). 없으면 예전 기준(이윤·예비비 포함) */
+  basis?: number;
 }
 
-function saveHistory(output: CalculatorOutput, input: CalculatorInput) {
+function saveHistory(output: EstimateOutput, input: EstimateInput) {
   if (typeof window === 'undefined') return;
   if (output.total <= 0) return;
   try {
@@ -74,13 +85,14 @@ function saveHistory(output: CalculatorOutput, input: CalculatorInput) {
       total: output.total,
       perPyeong: output.perPyeong,
       processes: output.processes.map(p => ({ id: p.id, name: p.name, amount: p.amount })),
+      basis: 2,
     };
-    // Keep only last 3, avoid duplicates within 5 seconds
+    // 최근 3개만 남기고, 5초 안에 겹치는 기록은 하나로 본다
     const filtered = existing.filter(h => Math.abs(h.timestamp - snapshot.timestamp) > 5000);
     const updated = [snapshot, ...filtered].slice(0, 3);
     localStorage.setItem(HISTORY_KEY, JSON.stringify(updated));
   } catch {
-    // ignore
+    // 무시
   }
 }
 
@@ -92,161 +104,40 @@ const initialState: CalculatorState = {
   output: defaultOutput,
 };
 
-function calculatorReducer(state: CalculatorState, action: CalculatorAction): CalculatorState {
-  let newInput: CalculatorInput;
-
+function calculatorReducer(state: CalculatorState, action: EstimateAction): CalculatorState {
+  let next: EstimateInput;
   switch (action.type) {
-    case 'SET_AREA': {
-      newInput = applyAreaChange(state.input, action.payload);
-      if (state.input.basic.area === 0 && action.payload > 0) {
-        newInput = enableDefaultProcesses(newInput);
-      }
+    case 'SET_AREA':
+      next = applyArea(state.input, action.payload);
       break;
-    }
-
     case 'SET_HOUSING_TYPE':
-      newInput = applyHousingTypeChange(state.input, action.payload);
+      next = applyHousingType(state.input, action.payload);
       break;
-
     case 'SET_GRADE':
-      newInput = applyGradeChange(state.input, action.payload);
+      next = applyGrade(state.input, action.payload);
       break;
-
-    case 'SET_CONTINGENCY_RATE':
-      newInput = {
-        ...state.input,
-        basic: { ...state.input.basic, contingencyRate: action.payload },
-      };
+    case 'TOGGLE_GROUP':
+      next = toggleGroup(state.input, action.payload);
       break;
-
-    case 'SET_MARGIN_RATE':
-      newInput = {
-        ...state.input,
-        basic: { ...state.input.basic, marginRate: action.payload },
-      };
+    case 'SET_CHOICE':
+      next = setChoice(state.input, action.payload.groupId, action.payload.choice);
       break;
-
-    case 'TOGGLE_PROCESS':
-      newInput = {
-        ...state.input,
-        processes: state.input.processes.map(p =>
-          p.id === action.payload ? { ...p, enabled: !p.enabled } : p
-        ),
-      };
+    case 'SET_QTY':
+      next = setQty(state.input, action.payload.groupId, action.payload.qtyId, action.payload.value);
       break;
-
-    case 'SET_PROCESS_COUNT': {
-      const { processId, count } = action.payload;
-      newInput = {
-        ...state.input,
-        processes: state.input.processes.map(p =>
-          p.id === processId ? { ...p, count } : p
-        ),
-      };
+    case 'SET_EXTRA':
+      next = setExtra(state.input, action.payload.groupId, action.payload.extraId, action.payload.on);
       break;
-    }
-
-    case 'SET_ITEM_SELECTION': {
-      const { processId, itemId, grade } = action.payload;
-      newInput = {
-        ...state.input,
-        processes: state.input.processes.map(p =>
-          p.id === processId
-            ? { ...p, itemSelections: { ...p.itemSelections, [itemId]: grade } }
-            : p
-        ),
-      };
-      break;
-    }
-
-    case 'SET_ITEM_TOGGLE': {
-      const { processId, itemId, enabled } = action.payload;
-      newInput = {
-        ...state.input,
-        processes: state.input.processes.map(p =>
-          p.id === processId
-            ? { ...p, itemToggles: { ...p.itemToggles, [itemId]: enabled } }
-            : p
-        ),
-      };
-      break;
-    }
-
-    case 'SET_ITEM_COUNT': {
-      const { processId, itemId, count } = action.payload;
-      newInput = {
-        ...state.input,
-        processes: state.input.processes.map(p =>
-          p.id === processId
-            ? { ...p, itemCounts: { ...p.itemCounts, [itemId]: count } }
-            : p
-        ),
-      };
-      break;
-    }
-
-    case 'SET_DIMENSION': {
-      const { processId, key, value } = action.payload;
-      newInput = {
-        ...state.input,
-        processes: state.input.processes.map(p =>
-          p.id === processId
-            ? { ...p, dimensions: { ...p.dimensions, [key]: value } }
-            : p
-        ),
-      };
-      break;
-    }
-
-    case 'SET_CEILING_INCLUDED': {
-      const { processId, included } = action.payload;
-      newInput = {
-        ...state.input,
-        processes: state.input.processes.map(p =>
-          p.id === processId ? { ...p, ceilingIncluded: included } : p
-        ),
-      };
-      break;
-    }
-
-    case 'SET_DEMOLITION_INCLUDED': {
-      const { processId, included } = action.payload;
-      newInput = {
-        ...state.input,
-        processes: state.input.processes.map(p =>
-          p.id === processId ? { ...p, demolitionIncluded: included } : p
-        ),
-      };
-      break;
-    }
-
-    case 'SET_EXTRA_TOGGLE': {
-      const { processId, extraName, enabled } = action.payload;
-      newInput = {
-        ...state.input,
-        processes: state.input.processes.map(p =>
-          p.id === processId
-            ? { ...p, extraToggles: { ...p.extraToggles, [extraName]: enabled } }
-            : p
-        ),
-      };
-      break;
-    }
-
     case 'LOAD_INPUT':
-      newInput = action.payload;
+      next = action.payload;
       break;
-
     case 'RESET':
-      newInput = createDefaultInput('mid');
+      next = createDefaultInput('mid');
       break;
-
     default:
       return state;
   }
-
-  const newOutput = calculate(newInput);
-  return { input: newInput, output: newOutput };
+  return { input: next, output: calculate(next) };
 }
 
 export function useCalculator() {
@@ -256,11 +147,8 @@ export function useCalculator() {
   useEffect(() => {
     if (initialized.current) return;
     initialized.current = true;
-
     const saved = loadSavedInput();
-    if (saved) {
-      dispatch({ type: 'LOAD_INPUT', payload: saved });
-    }
+    if (saved) dispatch({ type: 'LOAD_INPUT', payload: saved });
   }, []);
 
   useEffect(() => {

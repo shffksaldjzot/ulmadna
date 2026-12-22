@@ -10,6 +10,7 @@ import { useRouter } from 'next/navigation';
 import SiteHeader from '@/components/layout/SiteHeader';
 import SiteFooter from '@/components/layout/SiteFooter';
 import Container from '@/components/layout/Container';
+import { STORAGE_KEY } from '@/hooks/useCalculator';
 
 interface SavedEstimate {
   id: string;
@@ -20,7 +21,9 @@ interface SavedEstimate {
       grade: string;
       housingType: string;
     };
-    processes: unknown[];
+    // 예전 저장분은 processes(공정 21개), 새 저장분은 groups(묶음 16개)를 갖는다
+    processes?: unknown[];
+    groups?: unknown[];
   };
   output: {
     total: number;
@@ -81,7 +84,8 @@ export default function MyEstimatesPage() {
   }
 
   function handleLoad(estimate: SavedEstimate) {
-    localStorage.setItem('ulmadna-v4-input', JSON.stringify(estimate.input));
+    // 저장 당시 구조(예전 v4 또는 새 v5) 그대로 넣어 두면, 홈 계산기가 열 때 새 구조로 바꿔서 읽는다(src/lib/calc-v2/migrate.ts)
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(estimate.input));
     router.push('/');
   }
 
@@ -165,6 +169,11 @@ export default function MyEstimatesPage() {
                   평당 {Math.round(est.output.perPyeong / 10000).toLocaleString()}만원
                 </span>
               </div>
+              {/* 2026-12-22: 계산 기준이 바뀌기 전에 저장한 견적(공정 21개 구조)은 저장 당시 금액을 그대로 보여 주고,
+                  불러오면 새 기준으로 다시 계산된다는 것을 알려 준다 */}
+              {Array.isArray(est.input.processes) && (
+                <p className="t-sub text-ink-2 -mt-2 mb-4">예전 기준 금액(이윤·예비비 포함) · 불러오면 새 기준으로 다시 계산돼요</p>
+              )}
 
               <div className="flex gap-2">
                 <button

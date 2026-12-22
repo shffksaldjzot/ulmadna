@@ -92,14 +92,14 @@ describe("detectPostProcess — 판정 순서", () => {
 });
 
 describe("PROCESS_LABELS — 홈 공정 묶음과 글자 일치", () => {
-  it("ProcessToggles.tsx 의 라벨 13개와 같다", () => {
-    const src = fs.readFileSync(
-      path.join(process.cwd(), "src/components/calculator/inputs/ProcessToggles.tsx"),
-      "utf8",
-    );
-    const block = src.slice(src.indexOf("PROCESS_GROUPS"), src.indexOf("];", src.indexOf("PROCESS_GROUPS")));
-    const labels = [...block.matchAll(/label:\s*'([^']+)'/g)].map((m) => m[1]);
-    expect(labels).toEqual([...PROCESS_LABELS]);
+  // 2026년 12월 22일: 홈 계산기 공정 목록이 단가표(src/data/calc-v2/pricebook.json)로 옮겨 갔다.
+  // 묶음은 16개로 새로 나눴지만, 광고주 매칭에 쓰는 이름(adGroup)은 예전 라벨 13개를 그대로 쓴다.
+  it("단가표의 광고 묶음 이름(adGroup)이 라벨 13개와 같다", () => {
+    const book = JSON.parse(
+      fs.readFileSync(path.join(process.cwd(), "src/data/calc-v2/pricebook.json"), "utf8"),
+    ) as { groups: { adGroup: string }[] };
+    const labels = new Set(book.groups.map((g) => g.adGroup));
+    expect([...labels].sort()).toEqual([...PROCESS_LABELS].sort());
   });
 });
 
