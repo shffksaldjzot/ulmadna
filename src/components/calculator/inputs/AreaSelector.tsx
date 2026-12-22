@@ -13,6 +13,10 @@ const PRESET_AREAS = [
   { pyeong: 45, label: '45평', sub: '114타입', badge: null },
 ];
 
+// 직접입력 허용 범위(평)
+const MIN_AREA = 10;
+const MAX_AREA = 80;
+
 interface AreaSelectorProps {
   value: number;
   onChange: (area: number) => void;
@@ -33,10 +37,18 @@ export default function AreaSelector({ value, onChange }: AreaSelectorProps) {
 
   const handleCustomSubmit = () => {
     const v = parseInt(customValue) || 0;
-    if (v >= 10 && v <= 80) {
+    if (v >= MIN_AREA && v <= MAX_AREA) {
       onChange(v);
     }
+    // 범위 밖(10평 미만 등)이면 조용히 무시하고 예전 값을 둔다
     setEditing(false);
+  };
+
+  // 숫자만, 두 자리까지, 80 넘는 값은 입력 자체를 받지 않는다(조용히 막음)
+  const handleCustomChange = (raw: string) => {
+    const digits = raw.replace(/\D/g, '').slice(0, 2);
+    if (digits && Number(digits) > MAX_AREA) return;
+    setCustomValue(digits);
   };
 
   const showCustom = !isPreset && value > 0;
@@ -68,39 +80,51 @@ export default function AreaSelector({ value, onChange }: AreaSelectorProps) {
           </button>
         ))}
 
-        {/* 직접입력: 인라인 변환 */}
-        {editing ? (
-          <div className="flex items-center gap-1 px-2 py-1.5 rounded-lg border-2 border-gold bg-white min-w-[85px]">
-            <input
-              ref={inputRef}
-              type="number"
-              min={10}
-              max={80}
-              value={customValue}
-              onChange={e => setCustomValue(e.target.value)}
-              onKeyDown={e => { if (e.key === 'Enter') handleCustomSubmit(); if (e.key === 'Escape') setEditing(false); }}
-              onBlur={handleCustomSubmit}
-              className="w-12 text-sm font-medium text-brown text-center outline-none bg-transparent"
-              placeholder="평"
-            />
-            <span className="text-xs text-gray-400">평</span>
-          </div>
-        ) : (
+        {/* 직접입력 — 2026-12-22 수리: 누르면 단추 자리(같은 줄·같은 크기)에 입력 칸이 겹쳐 뜬다.
+            예전에는 단추보다 넓은 상자(min-w 85px·두꺼운 테두리)로 바뀌어 아랫줄로 떨어지고,
+            type=number 기본 위아래 화살표가 좁은 칸을 차지해 숫자·안내 글자가 겹쳐 보였다.
+            → 단추는 자리를 지키도록 그대로 두고(보이지 않게) 같은 크기 칸을 위에 겹친다. 화살표 없는 text + inputMode=numeric. */}
+        <div className="relative min-w-[70px]">
           <button
+            type="button"
             onClick={() => { setEditing(true); setCustomValue(showCustom ? String(value) : ''); }}
+            tabIndex={editing ? -1 : 0}
+            aria-hidden={editing || undefined}
             // 직접입력 활성 상태도 동일하게 강조색(accent) 채움
-            className={`px-3 py-2 rounded-lg text-center transition-all min-w-[70px]
+            className={`w-full h-full px-3 py-2 rounded-lg text-center transition-all
+              ${editing ? 'invisible' : ''}
               ${showCustom
                 ? 'bg-accent text-white shadow-md'
                 : 'bg-white text-gray-700 border border-gray-200 hover:border-gold'
               }`}
           >
-            <div className="text-sm font-medium">{showCustom ? `${value}평` : '직접입력'}</div>
-            {showCustom && (
-              <div className="text-[10px] text-cream/70">공급평</div>
-            )}
+            <div className="text-sm font-medium whitespace-nowrap">{showCustom ? `${value}평` : '직접입력'}</div>
+            {/* 둘째 줄: 고른 뒤엔 "공급평", 고르기 전엔 자리만 차지(다른 평형 단추와 높이를 맞춘다 — 줄이 넘어가 혼자 있을 때도) */}
+            <div className={`text-[10px] ${showCustom ? 'text-cream/70' : 'invisible'}`} aria-hidden={!showCustom || undefined}>공급평</div>
           </button>
-        )}
+          {editing && (
+            <label className="absolute inset-0 flex flex-col items-center justify-center rounded-lg border border-accent bg-white ring-2 ring-accent/20 cursor-text">
+              <span className="flex items-baseline justify-center gap-0.5">
+                <input
+                  ref={inputRef}
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  autoComplete="off"
+                  maxLength={2}
+                  aria-label={`평형 직접입력(${MIN_AREA}~${MAX_AREA}평)`}
+                  value={customValue}
+                  onChange={e => handleCustomChange(e.target.value)}
+                  onKeyDown={e => { if (e.key === 'Enter') handleCustomSubmit(); if (e.key === 'Escape') setEditing(false); }}
+                  onBlur={handleCustomSubmit}
+                  className="w-[2.2ch] p-0 text-sm font-semibold text-brown text-center outline-none bg-transparent tabular-nums"
+                />
+                <span className="text-[11px] text-gray-400">평</span>
+              </span>
+              <span className="text-[10px] text-gray-300 leading-tight tabular-nums">{MIN_AREA}~{MAX_AREA}</span>
+            </label>
+          )}
+        </div>
       </div>
     </div>
   );
