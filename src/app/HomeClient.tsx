@@ -1,7 +1,7 @@
 'use client';
 // 2026-12-22: 견적 계산기 아래(첫 화면 밖)에 도토리 인테리어 컨설팅 배너(전국 고정 슬롯 AD-N) 1개 추가.
 //   형아 지시 "컨설팅 배너·광고 띄워라" — 예전엔 홈에 없었다. 지역 광고(AD-H·AD-F, 스위치 꺼짐)와 별개.
-// 2026-12-22: 통계 칸 "실제 견적서 분석" 숫자 옆에 오늘 증가분(estimateDelta)을 작게 "▲ 5"로 표시(0이면 안 보임).
+// 2026-12-22: 통계 칸 "실제 견적서 분석" 숫자 옆에 오늘 증가분(estimateDelta)을 강조색 "▲5"로 숫자와 같은 줄·아래선에 표시(0이면 안 보임).
 //   형아 확정(10-03) 규칙 "매일 갱신 + 증가 표시"를 지킴. 설명 글자는 늘리지 않는다.
 
 import { useEffect, useState } from 'react';
@@ -168,13 +168,20 @@ export default function HomeClient({ estimateCount, estimateDelta = 0 }: { estim
         </Container>
 
         {/* 통계 */}
-        <Container className="max-lg:px-0 mt-12 flex justify-center gap-7 lg:gap-20">
+        <Container className="max-lg:px-0 mt-12 flex justify-center gap-4 sm:gap-7 lg:gap-20">
           <div className="text-center">
-            <p className="relative text-2xl sm:text-3xl font-bold text-brown whitespace-nowrap">
-              <CountUp value={estimateCount} suffix="건+" />
-              {/* 오늘 증가분 — 숫자 줄 높이·가운데 정렬을 흔들지 않게 오른쪽 위에 떠 있게 둔다 */}
+            {/* 오늘 증가분 — 숫자 바로 오른쪽 같은 줄, 글자 아래선(baseline)에 맞춘 강조색 "▲N"(간격 7px, 숫자 절반 크기).
+                PC: 왼쪽에 같은 폭의 보이지 않는 짝을 둬서 숫자가 칸 가운데 그대로.
+                휴대폰: 짝을 두면 360px 폭에서 칸 3개가 넘쳐서, 숫자+▲N을 한 덩어리로 가운데 정렬(칸 사이 16px) */}
+            <p className="inline-flex items-baseline gap-[7px] text-2xl sm:text-3xl font-bold text-brown whitespace-nowrap">
               {estimateDelta > 0 && (
-                <span className="absolute left-full top-0 ml-1 text-[11px] sm:text-xs font-semibold text-amber leading-none tabular-nums" aria-label={`오늘 ${estimateDelta}건 증가`}>
+                <span aria-hidden="true" className="hidden sm:inline invisible text-xs sm:text-base font-bold leading-none tabular-nums">
+                  ▲{estimateDelta.toLocaleString()}
+                </span>
+              )}
+              <CountUp value={estimateCount} suffix="건+" />
+              {estimateDelta > 0 && (
+                <span className="text-xs sm:text-base font-bold text-accent leading-none tabular-nums" aria-label={`오늘 ${estimateDelta}건 증가`}>
                   ▲{estimateDelta.toLocaleString()}
                 </span>
               )}

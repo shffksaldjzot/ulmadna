@@ -72,7 +72,7 @@ export default async function AskListPage() {
               <b><CountUp value={estimateCount.shown} suffix="건+" /></b>
               {/* 2026-12-22: 오늘 증가분은 홈과 같은 값(getEstimateCount.delta, 1시간 캐시)으로 — 늘었을 때만 "▲ 5" */}
               {estimateCount.delta > 0 && (
-                <span className="tick" aria-label={`오늘 ${estimateCount.delta}건 증가`}>▲ {estimateCount.delta.toLocaleString()}</span>
+                <span className="tick" aria-label={`오늘 ${estimateCount.delta}건 증가`}>▲{estimateCount.delta.toLocaleString()}</span>
               )}
             </div>
             <p className="line">
