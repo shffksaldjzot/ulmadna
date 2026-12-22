@@ -9,6 +9,7 @@
 //       → 모바일 떠 있는 "+ 질문하기", PC는 제목 오른쪽 + 목록 위 단추
 //       → PC 오른쪽: "왜 얼마드나 AI인가" · 많이 본 질문 5
 // 작성일: 2026년 10월 03일
+// 2026-12-22: 빅데이터 숫자 옆 증가 표시를 홈과 같은 값으로 통일 — 늘었을 때만 "▲ 5", 줄어든 표시·"어제 대비" 글자는 뺌.
 // ──────────────────────────────────────────────
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -68,18 +69,17 @@ export default async function AskListPage() {
           <section className="why" aria-label="오늘 기준 빅데이터">
             <div className="big">
               <small>오늘 기준 빅데이터 견적서</small>
-              <b><CountUp value={estimateCount} suffix="건+" /></b>
-              {stats.delta != null && stats.delta !== 0 && (
-                <span className="tick">
-                  {stats.delta > 0 ? `▲ +${stats.delta.toLocaleString()}` : `▼ ${stats.delta.toLocaleString()}`} <small>어제 대비</small>
-                </span>
+              <b><CountUp value={estimateCount.shown} suffix="건+" /></b>
+              {/* 2026-12-22: 오늘 증가분은 홈과 같은 값(getEstimateCount.delta, 1시간 캐시)으로 — 늘었을 때만 "▲ 5" */}
+              {estimateCount.delta > 0 && (
+                <span className="tick" aria-label={`오늘 ${estimateCount.delta}건 증가`}>▲ {estimateCount.delta.toLocaleString()}</span>
               )}
             </div>
             <p className="line">
               지어낸 평균이 아니라 <b>비슷한 조건의 실제 견적서 범위</b>로 답해요
             </p>
             <div className="foot">
-              <span>매일 새벽 갱신{stats.updated ? ` · ${shortDate(stats.updated)}` : ''}</span>
+              <span>매일 아침 갱신{stats.updated ? ` · ${shortDate(stats.updated)}` : ''}</span>
             </div>
           </section>
         )}

@@ -1,6 +1,7 @@
 // ──────────────────────────────────────────────
 // 홈 — 서버 래퍼. 견적서 건수를 서버에서 집계(1시간 캐시)해
 // 클라이언트 화면(HomeClient)에 props 로 넘긴다. (클라이언트에서 DB 호출 금지)
+// 2026-12-22: 건수(shown)와 함께 오늘 증가분(delta)도 넘긴다 — 통계 칸 숫자 옆 "▲ 5" 표시용.
 // ──────────────────────────────────────────────
 import HomeClient from './HomeClient';
 import { getEstimateCount } from '@/lib/stats/estimateCount';
@@ -11,6 +12,6 @@ export const revalidate = 3600;
 export const metadata = { alternates: { canonical: 'https://ulmadna.com/' } };
 
 export default async function Home() {
-  const estimateCount = await getEstimateCount();
-  return <HomeClient estimateCount={estimateCount} />;
+  const { shown, delta } = await getEstimateCount();
+  return <HomeClient estimateCount={shown} estimateDelta={delta} />;
 }

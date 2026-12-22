@@ -1,6 +1,8 @@
 'use client';
 // 2026-12-22: 견적 계산기 아래(첫 화면 밖)에 도토리 인테리어 컨설팅 배너(전국 고정 슬롯 AD-N) 1개 추가.
 //   형아 지시 "컨설팅 배너·광고 띄워라" — 예전엔 홈에 없었다. 지역 광고(AD-H·AD-F, 스위치 꺼짐)와 별개.
+// 2026-12-22: 통계 칸 "실제 견적서 분석" 숫자 옆에 오늘 증가분(estimateDelta)을 작게 "▲ 5"로 표시(0이면 안 보임).
+//   형아 확정(10-03) 규칙 "매일 갱신 + 증가 표시"를 지킴. 설명 글자는 늘리지 않는다.
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -16,8 +18,8 @@ import Container from '@/components/layout/Container';
 import CountUp from '@/components/CountUp';
 import NationalHouseSlot from '@/components/ads/NationalHouseSlot';
 
-// 서버(page.tsx)에서 집계해 넘겨주는 견적서 건수
-export default function HomeClient({ estimateCount }: { estimateCount: number }) {
+// 서버(page.tsx)에서 집계해 넘겨주는 견적서 건수와 오늘 증가분
+export default function HomeClient({ estimateCount, estimateDelta = 0 }: { estimateCount: number; estimateDelta?: number }) {
   const { state, dispatch } = useCalculator();
 
   // 결과 카드 가시성 추적 — 결과부 도달 시 모바일 하단 고정바 숨김 (v2 명세 §7.2)
@@ -168,7 +170,15 @@ export default function HomeClient({ estimateCount }: { estimateCount: number })
         {/* 통계 */}
         <Container className="max-lg:px-0 mt-12 flex justify-center gap-7 lg:gap-20">
           <div className="text-center">
-            <p className="text-2xl sm:text-3xl font-bold text-brown whitespace-nowrap"><CountUp value={estimateCount} suffix="건+" /></p>
+            <p className="relative text-2xl sm:text-3xl font-bold text-brown whitespace-nowrap">
+              <CountUp value={estimateCount} suffix="건+" />
+              {/* 오늘 증가분 — 숫자 줄 높이·가운데 정렬을 흔들지 않게 오른쪽 위에 떠 있게 둔다 */}
+              {estimateDelta > 0 && (
+                <span className="absolute left-full top-0 ml-1 text-[11px] sm:text-xs font-semibold text-amber leading-none tabular-nums" aria-label={`오늘 ${estimateDelta}건 증가`}>
+                  ▲{estimateDelta.toLocaleString()}
+                </span>
+              )}
+            </p>
             <p className="text-xs text-gray-400 mt-1">실제 견적서 분석</p>
           </div>
           <div className="text-center">
