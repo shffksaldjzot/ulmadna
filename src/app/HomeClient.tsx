@@ -1,7 +1,8 @@
 'use client';
 // 2026-12-22: 견적 계산기 아래(첫 화면 밖)에 도토리 인테리어 컨설팅 배너(전국 고정 슬롯 AD-N) 1개 추가.
 //   형아 지시 "컨설팅 배너·광고 띄워라" — 예전엔 홈에 없었다. 지역 광고(AD-H·AD-F, 스위치 꺼짐)와 별개.
-// 2026-12-22: 통계 칸 "실제 견적서 분석" 숫자 옆에 오늘 증가분(estimateDelta)을 강조색 "▲5"로 숫자와 같은 줄·아래선에 표시(0이면 안 보임).
+// 2026-12-22: 통계 칸 "실제 견적서 분석" 숫자 옆에 오늘 증가분(estimateDelta)을 강조색 "+5"로 숫자와 같은 줄·아래선에 표시(0이면 안 보임).
+//   2차: "1,833건+" → "1,833건", 둘째 칸 "세부 공정 데이터"를 실제 세부 항목 줄 수(itemCount, 매일 갱신)로. 증가 표시 "▲" → "+".
 //   형아 확정(10-03) 규칙 "매일 갱신 + 증가 표시"를 지킴. 설명 글자는 늘리지 않는다.
 
 import { useEffect, useState } from 'react';
@@ -18,8 +19,35 @@ import Container from '@/components/layout/Container';
 import CountUp from '@/components/CountUp';
 import NationalHouseSlot from '@/components/ads/NationalHouseSlot';
 
-// 서버(page.tsx)에서 집계해 넘겨주는 견적서 건수와 오늘 증가분
-export default function HomeClient({ estimateCount, estimateDelta = 0 }: { estimateCount: number; estimateDelta?: number }) {
+// 통계 칸 숫자 + 오늘 증가분 "+N" — 숫자 바로 오른쪽 같은 줄, 글자 아래선(baseline)에 맞춘 강조색(간격 7px, 숫자 절반 크기).
+// PC: 왼쪽에 같은 폭의 보이지 않는 짝을 둬서 숫자가 칸 가운데 그대로. 휴대폰: 숫자+증가분을 한 덩어리로 가운데 정렬.
+function StatNumber({ value, delta }: { value: number; delta: number }) {
+  const inc = delta > 0 ? `+${delta.toLocaleString()}` : '';
+  return (
+    <p className="inline-flex items-baseline gap-[7px] text-xl sm:text-3xl font-bold text-brown whitespace-nowrap">
+      {inc && (
+        <span aria-hidden="true" className="hidden sm:inline invisible text-xs sm:text-base font-bold leading-none tabular-nums">{inc}</span>
+      )}
+      <CountUp value={value} suffix="건" />
+      {inc && (
+        <span className="text-xs sm:text-base font-bold text-accent leading-none tabular-nums" aria-label={`오늘 ${delta}건 증가`}>{inc}</span>
+      )}
+    </p>
+  );
+}
+
+// 서버(page.tsx)에서 집계해 넘겨주는 견적서 건수·세부 항목 줄 수와 오늘 증가분
+export default function HomeClient({
+  estimateCount,
+  estimateDelta = 0,
+  itemCount,
+  itemDelta = 0,
+}: {
+  estimateCount: number;
+  estimateDelta?: number;
+  itemCount: number;
+  itemDelta?: number;
+}) {
   const { state, dispatch } = useCalculator();
 
   // 결과 카드 가시성 추적 — 결과부 도달 시 모바일 하단 고정바 숨김 (v2 명세 §7.2)
@@ -167,33 +195,20 @@ export default function HomeClient({ estimateCount, estimateDelta = 0 }: { estim
 {/* 시공 사례 이미지 제거됨 */}
         </Container>
 
-        {/* 통계 */}
+        {/* 통계 — 2026-12-22 2차: 첫째 칸 "건+"의 "+" 제거(실제 수+1,000 그대로), 둘째 칸은 고정 "1,000건+" → 실제 세부 항목 줄 수.
+            두 칸 다 오늘 늘었으면 숫자 오른쪽 같은 줄·아래선에 강조색 "+N"(0이면 안 보임). 설명 글자는 늘리지 않는다.
+            휴대폰은 다섯 자리 숫자 + "+N" 두 개가 360px에 들어가게 숫자를 text-xl(20px)로 한 단계 줄였다 */}
         <Container className="max-lg:px-0 mt-12 flex justify-center gap-4 sm:gap-7 lg:gap-20">
           <div className="text-center">
-            {/* 오늘 증가분 — 숫자 바로 오른쪽 같은 줄, 글자 아래선(baseline)에 맞춘 강조색 "▲N"(간격 7px, 숫자 절반 크기).
-                PC: 왼쪽에 같은 폭의 보이지 않는 짝을 둬서 숫자가 칸 가운데 그대로.
-                휴대폰: 짝을 두면 360px 폭에서 칸 3개가 넘쳐서, 숫자+▲N을 한 덩어리로 가운데 정렬(칸 사이 16px) */}
-            <p className="inline-flex items-baseline gap-[7px] text-2xl sm:text-3xl font-bold text-brown whitespace-nowrap">
-              {estimateDelta > 0 && (
-                <span aria-hidden="true" className="hidden sm:inline invisible text-xs sm:text-base font-bold leading-none tabular-nums">
-                  ▲{estimateDelta.toLocaleString()}
-                </span>
-              )}
-              <CountUp value={estimateCount} suffix="건+" />
-              {estimateDelta > 0 && (
-                <span className="text-xs sm:text-base font-bold text-accent leading-none tabular-nums" aria-label={`오늘 ${estimateDelta}건 증가`}>
-                  ▲{estimateDelta.toLocaleString()}
-                </span>
-              )}
-            </p>
+            <StatNumber value={estimateCount} delta={estimateDelta} />
             <p className="text-xs text-gray-400 mt-1">실제 견적서 분석</p>
           </div>
           <div className="text-center">
-            <p className="text-2xl sm:text-3xl font-bold text-brown whitespace-nowrap">1,000건+</p>
+            <StatNumber value={itemCount} delta={itemDelta} />
             <p className="text-xs text-gray-400 mt-1">세부 공정 데이터</p>
           </div>
           <div className="text-center">
-            <p className="text-2xl sm:text-3xl font-bold text-brown whitespace-nowrap">100%</p>
+            <p className="text-xl sm:text-3xl font-bold text-brown whitespace-nowrap">100%</p>
             <p className="text-xs text-gray-400 mt-1">완전 무료</p>
           </div>
         </Container>

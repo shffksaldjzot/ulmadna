@@ -9,7 +9,8 @@
 //       → 모바일 떠 있는 "+ 질문하기", PC는 제목 오른쪽 + 목록 위 단추
 //       → PC 오른쪽: "왜 얼마드나 AI인가" · 많이 본 질문 5
 // 작성일: 2026년 10월 03일
-// 2026-12-22: 빅데이터 숫자 옆 증가 표시를 홈과 같은 값으로 통일 — 늘었을 때만 "▲ 5", 줄어든 표시·"어제 대비" 글자는 뺌.
+// 2026-12-22: 빅데이터 숫자 옆 증가 표시를 홈과 같은 값으로 통일 — 늘었을 때만 표시, 줄어든 표시·"어제 대비" 글자는 뺌.
+//   2차: "1,833건+" → "1,833건"(실제 수+1,000 그대로), 증가 표시 "▲5" → "+5"(형아 지시).
 // ──────────────────────────────────────────────
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -69,10 +70,10 @@ export default async function AskListPage() {
           <section className="why" aria-label="오늘 기준 빅데이터">
             <div className="big">
               <small>오늘 기준 빅데이터 견적서</small>
-              <b><CountUp value={estimateCount.shown} suffix="건+" /></b>
-              {/* 2026-12-22: 오늘 증가분은 홈과 같은 값(getEstimateCount.delta, 1시간 캐시)으로 — 늘었을 때만 "▲ 5" */}
+              <b><CountUp value={estimateCount.shown} suffix="건" /></b>
+              {/* 2026-12-22: 오늘 증가분은 홈과 같은 값(getEstimateCount.delta, 1시간 캐시)으로 — 늘었을 때만 "+5" */}
               {estimateCount.delta > 0 && (
-                <span className="tick" aria-label={`오늘 ${estimateCount.delta}건 증가`}>▲{estimateCount.delta.toLocaleString()}</span>
+                <span className="tick" aria-label={`오늘 ${estimateCount.delta}건 증가`}>+{estimateCount.delta.toLocaleString()}</span>
               )}
             </div>
             <p className="line">

@@ -267,7 +267,7 @@
 .ask-scope .ask-list .bhead .lead{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} /* 소개문은 한 줄(넘치면 말줄임) */
 .ask-scope .ask-list .ask-quota{margin-bottom:18px}
 .ask-scope .ask-list .ask-quota .main b{color:var(--ink);font-weight:800}       /* 남은 질문 숫자: 진한 글자 */
-.ask-scope .ask-list .why .tick{color:var(--accent);font-size:20px;margin-left:-3px} /* 빅데이터 "▲N": 강조색, 숫자(40px) 절반 크기, 간격 7px(gap 10 − 3) — 12-22 운영자 지적 */
+.ask-scope .ask-list .why .tick{color:var(--accent);font-size:20px;margin-left:-3px} /* 빅데이터 "+N"(12-22 2차 ▲→+): 강조색, 숫자(40px) 절반 크기, 간격 7px(gap 10 − 3) — 12-22 운영자 지적 */
 .ask-scope .ask-list .chip.on{background:var(--brown);border-color:var(--brown)} /* 활성 말머리 칩: 갈색 채움 */
 .ask-scope .ask-list .chips-sub .chip.sm.sel{background:var(--v1-badge-gold-bg);border-color:var(--brown);color:var(--brown)} /* 활성 공정 칩 */
 /* 떠 있는 "질문하기"(오른쪽 아래)가 칩 줄 끝을 가리지 않게 — 휴대폰에서 칩 줄 끝에 단추 폭만큼 빈 자리를 둬서

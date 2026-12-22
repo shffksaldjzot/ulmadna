@@ -8,6 +8,9 @@
 //        shown 과 함께 delta(오늘 증가분)도 돌려줘서 화면 숫자 옆에 "▲ 5"로 보여 준다.
 //        반환 모양이 바뀌어서 캐시 열쇠를 v2 로 올렸다(옛 숫자 캐시를 읽지 않게).
 //        2026-12-22 실행 결과: real 833 / shown 1,833 / delta +1.
+// [2026-12-22 2차] 홈 둘째 칸 "세부 공정 데이터"도 실제 값으로: items(금액 있는 세부 항목 줄 수, 더하기 없음)
+//        와 itemsDelta(오늘 증가분)를 함께 돌려준다. 반환 모양이 바뀌어 캐시 열쇠를 v3 로 올렸다.
+//        2026-12-22 실행 결과: items 20,578 / itemsDelta +2.
 // [캐시] unstable_cache 1시간(3600초) — 방문마다 DB를 치지 않는다.
 // [폴백] 표/키가 없거나 연결 실패면 마지막 알려진 값(FALLBACK)을 돌려준다(증가분은 0 = 표시 안 함).
 // ──────────────────────────────────────────────
@@ -20,10 +23,14 @@ export type EstimateCount = {
   shown: number;
   /** 어제 대비 증가분(0 이하면 0 — 화면에서 안 보임) */
   delta: number;
+  /** 세부 공정 데이터 = 금액 있는 세부 항목 줄 수(실제 값 그대로) */
+  items: number;
+  /** 세부 항목 어제 대비 증가분(0 이하면 0) */
+  itemsDelta: number;
 };
 
 /** DB 실패 시 쓰는 마지막 알려진 값(2026-12-22 기준) */
-export const FALLBACK: EstimateCount = { shown: 1833, delta: 0 };
+export const FALLBACK: EstimateCount = { shown: 1833, delta: 0, items: 20578, itemsDelta: 0 };
 
 /** 실제 DB 조회(캐시 안쪽). 실패하면 throw 하지 않고 폴백 값을 돌려준다 */
 async function fetchCount(): Promise<EstimateCount> {
@@ -37,12 +44,14 @@ async function fetchCount(): Promise<EstimateCount> {
     const shown = typeof d.shown === 'number' ? d.shown : real != null ? real + 1000 : null;
     // 0 이하·비정상 값이면 폴백(화면에 0건이 뜨는 사고 방지)
     if (shown == null || !(shown > 0)) return FALLBACK;
-    const delta = typeof d.delta === 'number' && d.delta > 0 ? Math.round(d.delta) : 0;
-    return { shown: Math.round(shown), delta };
+    const pos = (v: unknown) => (typeof v === 'number' && v > 0 ? Math.round(v) : 0);
+    // 세부 항목 수가 아직 없거나 0이면 예비값(집컴 2차 스크립트 이전 행 대비)
+    const items = pos(d.items) || FALLBACK.items;
+    return { shown: Math.round(shown), delta: pos(d.delta), items, itemsDelta: pos(d.items) ? pos(d.itemsDelta) : 0 };
   } catch {
     return FALLBACK;
   }
 }
 
-/** 1시간 캐시된 견적서 건수 + 오늘 증가분 */
-export const getEstimateCount = unstable_cache(fetchCount, ['estimate-count-v2'], { revalidate: 3600 });
+/** 1시간 캐시된 견적서 건수·세부 항목 수 + 오늘 증가분 */
+export const getEstimateCount = unstable_cache(fetchCount, ['estimate-count-v3'], { revalidate: 3600 });
