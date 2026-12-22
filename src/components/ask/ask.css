@@ -319,3 +319,9 @@
 .ask-viewer .prev{left:16px}
 .ask-viewer .next{right:16px}
 @media (hover:none) and (pointer:coarse){.ask-viewer .zoom,.ask-viewer .nav{display:none}}
+/* 내 견적서 비교(2026-12-22): 공사 범위 두 단추 — 다른 입력 칸과 같은 모서리 12px, 아이콘 위 글자 아래 */
+.ask-scope .ask-scope-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ask-scope .ask-scope-pick button{height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font-size:16px;font-weight:600}
+.ask-scope .ask-scope-pick button svg{color:var(--ink-3)}
+.ask-scope .ask-scope-pick button.sel{border-color:var(--accent);background:var(--accent-wash);color:var(--accent)}
+.ask-scope .ask-scope-pick button.sel svg{color:var(--accent)}

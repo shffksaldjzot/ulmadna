@@ -137,6 +137,16 @@ export default function SiseHero(p: HeroProps) {
             </ul>
           </div>
         )}
+        {/* 내 견적서 올려서 공정별로 비교(2026-12-22) — 물어보기 올리기 흐름을 그대로 쓴다 */}
+        <Link
+          href="/ask/new?report=1"
+          onClick={() => track('sise_report_entry', { page: p.slug })}
+          className="mt-4 flex items-center gap-3 h-12 px-4 rounded-xl border border-accent text-[15px] font-semibold text-accent hover:bg-accent/5"
+        >
+          <SiseIcon name="upload" className="w-5 h-5" />
+          <span className="flex-1">견적서 올려서 공정별 비교</span>
+          <SiseIcon name="arrow" className="w-4 h-4" />
+        </Link>
       </section>
 
       {/* 3) 금액대별 실제 건수 */}

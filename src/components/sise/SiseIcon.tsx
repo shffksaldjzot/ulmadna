@@ -1,7 +1,7 @@
 // 실제 견적 비교(시세) 화면의 작은 아이콘 — 사이트 방식대로 인라인 SVG, 선 굵기 1.8, 색은 글자색을 따른다(2026-12-22)
 import type { SiseIconName } from '@/lib/sise/data';
 
-type Name = SiseIconName | 'doc' | 'chart' | 'info' | 'calc' | 'arrow' | 'check' | 'lock';
+type Name = SiseIconName | 'doc' | 'chart' | 'info' | 'calc' | 'arrow' | 'check' | 'lock' | 'upload' | 'up' | 'down' | 'ask' | 'ruler';
 
 const PATHS: Record<Name, React.ReactNode> = {
   home: <><path d="M3 11.5 12 4l9 7.5" /><path d="M5.5 10v9.5h13V10" /><path d="M10 19.5v-5h4v5" /></>,
@@ -17,6 +17,12 @@ const PATHS: Record<Name, React.ReactNode> = {
   arrow: <path d="M9 5l7 7-7 7" />,
   check: <><circle cx="12" cy="12" r="8.5" /><path d="M8.5 12.3l2.3 2.3 4.7-4.9" /></>,
   lock: <><rect x="5.5" y="10.5" width="13" height="9.5" rx="2" /><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" /></>,
+  // 2026-12-22 내 견적서 비교
+  upload: <><path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10.5A.5.5 0 0 1 6.5 20V4a.5.5 0 0 1 .5-.5z" /><path d="M12 17.5v-6.5M9.3 13.6 12 11l2.7 2.6" /></>,
+  up: <path d="M12 19V5M6.5 10.5 12 5l5.5 5.5" />,
+  down: <path d="M12 5v14M6.5 13.5 12 19l5.5-5.5" />,
+  ask: <><circle cx="12" cy="12" r="8.5" /><path d="M9.6 9.6a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6M12 16.8v.2" /></>,
+  ruler: <><rect x="3" y="8" width="18" height="8" rx="1.5" /><path d="M7 8v3M11 8v4M15 8v3M19 8v2" /></>,
 };
 
 export default function SiseIcon({ name, className = 'w-5 h-5' }: { name: Name; className?: string }) {

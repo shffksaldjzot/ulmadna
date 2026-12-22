@@ -10,14 +10,23 @@ import type { Metadata } from 'next';
 import AskShell from '@/components/ask/AskShell';
 import AskNewForm from '@/components/ask/AskNewForm';
 import { blogPostRef } from '@/lib/ask/blogref';
+import { statsConsentOn } from '@/lib/ask/report/consent';
 
 export const metadata: Metadata = {
   title: '질문하기 — 얼마드나 물어보기',
   robots: { index: false, follow: false },
 };
 
-export default async function AskNewPage({ searchParams }: { searchParams: Promise<{ from?: string }> }) {
-  const { from } = await searchParams;
+export default async function AskNewPage({ searchParams }: { searchParams: Promise<{ from?: string; report?: string }> }) {
+  const { from, report } = await searchParams;
+  // ?report=1 — 내 견적서 비교(2026-12-22, 실제 견적 비교 페이지에서 들어옴)
+  if (report === '1') {
+    return (
+      <AskShell>
+        <AskNewForm fromSlug={null} fromTitle={null} report consent={statsConsentOn()} />
+      </AskShell>
+    );
+  }
   // 글 주소 모양이 맞을 때만 찾아본다(아무 글자나 넣어도 안전하게)
   const safe = typeof from === 'string' && /^[0-9A-Za-z가-힣_-]{1,120}$/.test(from) ? from : null;
   const blog = blogPostRef(safe);

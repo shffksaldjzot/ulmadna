@@ -1,0 +1,78 @@
+{
+ "builtAt": "2026-12-22",
+ "rules": {
+  "minN": 30
+ },
+ "bands": {
+  "20": {
+   "n": 121,
+   "lines": [
+    {
+     "key": "protect",
+     "label": "보양",
+     "rate": 55
+    },
+    {
+     "key": "cleaning",
+     "label": "입주 청소",
+     "rate": 42
+    },
+    {
+     "key": "waste",
+     "label": "폐기물 처리",
+     "rate": 83
+    },
+    {
+     "key": "waterproof",
+     "label": "방수",
+     "rate": 46
+    },
+    {
+     "key": "overhead",
+     "label": "공과잡비·현장 관리",
+     "rate": 60
+    },
+    {
+     "key": "silicone",
+     "label": "실리콘·코킹",
+     "rate": 33
+    }
+   ]
+  },
+  "30": {
+   "n": 142,
+   "lines": [
+    {
+     "key": "protect",
+     "label": "보양",
+     "rate": 54
+    },
+    {
+     "key": "cleaning",
+     "label": "입주 청소",
+     "rate": 39
+    },
+    {
+     "key": "waste",
+     "label": "폐기물 처리",
+     "rate": 73
+    },
+    {
+     "key": "waterproof",
+     "label": "방수",
+     "rate": 56
+    },
+    {
+     "key": "overhead",
+     "label": "공과잡비·현장 관리",
+     "rate": 60
+    },
+    {
+     "key": "silicone",
+     "label": "실리콘·코킹",
+     "rate": 37
+    }
+   ]
+  }
+ }
+}

@@ -12,12 +12,14 @@
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { currentUserId, fail } from '@/lib/ask/session';
-import { adminOrNull, listPosts, getNickname, countToday, isMissingCategory, markNoCategoryColumn } from '@/lib/ask/server';
+import { adminOrNull, listPosts, getNickname, countToday, isMissingCategory, isMissingColumn, markNoCategoryColumn } from '@/lib/ask/server';
 import { computeQuota, blockedMessage } from '@/lib/ask/quota';
 import { LIMITS, TRADES, REGIONS, normalizeCategory, kindFromCategory, type AskKind, type AskCategory } from '@/lib/ask/constants';
 import { makeSlug, kstDayStartIso, hasPhoneNumber } from '@/lib/ask/format';
 // 답변 알림톡 신청(2026-12-22, 표·스위치가 없으면 조용히 꺼짐)
 import { parseNotifyRequest, prepareSubscription, saveSubscription, supabaseNotifyStore } from '@/server/notify/askNotify';
+// 통계 동의(2026-12-22, 내 견적서 비교) — 스위치가 꺼져 있으면 받지 않는다
+import { statsConsentOn } from '@/lib/ask/report/consent';
 
 export const dynamic = 'force-dynamic';
 
@@ -99,6 +101,8 @@ export async function POST(req: Request) {
     : [];
   if (kind === 'estimate' && photoPaths.length === 0) return fail(400, '견적서 사진을 한 장 이상 올려 주세요');
   const photos = photoPaths.map((raw) => ({ raw, masked: null }));
+  // 견적 금액 숫자를 통계에 써도 되는지(켜기·끄기). 스위치가 꺼져 있으면 칸을 아예 안 보낸다(예전과 같음)
+  const statsConsent = statsConsentOn() && typeof input.stats_consent === 'boolean' ? input.stats_consent : null;
 
   // ── 답변 알림 받기(선택) — 번호 형식·과다 사용 검사는 저장 전에. 기능이 꺼져 있으면 질문만 올린다 ──
   const notifyReq = parseNotifyRequest(input.notify);
@@ -131,11 +135,19 @@ export async function POST(req: Request) {
         status: 'queued',
         category,
     };
+    if (statsConsent !== null) row.stats_consent = statsConsent;
     let { data: ins, error: iErr } = await sb.from('ask_posts').insert(row).select('id').single();
     // 말머리 칸(20261003_ask_category.sql)을 아직 안 만들었으면 category 없이 다시 넣는다(말머리는 kind로 남음)
     if (iErr && isMissingCategory(iErr)) {
       markNoCategoryColumn();
       delete row.category;
+      ({ data: ins, error: iErr } = await sb.from('ask_posts').insert(row).select('id').single());
+    }
+    // 통계 동의 칸(20261222_ask_stats_consent.sql)이 아직 없을 때: 동의한 글은 칸 없이 넣고(예전과 같은 동작),
+    // 동의하지 않은 글은 그 뜻을 지킬 수 없으니 올리지 않는다(스위치를 SQL 적용 뒤에 켜야 하는 까닭)
+    if (iErr && statsConsent !== null && isMissingColumn(iErr, 'stats_consent')) {
+      if (statsConsent === false) return fail(503, '지금은 올릴 수 없어요. 잠시 뒤 다시 시도해 주세요');
+      delete row.stats_consent;
       ({ data: ins, error: iErr } = await sb.from('ask_posts').insert(row).select('id').single());
     }
     if (iErr || !ins) throw iErr ?? new Error('insert 실패');

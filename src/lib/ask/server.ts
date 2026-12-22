@@ -94,6 +94,12 @@ export function isMissingCategory(err: unknown): boolean {
   const msg = String(e.message ?? '');
   return /category/i.test(msg) && (e.code === '42703' || e.code === 'PGRST204' || /does not exist|Could not find/i.test(msg));
 }
+/** 표에 그 칸이 없어서 난 오류인지(칸 이름으로 확인) */
+export function isMissingColumn(err: unknown, column: string): boolean {
+  const e = (err ?? {}) as { code?: string; message?: string };
+  const msg = String(e.message ?? '');
+  return msg.includes(column) && (e.code === '42703' || e.code === 'PGRST204' || /does not exist|Could not find/i.test(msg));
+}
 /** 칸이 없다고 알게 됐을 때 기억 */
 export function markNoCategoryColumn() {
   categoryColumn = false;

@@ -45,6 +45,8 @@ import {
   timeAgo,
 } from '@/lib/ask/format';
 import { CONTACT_PHONE_DISPLAY, CONTACT_PHONE_TEL } from '@/lib/contact';
+import EstimateReport from '@/components/ask/report/EstimateReport';
+import { reportFor } from '@/lib/ask/report';
 
 // 2026-10-03 운영 500 수리: ISR(정적 + 60초 보관)로 두면 Vercel에서 세션 확인(auth) 같은
 // 동적 호출과 충돌해 상세가 500으로 떨어졌다(집컴에서는 재현 안 됨). 요청마다 서버에서
@@ -138,6 +140,8 @@ export default async function AskPostPage({ params }: { params: Promise<{ slug: 
   const photoAlt = (i: number) => `${cond || '인테리어'} 견적서 ${i + 1}`;
   // 오래 기다렸는데 아직 답이 없으면(30분+) 솔직하게 "늦어지고 있어요"
   const late = !answer && waitedOver30Min(post.created_at);
+  // 내 견적서 비교 리포트(2026-12-22): 견적서 글 + 답이 있을 때만. 숫자는 판독 결과와 시세 자료로만 계산
+  const report = answer && post.kind === 'estimate' ? reportFor(answer.basis as Record<string, unknown>, post) : null;
 
   // ── 검색엔진용 구조화 데이터(QAPage): 질문 + 채택 답변(=AI 답변) ──
   const qaLd = answer
@@ -214,6 +218,13 @@ export default async function AskPostPage({ params }: { params: Promise<{ slug: 
           <AskPostActions postId={post.id} slug={post.slug} title={titleWithCategory(post.category, post.title)} />
         </article>
 
+        {/* 내 견적서 비교 리포트 — 답변 위. 좌우 여백은 답변 상자와 같게 */}
+        {report && (
+          <div className="mx-5 mt-3 lg:mx-0" id="report">
+            <EstimateReport report={report} />
+          </div>
+        )}
+
         {/* 얼마드나 AI 답변 — 없으면 준비 중 상자 */}
         {answer ? (
           <section className="answer" id="answer" aria-label="얼마드나 AI 답변">
@@ -285,7 +296,8 @@ export default async function AskPostPage({ params }: { params: Promise<{ slug: 
         )}
 
         {/* 컨설팅 배너 — 답변 상자와 같은 여백(휴대폰 좌우 20px, PC 좌우 0, 위 12px). 배너 안쪽 기본 위아래 여백은 없앤다 */}
-        {answer && (
+        {/* 리포트가 있으면 배너는 리포트 맨 끝(place=report) 하나만 */}
+        {answer && !report && (
           <div className="mx-5 mt-3 lg:mx-0">
             <NationalHouseSlot place="ask-post" wide className="my-0!" />
           </div>
