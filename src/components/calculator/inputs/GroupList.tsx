@@ -27,8 +27,11 @@ function basisOf(s: PriceSource | undefined): string {
 }
 
 /** 묶음 맨 아래 작은 글씨 */
-function groupBasis(group: Group): string {
+function groupBasis(group: Group, choiceId: string | null = null): string {
   if (group.table) return group.table.basis; // 시스템 에어컨: "업체 단가표 2종 기준 · 부가세·실외기 전원선 별도"
+  // 고른 선택지의 근거가 건수 적음이면 그 선택지 근거를 적는다(바닥 타일: "실제 견적 7건 · 건수 적음", 2026-12-22)
+  const os = group.choice?.options.find(o => o.id === choiceId)?.source;
+  if (os?.thin && os.kind !== 'kept' && os.n) return `${basisOf(os)} · 건수 적음`;
   const kinds = [group.totalSource, ...(group.choice?.options.map(o => o.source) ?? []), ...group.extras.map(x => x.source)]
     .filter(Boolean)
     .map(s => s!.kind);
@@ -241,7 +244,7 @@ function GroupBody({ group, input, dispatch }: { group: Group; input: EstimateIn
       )}
 
       {/* 가격 근거 한 줄 */}
-      <p className="text-[10px] text-gray-300">{groupBasis(group)}</p>
+      <p className="text-[10px] text-gray-300">{groupBasis(group, choiceId)}</p>
     </div>
   );
 }

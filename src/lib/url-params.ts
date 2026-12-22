@@ -33,7 +33,7 @@ export function decodeFromUrl(searchParams: URLSearchParams): EstimateInput | nu
   const h = searchParams.get('h');
   // 예전 주소의 등급(g)은 읽지 않는다 — 등급 단추가 없어졌다
   let input = createDefaultInput();
-  input = { ...input, basic: { ...input.basic, housingType: h === 'under10' || h === 'ten20' ? h : 'over20' } };
+  input = { ...input, basic: { ...input.basic, housingType: h === 'under10' ? 'under10' : 'over20' } }; // 예전 주소의 ten20 은 "10년 이상"으로
   input = applyArea(input, parseInt(area) || 33);
 
   const onParam = searchParams.get('on');

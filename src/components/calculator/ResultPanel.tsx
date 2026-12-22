@@ -29,7 +29,7 @@ interface ResultPanelProps {
 }
 
 const HOUSING_LABELS: Record<string, string> = {
-  under10: '10년 미만', ten20: '10~20년', over20: '20년 이상',
+  under10: '10년 미만', ten20: '10년 이상', over20: '10년 이상', // 2026-12-22 두 가지로(예전 10~20년 저장분도 10년 이상)
 };
 
 /** 평형대 이름(근거 견적 수를 찾는 열쇠) */

@@ -31,7 +31,10 @@ interface OldInput {
   processes?: OldProcess[];
 }
 
-const HOUSING: HousingType[] = ['under10', 'ten20', 'over20'];
+/** 연식은 두 가지(10년 미만 / 10년 이상, 2026-12-22). 예전 "10~20년"(ten20)·"20년 이상"은 "10년 이상"(over20)으로 연다 */
+export function normalizeHousing(h: unknown): HousingType {
+  return h === 'under10' ? 'under10' : 'over20';
+}
 
 /** 예전 옵션 키 → 새 선택지 */
 const CHOICE_MAP: Record<string, { group: string; map: Record<string, string> }> = {
@@ -53,7 +56,7 @@ function isOldInput(raw: unknown): raw is OldInput {
 /** 예전(v4) 입력 → 새(v5) 입력 */
 export function migrateV4(old: OldInput): EstimateInput {
   const area = Number(old.basic?.area) || 0;
-  const housingType = (HOUSING.includes(old.basic?.housingType as HousingType) ? old.basic!.housingType : 'over20') as HousingType;
+  const housingType = normalizeHousing(old.basic?.housingType);
   const P = new Map((old.processes ?? []).map(p => [p.id, p]));
   const on = (id: string) => !!P.get(id)?.enabled;
   const tog = (id: string) => P.get(id)?.itemToggles ?? {};
@@ -163,7 +166,7 @@ export function sanitizeV5(raw: EstimateInput): EstimateInput {
     v: 5,
     basic: {
       area: Number(raw.basic?.area) || 0,
-      housingType: HOUSING.includes(raw.basic?.housingType) ? raw.basic.housingType : 'over20',
+      housingType: normalizeHousing(raw.basic?.housingType),
     },
     groups: pricebook.groups.map(g => {
       const st = by.get(g.id);

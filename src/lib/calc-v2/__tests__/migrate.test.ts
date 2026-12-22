@@ -92,9 +92,9 @@ describe('예전 저장 견적 → 새 구조', () => {
   });
   it('등급이 들어 있는 2판 이전의 새 구조 저장분도 열린다(등급은 버린다)', () => {
     const cur = JSON.parse(JSON.stringify(createDefaultInput()));
-    cur.basic = { area: 34, housingType: 'ten20', grade: 'premium' };
+    cur.basic = { area: 34, housingType: 'under10', grade: 'premium' };
     const v5 = normalizeInput(cur)!;
-    expect(v5.basic).toEqual({ area: 34, housingType: 'ten20' });
+    expect(v5.basic).toEqual({ area: 34, housingType: 'under10' });
   });
   it('예전 에어컨(삼성 기본형·LG 기본형 + 대수)은 제품군과 대수로 옮겨진다(대수는 2~7대 안으로)', () => {
     const old = oldInput(34);
@@ -109,6 +109,16 @@ describe('예전 저장 견적 → 새 구조', () => {
     v5 = migrateV4(old);
     expect(st(v5, 'aircon')).toMatchObject({ choice: 'samsung_std', qty: { units: 2 } });
     expect(calculate(v5).processes.find(p => p.id === 'aircon')!.amount).toBe(355e4); // 34평 삼성 일반형 2대(3HP)
+  });
+  it('연식은 두 가지: 예전 "10~20년"·"20년 이상" 저장분은 "10년 이상"(over20)으로 열린다', () => {
+    for (const h of ['ten20', 'over20', undefined, '이상한값']) {
+      const cur = JSON.parse(JSON.stringify(createDefaultInput()));
+      cur.basic = { area: 34, housingType: h };
+      expect(normalizeInput(cur)!.basic.housingType, String(h)).toBe('over20');
+    }
+    const v4 = migrateV4(applyHousingTypeChange(oldInput(34), 'ten20'));
+    expect(v4.basic.housingType).toBe('over20');
+    expect(migrateV4(applyHousingTypeChange(oldInput(34), 'under10')).basic.housingType).toBe('under10');
   });
   it('알 수 없는 모양은 null', () => {
     expect(normalizeInput(null)).toBeNull();

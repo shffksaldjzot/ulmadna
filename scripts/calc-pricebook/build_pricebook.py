@@ -561,11 +561,24 @@ def build(E):
     cfl = cue('flooring', ['flooring'], [('mixed', lambda t: bool(re.search(r'포세린|타일', t)) and bool(re.search(r'마루|장판|데코', t))), ('tile', has(r'포세린|타일')),
                                         ('wood', lambda t: '마루' in t and '장판' not in t), ('vinyl', lambda t: '장판' in t and '마루' not in t)], FP, per_py=True)
     tl = cfl.get('tile', dict(n=0))
-    if tl['n'] >= MIN_THIN:
-        tile_opt = dict(amount=amount(0, r_k(tl['med'])), source=src('real', tl['n'], '바닥 줄에 타일·포세린만 있고 마루·장판이 없는 견적(집 전체 타일로 봄)의 평당 중앙값. 범위 %.1f~%.1f만. 타일과 마루·장판이 섞인 견적 %d건은 뺌'
-                                                                    % (tl['p25'] / MAN, tl['p75'] / MAN, cfl.get('mixed', dict(n=0))['n'])))
+    # 바닥 타일: 집 전체를 타일로 한 견적이 없어(%d건) 바닥 타일 "항목 줄 단가"로 잡는다(2026-12-22 운영자 "견적 수집함에서 가져다 써").
+    #   거실·주방·방 바닥 타일(또는 600각·800각·포세린) 줄 중 단위가 평·㎡ 인 줄의 평당 단가. 현관·전실·베란다·욕실·다용도실·싱크대 벽·장판 타일무늬·마루는 뺀다.
+    ft = []
+    for e in E:
+        for i in e['items']:
+            t = i['name'] + ' ' + i['spec'] + ' ' + i['brand']
+            if not FT_TILE.search(t) or FT_EXC.search(t) or not (FT_FLOOR.search(t) or i['process'] == 'flooring'):
+                continue
+            if not (FT_ROOM.search(t) or FT_BIG.search(t)) or i['unit'] not in ('평',) + FT_M2:
+                continue
+            per = i['up'] if i['up'] else ((i['amt'] / i['qty']) if i['amt'] and i['qty'] else None)
+            if per:
+                ft.append(per * (3.3058 if i['unit'] in FT_M2 else 1) * e['f'])
+    if len(ft) >= 5:
+        tile_opt = dict(amount=amount(0, r_man(med(ft))), source=src('real', len(ft), '바닥 타일 항목 단가(평·㎡ 줄) 중앙값 %.1f만 → %d만, 절반 범위 %.1f~%.1f만. 거실·주방·방 바닥 줄(현관·베란다·욕실·싱크대 벽 뺌). 집 전체 타일 견적은 %d건'
+                                                                     % (med(ft) / MAN, r_man(med(ft)) / MAN, q(ft, .25) / MAN, q(ft, .75) / MAN, tl['n'])))
     else:
-        tile_opt = dict(amount=amount(0, 200000), source=src('kept', tl['n'], '기존 단가 유지(평당 20만, 예전 단가표의 추정값). 집 전체를 타일로 한 견적 %d건 — 타일 낱말이 있는 바닥 견적 %d건은 모두 현관·베란다 타일이거나 마루·장판과 섞인 견적' % (tl['n'], cfl.get('mixed', dict(n=0))['n'] + tl['n'])))
+        tile_opt = dict(amount=amount(0, 200000), source=src('kept', len(ft), '기존 단가 유지(평당 20만). 바닥 타일 항목 줄 %d건뿐' % len(ft)))
     groups.append(dict(
         id='flooring', label='바닥', icon='floor', adGroup='도배·바닥', defaultOn=dict(under10=True, ten20=True, over20=True), total=None,
         choice=dict(label='바닥재', default='wood', options=sorted([
@@ -701,6 +714,14 @@ def build(E):
     book['_aircon_rows'] = ac_rows
     return book, L
 
+
+# 바닥 타일 항목 줄 고르기(15. 바닥)
+FT_TILE = re.compile(r'타일|포세린|포쉐린|폴리싱', re.I)
+FT_FLOOR = re.compile(r'바닥|거실|안방|작은\s*방|침실', re.I)
+FT_ROOM = re.compile(r'거실|주방|안방|작은\s*방|침실')
+FT_BIG = re.compile(r'600|800|1200|포세린|포쉐린|폴리싱')
+FT_EXC = re.compile(r'현관|전실|베란다|발코니|욕실|화장실|세탁|다용도|보일러|테라스|보조\s*주방|미드웨이|싱크|후면|벽|아트월|줄눈|철거|샌딩|마루|데코|맨홀|슬림등|상판|폼세라믹|압착|드라이픽스|본드|방수|장판|타일무늬', re.I)
+FT_M2 = ('㎡', 'm2', 'm²', '헤베')
 
 # ════════════ 시스템 에어컨 — 업체 단가표 2종(운영자가 준 자료, 2026-12-22) ════════════
 # 원본 그림: docs/견적계산기_재설계_20261222/구현/에어컨_기준자료/ (업체 이름·전화번호는 옮기지 않는다)

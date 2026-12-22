@@ -222,6 +222,12 @@ describe('주요 선택·수량', () => {
     expect(at(2) - at(1)).toBe(q.unitPrice);
     expect(at(autoQty(q, 34))).toBe(calcGroup(g, blank('bathroom'), 34).amount);
   });
+  it('바닥 타일: 실제 견적 항목 단가(건수 적음 표시)', () => {
+    const o = G('flooring').choice!.options.find(x => x.id === 'tile')!;
+    expect(o.source!.kind).toBe('real');
+    expect(o.source!.thin).toBe(true);
+    expect(o.amount!.perPyeong).toBe(140000);
+  });
   it('시스템 에어컨: 업체 단가표 한 칸(제품군 × 실내기 대수 × 평형)', () => {
     const g = G('aircon');
     const t = g.table!;
