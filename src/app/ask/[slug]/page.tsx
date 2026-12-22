@@ -8,6 +8,9 @@
 // 검색 노출: 제목+조건 · 설명문=답변 한 줄 요약 · QAPage 구조화 데이터 · 숨김 글은 noindex
 // 주소는 "번호-제목"인데 번호만 맞으면 찾고, 제목 부분이 다르면 정식 주소로 옮긴다.
 // 작성일: 2026년 10월 03일
+// 2026-12-22: AI 답변 바로 아래(댓글·비슷한 질문보다 위)에 도토리 인테리어 컨설팅 배너(place=ask-post) — 형아 지시.
+//   견적 답을 막 읽은 사람이 "사람 전문가에게도 물어볼까" 하는 자리. 답변이 있을 때만 보인다.
+//   좌우·위 여백은 답변 상자(.answer: 12px 20px 0, PC 좌우 0)와 같게 둬 좌우 끝을 맞춘다.
 // ──────────────────────────────────────────────
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -20,6 +23,7 @@ import AskAuthorHelpful from '@/components/ask/AskAuthorHelpful';
 import { currentUserId } from '@/lib/ask/session';
 import AskCommentForm from '@/components/ask/AskCommentForm';
 import AskViewPing from '@/components/ask/AskViewPing';
+import NationalHouseSlot from '@/components/ads/NationalHouseSlot';
 import { IcBack } from '@/components/ask/icons';
 import { getComments, getLatestAnswer, getPostById, helpfulCount, markAuthorRead, maskedPhotoUrl, similarPosts } from '@/lib/ask/server';
 import { renderAnswerMarkdown } from '@/lib/ask/markdown';
@@ -289,6 +293,13 @@ export default async function AskPostPage({ params }: { params: Promise<{ slug: 
               {/* 형아 결정: 목록·질문하기 머리와 같은 강조 문구 */}
               <span className="ask-notice">실시간 답변이 아니에요 · 자료를 찾아 보느라 5~10분 걸려요</span>
             </span>
+          </div>
+        )}
+
+        {/* 컨설팅 배너 — 답변 상자와 같은 여백(휴대폰 좌우 20px, PC 좌우 0, 위 12px). 배너 안쪽 기본 위아래 여백은 없앤다 */}
+        {answer && (
+          <div className="mx-5 mt-3 lg:mx-0">
+            <NationalHouseSlot place="ask-post" wide className="my-0!" />
           </div>
         )}
 

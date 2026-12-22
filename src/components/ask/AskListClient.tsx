@@ -9,13 +9,20 @@
 //   (2026-10-10 수리) 서버 그림은 60초 캐시라, 배포 직후나 DB 연결이 잠깐 끊겼을 때 그린
 //   "빈 목록" 그림이 첫 손님에게 나갈 수 있다. 첫 손님이 폰이면 "폰에서만 질문이 없다"로 보였다.
 // 작성일: 2026년 10월 03일
+// 2026-12-22: 5번째 카드 뒤에 도토리 인테리어 컨설팅 배너(place=ask-list) 한 줄 — 형아 지시.
+//   요즘 "견적서 봐 주세요" 글이 많아 견적 검토가 필요한 사람에게 컨설팅을 보이려고. 5건 미만이면 안 넣고,
+//   "더 보기"로 늘어나도 5번째 뒤 한 개뿐. 목록 칸(.list, 간격 12px) 안 한 칸이라 카드와 좌우 끝·간격이 같다.
 // ──────────────────────────────────────────────
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { ASK_CATEGORIES, LIST_TRADES, type AskCategory, type AskListItem } from '@/lib/ask/constants';
 import AskCard from './AskCard';
 import { IcSearch } from './icons';
+import NationalHouseSlot from '@/components/ads/NationalHouseSlot';
+
+/** 컨설팅 배너를 몇 번째 카드 뒤에 넣나 — 목록이 이보다 짧으면 안 넣는다 */
+const HOUSE_AFTER = 5;
 
 /**
  * 필터 두 줄 (형아 지시 2026년 10월 03일 — 네이버 카페식 말머리)
@@ -160,8 +167,12 @@ export default function AskListClient({
 
       {shown.length > 0 ? (
         <div className="list">
-          {shown.map((it) => (
-            <AskCard key={it.id} item={it} />
+          {shown.map((it, i) => (
+            <Fragment key={it.id}>
+              <AskCard item={it} />
+              {/* 배너 안쪽 기본 위아래 여백(my-3)은 없애고 목록 간격(12px)만 쓴다 */}
+              {i === HOUSE_AFTER - 1 && <NationalHouseSlot place="ask-list" wide className="my-0!" />}
+            </Fragment>
           ))}
         </div>
       ) : (

@@ -14,6 +14,10 @@
 //   (생성기가 이 파일을 직접 읽어 public/house/incon/trust/<번호>/{320x100,728x90}.png 를 만든다)
 //   집계 종류: house_incon_<자리>-<번호> (예: house_incon_blog-mid-v3). 운영 DB 함수는 house_incon_ 뒤
 //   [a-z0-9-] 1~20자만 받으므로, 가장 긴 자리(calc-wallpaper 14자)+'-v99'(4자)=18자 이내로 번호는 v1~v99 만 쓴다.
+//
+// 2026-12-22(3차): 물어보기 게시판 자리 2개 추가(형아 지시 — "견적서 봐 주세요" 글이 늘어 견적 검토가 필요한 사람에게 보이려고).
+//   ask-post(글 상세 AI 답변 바로 아래), ask-list(목록 5번째 카드 뒤). 가장 긴 house_incon_ask-post-v99 꼬리도 11자.
+//   PC 오른쪽 옆 칸(ask-side)은 넣지 않았다 — 목록 안 배너와 한 화면에 두 개가 되어 과하다.
 // ─────────────────────────────────────────────────────────────
 
 /** 배너가 붙는 자리 이름 — GA place 값이자 서버 집계 kind 꼬리(house_incon_<자리>) */
@@ -22,6 +26,8 @@ export const HOUSE_PLACES = [
   'blog-end', // 모든 글: 본문 끝 바로 뒤
   'home', // 홈: 견적 계산기 아래
   'blog-list', // 블로그 목록: 6번째 카드 뒤
+  'ask-post', // 물어보기 글 상세: AI 답변 바로 아래
+  'ask-list', // 물어보기 목록: 5번째 카드 뒤
   'calc-wallpaper',
   'calc-flooring',
   'calc-mortar',
