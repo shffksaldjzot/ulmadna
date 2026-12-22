@@ -18,7 +18,8 @@ interface SavedEstimate {
   input: {
     basic: {
       area: number;
-      grade: string;
+      /** 예전 저장분에만 있다(지금은 쓰지 않는다) */
+      grade?: string;
       housingType: string;
     };
     // 예전 저장분은 processes(공정 21개), 새 저장분은 groups(묶음 16개)를 갖는다
@@ -32,9 +33,6 @@ interface SavedEstimate {
   created_at: string;
 }
 
-const GRADE_LABELS: Record<string, string> = {
-  basic: '기본', mid: '중급', premium: '고급',
-};
 const HOUSING_LABELS: Record<string, string> = {
   under10: '10년 미만', ten20: '10~20년', over20: '20년 이상',
 };
@@ -154,7 +152,7 @@ export default function MyEstimatesPage() {
                 <div>
                   <h3 className="t-body font-bold text-ink">{est.title}</h3>
                   <p className="t-sub text-ink-2 mt-0.5">
-                    {est.input.basic.area}평 · {HOUSING_LABELS[est.input.basic.housingType] || ''} · {GRADE_LABELS[est.input.basic.grade] || ''}
+                    {est.input.basic.area}평 · {HOUSING_LABELS[est.input.basic.housingType] || ''}
                   </p>
                 </div>
                 {/* 2026-10-29: 날짜 10px·흐린 글자 → 12px·보조 글자색(읽기 쉽게) */}

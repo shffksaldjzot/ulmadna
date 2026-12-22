@@ -19,6 +19,8 @@ export interface Validation {
   before: { medianError: number; bias: number; under20: number; over20: number };
   /** 평형과 창호 여부만 알 때 */
   first: { n: number; medianError: number; bias: number };
+  /** 세부 항목을 견적서에 적힌 대로 켠 상태의 오차(addOnly = 꺼짐 항목 중 적힌 것만 더 켬, both = 적힌 대로 전부) */
+  asWritten?: { addOnly: { medianError: number; bias: number }; both: { medianError: number; bias: number } };
   /** 범위 배율: 실제 합계 ÷ 계산값 의 25%·75% 지점(절반이 든 범위), 10%·90% 지점(약 80%) */
   range: { p10: number; p25: number; p75: number; p90: number; inside50: number; inside80: number };
   /** 평형대별 근거 견적 수 */

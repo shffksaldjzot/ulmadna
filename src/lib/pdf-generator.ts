@@ -23,9 +23,6 @@ function esc(s: string): string {
 const HOUSING_LABELS: Record<string, string> = {
   under10: '10년 미만', ten20: '10~20년', over20: '20년 이상',
 };
-const GRADE_LABELS: Record<string, string> = {
-  basic: '기본', mid: '중급', premium: '고급',
-};
 
 function buildHtml(input: CalculatorInput, output: CalculatorOutput, sponsor?: PdfSponsorLine | null): string {
   const processRows = output.processes
@@ -71,10 +68,6 @@ function buildHtml(input: CalculatorInput, output: CalculatorOutput, sponsor?: P
     <div style="background:#faf7f2;border-radius:8px;padding:10px 16px;flex:1;text-align:center;">
       <div style="font-size:10px;color:#999;">연식</div>
       <div style="font-size:14px;font-weight:600;color:#5c3a21;">${HOUSING_LABELS[input.basic.housingType]}</div>
-    </div>
-    <div style="background:#faf7f2;border-radius:8px;padding:10px 16px;flex:1;text-align:center;">
-      <div style="font-size:10px;color:#999;">등급</div>
-      <div style="font-size:14px;font-weight:600;color:#5c3a21;">${GRADE_LABELS[input.basic.grade]}</div>
     </div>
   </div>
 
@@ -209,7 +202,7 @@ export async function generatePdf(input: CalculatorInput, output: CalculatorOutp
       heightLeft -= pageHeight;
     }
 
-    doc.save(`얼마드나_견적_${input.basic.area}평_${GRADE_LABELS[input.basic.grade]}.pdf`);
+    doc.save(`얼마드나_견적_${input.basic.area}평.pdf`);
   } finally {
     document.body.removeChild(container);
   }

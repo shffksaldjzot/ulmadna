@@ -1,9 +1,10 @@
 /**
  * 홈 견적 계산기 상태 관리 훅 (v2 엔진)
- * - 평형·연식·등급·묶음별 선택이 바뀔 때마다 다시 계산
+ * - 평형·연식·묶음별 선택이 바뀔 때마다 다시 계산
  * - 브라우저에 자동 저장/복원 (예전 구조로 저장된 값은 새 구조로 바꿔서 연다)
  *
  * 2026년 12월 22일: 계산 엔진을 src/lib/calc-v2 로 교체(실제 견적 기준 단가표, 묶음 16개).
+ *                   등급 단추(기본·중급·고급)를 없앴다 — 자재는 묶음 안에서 실제 이름으로 고른다.
  */
 
 'use client';
@@ -12,7 +13,6 @@ import { useReducer, useEffect, useRef } from 'react';
 import type { EstimateAction, EstimateInput, EstimateOutput } from '@/lib/calc-v2/types';
 import {
   applyArea,
-  applyGrade,
   applyHousingType,
   calculate,
   createDefaultInput,
@@ -63,7 +63,8 @@ function saveInput(input: EstimateInput) {
 export interface HistorySnapshot {
   timestamp: number;
   area: number;
-  grade: string;
+  /** 예전 기록에만 있다(등급 단추가 있던 때) */
+  grade?: string;
   housingType: string;
   total: number;
   perPyeong: number;
@@ -80,7 +81,6 @@ function saveHistory(output: EstimateOutput, input: EstimateInput) {
     const snapshot: HistorySnapshot = {
       timestamp: Date.now(),
       area: input.basic.area,
-      grade: input.basic.grade,
       housingType: input.basic.housingType,
       total: output.total,
       perPyeong: output.perPyeong,
@@ -96,7 +96,7 @@ function saveHistory(output: EstimateOutput, input: EstimateInput) {
   }
 }
 
-const defaultInput = createDefaultInput('mid');
+const defaultInput = createDefaultInput();
 const defaultOutput = calculate(defaultInput);
 
 const initialState: CalculatorState = {
@@ -112,9 +112,6 @@ function calculatorReducer(state: CalculatorState, action: EstimateAction): Calc
       break;
     case 'SET_HOUSING_TYPE':
       next = applyHousingType(state.input, action.payload);
-      break;
-    case 'SET_GRADE':
-      next = applyGrade(state.input, action.payload);
       break;
     case 'TOGGLE_GROUP':
       next = toggleGroup(state.input, action.payload);
@@ -132,7 +129,7 @@ function calculatorReducer(state: CalculatorState, action: EstimateAction): Calc
       next = action.payload;
       break;
     case 'RESET':
-      next = createDefaultInput('mid');
+      next = createDefaultInput();
       break;
     default:
       return state;

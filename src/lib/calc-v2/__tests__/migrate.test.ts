@@ -11,10 +11,10 @@ function oldInput(area: number, grade: 'basic' | 'mid' | 'premium' = 'mid') {
 const st = (inp: ReturnType<typeof migrateV4>, id: string) => inp.groups.find(g => g.id === id)!;
 
 describe('예전 저장 견적 → 새 구조', () => {
-  it('평형·연식·등급이 그대로 넘어오고 금액이 계산된다', () => {
+  it('평형·연식이 그대로 넘어오고(등급은 버린다) 금액이 계산된다', () => {
     const v5 = normalizeInput(JSON.parse(JSON.stringify(oldInput(34, 'premium'))))!;
     expect(v5.v).toBe(5);
-    expect(v5.basic).toEqual({ area: 34, housingType: 'over20', grade: 'premium' });
+    expect(v5.basic).toEqual({ area: 34, housingType: 'over20' });
     expect(v5.groups).toHaveLength(pricebook.groups.length);
     expect(calculate(v5).total).toBeGreaterThan(0);
   });
@@ -26,10 +26,18 @@ describe('예전 저장 견적 → 새 구조', () => {
     expect(st(v5, 'expansion').enabled).toBe(false);
     expect(st(v5, 'aircon').enabled).toBe(false);
   });
-  it('기본값 그대로였던 선택은 옮기지 않는다(새 등급 규칙을 따름)', () => {
-    const v5 = migrateV4(oldInput(34));
-    expect(st(v5, 'flooring').choice).toBeUndefined();
-    expect(st(v5, 'woodwork').qty.doors).toBeUndefined();
+  it('예전 등급에서 잡혀 있던 자재는 가장 가까운 새 선택지로 옮겨진다(저장 당시 내용을 그대로 보여 준다)', () => {
+    const lo = migrateV4(oldInput(34, 'basic'));
+    const hi = migrateV4(oldInput(34, 'premium'));
+    expect(st(lo, 'flooring').choice).toBe('vinyl');
+    expect(st(hi, 'flooring').choice).toBe('wood');
+    for (const v5 of [lo, hi]) {
+      for (const g of pricebook.groups) {
+        const c = st(v5, g.id).choice;
+        if (c) expect(g.choice!.options.map(o => o.id), g.label).toContain(c);
+      }
+    }
+    expect(calculate(hi).total).toBeGreaterThan(calculate(lo).total);
   });
   it('직접 고른 선택·수량·항목은 옮겨진다', () => {
     const old = oldInput(34);
@@ -49,7 +57,7 @@ describe('예전 저장 견적 → 새 구조', () => {
     expect(st(v5, 'bathroom').qty.baths).toBe(1);
     expect(st(v5, 'woodwork').extras.ceiling).toBe(true);
     expect(st(v5, 'kitchen').extras.island).toBe(true);
-    expect(st(v5, 'window').extras.turning).toBe(true);
+    expect(st(v5, 'woodwork').extras.turning).toBe(true);   // 터닝도어는 방문·목공의 세부 항목이 됐다
     expect(st(v5, 'finish').extras.coating).toBe(false);
   });
   it('연식 10년 미만으로 저장한 견적: 꺼져 있던 철거·창호·설비가 꺼진 채로 넘어온다', () => {
@@ -61,7 +69,7 @@ describe('예전 저장 견적 → 새 구조', () => {
     expect(st(v5, 'bathroom').enabled).toBe(true);
   });
   it('새 구조로 저장한 값은 그대로 열린다. 없어진 선택지·항목은 버린다', () => {
-    const cur = createDefaultInput('mid');
+    const cur = createDefaultInput();
     cur.basic.area = 30;
     cur.groups[0] = { ...cur.groups[0], enabled: true, choice: '없는선택지', qty: { 없는수량: 3 }, extras: { 없는항목: true } };
     const v5 = normalizeInput(JSON.parse(JSON.stringify(cur)))!;
@@ -69,7 +77,24 @@ describe('예전 저장 견적 → 새 구조', () => {
     expect(v5.groups[0].choice).toBeUndefined();
     expect(v5.groups[0].qty).toEqual({});
     expect(v5.groups[0].extras).toEqual({});
-    expect(currentChoice(pricebook.groups[0], v5.groups[0], 'mid')).toBe(pricebook.groups[0].choice!.default);
+    expect(currentChoice(pricebook.groups[0], v5.groups[0])).toBe(pricebook.groups[0].choice!.default);
+  });
+  it('예전 확장(방/거실/주방 중 하나 + 개소 수)은 곳별 항목으로 옮겨진다', () => {
+    const old = oldInput(34);
+    const ex = old.processes.find(p => p.id === 'expansion')!;
+    ex.enabled = true;
+    ex.itemSelections['__process__'] = 'room';
+    ex.count = 2;
+    const v5 = migrateV4(old);
+    expect(st(v5, 'expansion').enabled).toBe(true);
+    expect(st(v5, 'expansion').extras).toMatchObject({ living: false, room: true });
+    expect(st(v5, 'expansion').qty.room).toBe(2);
+  });
+  it('등급이 들어 있는 2판 이전의 새 구조 저장분도 열린다(등급은 버린다)', () => {
+    const cur = JSON.parse(JSON.stringify(createDefaultInput()));
+    cur.basic = { area: 34, housingType: 'ten20', grade: 'premium' };
+    const v5 = normalizeInput(cur)!;
+    expect(v5.basic).toEqual({ area: 34, housingType: 'ten20' });
   });
   it('알 수 없는 모양은 null', () => {
     expect(normalizeInput(null)).toBeNull();

@@ -1,5 +1,5 @@
 /**
- * 공유 주소 만들기/읽기 — 평형·연식·등급과 켜고 끈 묶음만 담는다(세부 선택은 담지 않는다)
+ * 공유 주소 만들기/읽기 — 평형·연식과 켜고 끈 묶음만 담는다(세부 선택은 담지 않는다)
  * 2026년 12월 22일: 계산 엔진 v2(묶음 16개)에 맞춰 고침. 예전 주소의 공정 이름은 새 묶음으로 바꿔 읽는다.
  */
 
@@ -17,7 +17,6 @@ export function encodeToUrl(input: EstimateInput): string {
   const params = new URLSearchParams();
   params.set('a', String(input.basic.area));
   params.set('h', input.basic.housingType);
-  params.set('g', input.basic.grade);
 
   const onIds = input.groups.filter(p => p.enabled).map(p => p.id);
   const offIds = input.groups.filter(p => !p.enabled).map(p => p.id);
@@ -32,8 +31,8 @@ export function decodeFromUrl(searchParams: URLSearchParams): EstimateInput | nu
   if (!area) return null;
 
   const h = searchParams.get('h');
-  const g = searchParams.get('g');
-  let input = createDefaultInput(g === 'basic' || g === 'premium' ? g : 'mid');
+  // 예전 주소의 등급(g)은 읽지 않는다 — 등급 단추가 없어졌다
+  let input = createDefaultInput();
   input = { ...input, basic: { ...input.basic, housingType: h === 'under10' || h === 'ten20' ? h : 'over20' } };
   input = applyArea(input, parseInt(area) || 33);
 

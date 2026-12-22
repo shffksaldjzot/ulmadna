@@ -9,7 +9,7 @@ import CalcIcon from '../icons';
 
 /** 묶음의 값이 어디서 왔는지 꼬리표 */
 function tagOf(group: Group): { text: string; cls: string } {
-  const kinds = [group.baseSource, ...(group.choice?.options.map(o => o.source) ?? []), ...group.extras.map(x => x.source), ...group.qty.map(q => q.source)]
+  const kinds = [group.totalSource, ...(group.choice?.options.map(o => o.source) ?? []), ...group.extras.map(x => x.source), ...group.qty.map(q => q.source)]
     .filter(Boolean)
     .map(s => s!.kind);
   if (kinds.every(k => k === 'kept')) return { text: '기존 단가', cls: 'bg-gray-100 text-gray-500' };

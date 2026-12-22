@@ -7,8 +7,6 @@
  * 작성: 2026년 12월 22일
  */
 
-/** 등급 단추(기본·중급·고급) */
-export type Grade = 'basic' | 'mid' | 'premium';
 /** 연식 — 금액을 깎지 않고, 처음에 어떤 묶음을 켤지에만 쓴다 */
 export type HousingType = 'under10' | 'ten20' | 'over20';
 
@@ -32,27 +30,25 @@ export interface PriceSource {
   note: string;
 }
 
-/** 묶음 안에서 고르는 한 가지(선택지) */
+/** 묶음 안에서 고르는 한 가지(주요 선택)의 선택지. 이름은 실제 자재·제품 종류로 쓴다(평가 낱말 금지) */
 export interface ChoiceOption {
   id: string;
   label: string;
   /** 작은 보조 글씨(브랜드·자재 예시) */
   hint?: string;
-  /** 이 선택지의 금액(기본 금액을 대신함) */
+  /** 이 선택지의 금액(기본 상태 금액을 대신함) */
   amount?: Amount;
-  /** 기본 금액에 곱하는 배율 */
+  /** 기본 상태 금액에 곱하는 배율 */
   factor?: number;
-  /** 기본 금액에 더하는 금액 */
+  /** 기본 상태 금액에 더하는 금액 */
   add?: Amount;
   source?: PriceSource;
 }
 
 export interface Choice {
   label: string;
-  /** 등급 단추를 누르면 따라 바뀌는 선택인가(공사 범위·여는 방식 같은 선택은 false) */
-  gradeLinked: boolean;
+  /** 처음 선택돼 있는 선택지(실제 견적에서 가장 흔한 것) */
   default: string;
-  byGrade: Record<Grade, string> | null;
   options: ChoiceOption[];
 }
 
@@ -65,32 +61,50 @@ export interface QtyAuto {
   perPyeong?: number;
 }
 
-export interface Qty {
-  id: string;
-  label: string;
+/** 수량 입력 한 개의 모양(− 숫자 +) */
+export interface QtySpec {
   unit: string;
   auto: QtyAuto;
   min: number;
   max: number;
   step: number;
-  /** 한 개당 값. 선택지에 따라 다르면 { 선택지 id: 값 } */
-  unitPrice: number | Record<string, number>;
-  /** true = 자동 수량만큼은 기본 금액에 이미 들어 있다(바꾼 만큼만 더하고 뺀다) */
+}
+
+/** 묶음 수준 수량(욕실 수, 에어컨 실내기 대수) */
+export interface Qty extends QtySpec {
+  id: string;
+  label: string;
+  /** 한 개당 값 */
+  unitPrice: number;
+  /** true = 자동 수량만큼은 기본 상태 금액에 이미 들어 있다(바꾼 만큼만 더하고 뺀다) */
   inBase: boolean;
-  /** inBase 일 때 기본 금액이 가정한 선택지 */
-  baseChoice?: string;
   source?: PriceSource;
 }
 
-/** 포함 항목(끄면 빠짐) 또는 선택 항목(켜면 더함) */
+/**
+ * 세부 항목 — 전부 켜고 끌 수 있다.
+ * 기본 상태 금액이 있는 묶음: 기본 켜짐 항목은 그 금액에 이미 들어 있다(끄면 빠지고, 기본 꺼짐 항목을 켜면 더해진다).
+ * 기본 상태 금액이 없는 묶음(항목 합): 켠 항목을 더한 값이 묶음 금액이다.
+ */
 export interface Extra {
   id: string;
   label: string;
+  hint?: string;
+  /** 항목 금액(수량이 있으면 한 개당 값) */
   amount: Amount;
-  /** true = 기본 금액에 들어 있는 항목(끄면 빠짐) */
-  included: boolean;
+  /** 주요 선택에 따라 값이 달라지는 항목: { 선택지 id: 금액 } */
+  amountByChoice?: Record<string, Amount>;
+  /** 처음에 켜져 있는가(그 공정 견적의 40% 이상에 따로 적힌 항목) */
+  defaultOn: boolean;
   /** 해당 공정 견적 중 따로 적힌 비율(%) */
   rate: number;
+  /** 줄 금액의 하위25%·상위25%(원, 근거 표시용) */
+  p25?: number | null;
+  p75?: number | null;
+  /** 수량이 있는 항목(평형에서 자동, 고칠 수 있음) */
+  qty?: QtySpec;
+  /** 이 묶음이 켜져 있을 때만 의미가 있는 항목(예: 욕실 방수 → 욕실). 그 묶음이 꺼지면 계산하지 않고, 이 항목의 묶음이 꺼져 있으면 그 묶음 금액에 얹는다 */
+  ridesWith?: string;
   source?: PriceSource;
 }
 
@@ -101,8 +115,9 @@ export interface Group {
   /** 공정별 광고 자리(AD-P)가 쓰는 예전 묶음 이름 */
   adGroup: string;
   defaultOn: Record<HousingType, boolean>;
-  base: Amount | null;
-  baseSource?: PriceSource;
+  /** 기본 상태 금액(공정 중앙값). 없으면 선택지 금액 또는 항목 합으로 계산 */
+  total: Amount | null;
+  totalSource?: PriceSource;
   choice: Choice | null;
   qty: Qty[];
   extras: Extra[];
@@ -118,7 +133,8 @@ export interface Pricebook {
     counts: { posts: number; estimates: number; full: number; clean: number; cleanHomes: number };
     overheadRate: number;
     overheadNote: string;
-    rules: { minReal: number; minThin: number; extraRule: string };
+    rules: { minReal: number; minThin: number; defaultOnRate: number; minSkeleton: number };
+    notes: string[];
     separateLines: { label: string; rate: number; median: number; n: number }[];
   };
   groups: Group[];
@@ -130,11 +146,11 @@ export interface Pricebook {
 export interface GroupState {
   id: string;
   enabled: boolean;
-  /** 사용자가 직접 고른 선택지. 없으면 등급(또는 묶음 기본값)을 따른다 */
+  /** 사용자가 직접 고른 선택지. 없으면 묶음의 기본 선택지 */
   choice?: string;
-  /** 사용자가 직접 고친 수량만 들어 있다. 없으면 평형에서 자동 */
+  /** 사용자가 직접 고친 수량만 들어 있다(묶음 수량·세부 항목 수량 공용, 열쇠 = 수량 id 또는 항목 id). 없으면 평형에서 자동 */
   qty: Record<string, number>;
-  /** 사용자가 직접 켜고 끈 항목만 들어 있다. 없으면 기본값(포함 항목 = 켜짐, 선택 항목 = 꺼짐) */
+  /** 사용자가 직접 켜고 끈 세부 항목만 들어 있다. 없으면 항목의 기본값 */
   extras: Record<string, boolean>;
 }
 
@@ -145,7 +161,6 @@ export interface EstimateInput {
     /** 공급 평형 */
     area: number;
     housingType: HousingType;
-    grade: Grade;
   };
   groups: GroupState[];
 }
@@ -185,7 +200,6 @@ export interface EstimateOutput {
 export type EstimateAction =
   | { type: 'SET_AREA'; payload: number }
   | { type: 'SET_HOUSING_TYPE'; payload: HousingType }
-  | { type: 'SET_GRADE'; payload: Grade }
   | { type: 'TOGGLE_GROUP'; payload: string }
   | { type: 'SET_CHOICE'; payload: { groupId: string; choice: string } }
   | { type: 'SET_QTY'; payload: { groupId: string; qtyId: string; value: number } }

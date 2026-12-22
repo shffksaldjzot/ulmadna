@@ -4,10 +4,6 @@ import type { EstimateInput as CalculatorInput, EstimateOutput as CalculatorOutp
 import { formatWon } from '@/lib/format';
 import { encodeToUrl } from '@/lib/url-params';
 
-const GRADE_LABELS: Record<string, string> = {
-  basic: '기본', mid: '중급', premium: '고급',
-};
-
 interface KakaoShareProps {
   input: CalculatorInput;
   output: CalculatorOutput;
@@ -16,7 +12,7 @@ interface KakaoShareProps {
 export default function KakaoShare({ input, output }: KakaoShareProps) {
   const handleShare = () => {
     const url = encodeToUrl(input);
-    const title = `${input.basic.area}평 ${GRADE_LABELS[input.basic.grade]} 리모델링 예상 견적: ${formatWon(output.total)} (부가세 별도)`;
+    const title = `${input.basic.area}평 리모델링 예상 견적: ${formatWon(output.total)} (부가세 별도)`;
     const description = '얼마드나에서 확인 — 회원가입 없이 무료';
 
     // 카카오 SDK가 로드되어 있으면 카카오 공유, 아니면 클립보드 복사

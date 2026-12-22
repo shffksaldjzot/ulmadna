@@ -9,9 +9,6 @@ import type { EstimateInput as CalculatorInput, EstimateOutput as CalculatorOutp
 const HOUSING_LABELS: Record<string, string> = {
   under10: '10년 미만', ten20: '10~20년', over20: '20년 이상',
 };
-const GRADE_LABELS: Record<string, string> = {
-  basic: '기본', mid: '중급', premium: '고급',
-};
 
 export async function generateExcel(input: CalculatorInput, output: CalculatorOutput) {
   const XLSX = await import('xlsx');
@@ -21,7 +18,7 @@ export async function generateExcel(input: CalculatorInput, output: CalculatorOu
   // 시트1: 공정별 상세 견적표
   const sheet1Data: (string | number | null | undefined)[][] = [
     ['얼마드나 — 인테리어 예상 견적서'],
-    [`${input.basic.area}평 | ${HOUSING_LABELS[input.basic.housingType]} | ${GRADE_LABELS[input.basic.grade]}`],
+    [`${input.basic.area}평 | ${HOUSING_LABELS[input.basic.housingType]}`],
     [],
     ['공정', '선택 옵션', '금액 (원)', '비중 (%)'],
     ...output.processes.map(p => [p.name, p.selectedOption || '-', p.amount, p.percentage]),
@@ -84,5 +81,5 @@ export async function generateExcel(input: CalculatorInput, output: CalculatorOu
   XLSX.utils.book_append_sheet(wb, ws4, '공정 순서');
 
   // 다운로드
-  XLSX.writeFile(wb, `얼마드나_견적_${input.basic.area}평_${GRADE_LABELS[input.basic.grade]}.xlsx`);
+  XLSX.writeFile(wb, `얼마드나_견적_${input.basic.area}평.xlsx`);
 }

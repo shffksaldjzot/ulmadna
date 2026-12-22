@@ -3,13 +3,13 @@
 // 홈 견적 계산기 입력 패널
 // 2026년 12월 22일: 기업 이윤율 입력을 없앴다(사용자가 알 수 없는 값. 결과에 "공과잡비·이윤 등" 한 줄로 대신한다).
 //                   공정 목록을 새 묶음 목록(GroupList, 16개)으로 교체.
+//                   등급 단추(기본·중급·고급)를 없앴다 — 자재는 묶음 안에서 실제 이름과 금액을 보고 고른다.
 
 import { useState, useRef } from 'react';
 import type { EstimateAction, EstimateInput, EstimateOutput } from '@/lib/calc-v2/types';
 import { STORAGE_KEY } from '@/hooks/useCalculator';
 import AreaSelector from './inputs/AreaSelector';
 import TypeSelector from './inputs/TypeSelector';
-import GradeSelector from './inputs/GradeSelector';
 import GroupList from './inputs/GroupList';
 
 interface InputPanelProps {
@@ -56,12 +56,11 @@ export default function InputPanel({ input, output, dispatch }: InputPanelProps)
           </button>
         </div>
 
-        {/* 기본 공간 정보: 평형 → 연식 → 등급 */}
+        {/* 기본 공간 정보: 평형 → 연식 */}
         <div className={`mb-8 ${showBasic ? '' : 'hidden'} lg:block`}>
           <div className="space-y-5">
             <AreaSelector value={input.basic.area} onChange={v => dispatch({ type: 'SET_AREA', payload: v })} />
             <TypeSelector value={input.basic.housingType} onChange={v => dispatch({ type: 'SET_HOUSING_TYPE', payload: v })} />
-            <GradeSelector value={input.basic.grade} onChange={v => dispatch({ type: 'SET_GRADE', payload: v })} />
           </div>
         </div>
 

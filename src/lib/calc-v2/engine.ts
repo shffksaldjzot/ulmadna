@@ -1,14 +1,17 @@
 /**
  * 홈 견적 계산기 v2 — 계산 엔진
  *
+ * [목적] 인테리어를 처음 하는 사람에게 예산과 기준(평균 견적)을 잡아 주는 계산기.
+ *
  * 묶음 한 개의 금액 =
- *     기본 금액(또는 고른 선택지의 금액)
- *   + 수량을 바꾼 만큼(자동 수량은 기본 금액에 이미 들어 있음)
- *   − 끈 포함 항목
- *   + 켠 선택 항목
+ *     기본 상태 금액(그 공정의 실제 견적 중앙값. 주요 선택을 바꾸면 그만큼 달라진다)
+ *   + 묶음 수량을 바꾼 만큼(욕실 수 등)
+ *   − 기본으로 켜진 세부 항목 중 끈 것 + 기본으로 꺼진 세부 항목 중 켠 것
+ *   즉 뼈대 금액(= 공정 중앙값 − 기본 켜짐 항목 합)에 켠 항목을 더한 값이다.
+ *   기본 상태 금액이 없는 묶음(타일·수납가구·마감·청소·확장·배관·설비)은 켠 항목의 합이다.
  *
  * 예상 금액 = 묶음 금액의 합(공사비) + 공과잡비·이윤 등(공사비 × 단가표의 비율). 부가세는 따로 적는다.
- * 연식 할인·기업 이윤 입력·예비비 합산은 없다(실제 견적으로 근거를 댈 수 없어 2026년 12월 22일에 뺌).
+ * 연식 할인·기업 이윤 입력·예비비 합산·등급 단추는 없다(2026년 12월 22일 운영자 결정).
  *
  * 작성: 2026년 12월 22일
  */
@@ -17,12 +20,12 @@ import type {
   Amount,
   EstimateInput,
   EstimateOutput,
-  Grade,
+  Extra,
   Group,
   GroupState,
   HousingType,
   ProcessLine,
-  Qty,
+  QtySpec,
 } from './types';
 
 /** 금액식 계산: 고정 + 평당 × 평형 */
@@ -32,7 +35,7 @@ export function evalAmount(a: Amount | null | undefined, area: number): number {
 }
 
 /** 평형에서 자동으로 잡는 수량 */
-export function autoQty(q: Qty, area: number): number {
+export function autoQty(q: QtySpec, area: number): number {
   let v: number;
   if (q.auto.steps) {
     const hit = q.auto.steps.find(s => s.upTo === undefined || area <= s.upTo);
@@ -40,117 +43,120 @@ export function autoQty(q: Qty, area: number): number {
   } else {
     v = (q.auto.fixed ?? 0) + (q.auto.perPyeong ?? 0) * area;
   }
-  // step 단위로 맞추고 범위 안으로
-  const stepped = Math.round(v / q.step) * q.step;
+  const stepped = Math.round(v / q.step) * q.step; // step 단위로 맞춘다
   return Math.min(q.max, Math.max(q.min, stepped));
 }
 
-/** 지금 적용되는 선택지 id — 직접 고른 것 > 등급을 따르는 선택 > 묶음 기본값 */
-export function currentChoice(group: Group, state: GroupState | undefined, grade: Grade): string | null {
+/** 지금 적용되는 선택지 id — 직접 고른 것이 없으면 묶음의 기본 선택지 */
+export function currentChoice(group: Group, state: GroupState | undefined): string | null {
   if (!group.choice) return null;
-  const ids = group.choice.options.map(o => o.id);
-  if (state?.choice && ids.includes(state.choice)) return state.choice;
-  if (group.choice.gradeLinked && group.choice.byGrade) return group.choice.byGrade[grade];
+  if (state?.choice && group.choice.options.some(o => o.id === state.choice)) return state.choice;
   return group.choice.default;
 }
 
-/** 지금 적용되는 수량 — 직접 고친 값이 없으면 자동 */
-export function currentQty(q: Qty, state: GroupState | undefined, area: number): number {
-  const manual = state?.qty?.[q.id];
+/** 지금 적용되는 수량(묶음 수량·세부 항목 수량 공용) — 직접 고친 값이 없으면 자동 */
+export function currentQty(id: string, q: QtySpec, state: GroupState | undefined, area: number): number {
+  const manual = state?.qty?.[id];
   if (typeof manual === 'number' && Number.isFinite(manual)) return Math.min(q.max, Math.max(q.min, manual));
   return autoQty(q, area);
 }
 
-/** 항목이 켜져 있는가 — 직접 바꾼 값이 없으면 포함 항목 = 켜짐, 선택 항목 = 꺼짐 */
-export function isExtraOn(group: Group, extraId: string, state: GroupState | undefined): boolean {
-  const x = group.extras.find(e => e.id === extraId);
-  if (!x) return false;
-  const manual = state?.extras?.[extraId];
-  return typeof manual === 'boolean' ? manual : x.included;
+/** 세부 항목이 켜져 있는가 — 직접 바꾼 값이 없으면 항목의 기본값 */
+export function isExtraOn(x: Extra, state: GroupState | undefined): boolean {
+  const manual = state?.extras?.[x.id];
+  return typeof manual === 'boolean' ? manual : x.defaultOn;
 }
 
-/** 한 개당 값(선택지에 따라 다를 수 있음) */
-function unitPriceOf(q: Qty, choiceId: string | null): number {
-  if (typeof q.unitPrice === 'number') return q.unitPrice;
-  return q.unitPrice[choiceId ?? ''] ?? q.unitPrice[q.baseChoice ?? ''] ?? 0;
+/** 세부 항목 금액(수량이 있으면 수량 × 한 개당 값). choiceId 에 따라 한 개당 값이 달라지는 항목이 있다(방문) */
+export function extraAmount(x: Extra, area: number, choiceId: string | null, count?: number): number {
+  const unit = evalAmount(x.amountByChoice?.[choiceId ?? ''] ?? x.amount, area);
+  return x.qty ? unit * (count ?? autoQty(x.qty, area)) : unit;
 }
 
-/** 항목 합으로만 이뤄진 묶음인가(기본 금액·선택지 없이 켠 항목을 더하기만 하는 묶음: 확장·타일·수납가구·마감) */
-export function isSumGroup(group: Group): boolean {
-  return !group.base && !group.choice && group.qty.every(q => !q.inBase);
+/** 다른 묶음에 붙어 다니는 항목(예: 배관·설비의 "욕실 방수" → 욕실)의 목록: host 묶음 id → [{ 원래 묶음, 항목 }] */
+export function ridersOf(hostId: string): { group: Group; extra: Extra }[] {
+  const out: { group: Group; extra: Extra }[] = [];
+  for (const g of pricebook.groups) for (const x of g.extras) if (x.ridesWith === hostId) out.push({ group: g, extra: x });
+  return out;
 }
 
-/** 묶음 한 개의 금액과 내역 */
-export function calcGroup(group: Group, state: GroupState | undefined, area: number, grade: Grade): Omit<ProcessLine, 'percentage'> {
+/** 묶음 한 개의 금액과 내역. enabled = 지금 켜져 있는 묶음 id 모음(붙어 다니는 항목 판정용) */
+export function calcGroup(group: Group, state: GroupState | undefined, area: number, enabled?: Set<string>): Omit<ProcessLine, 'percentage'> {
   const breakdown: { label: string; amount: number }[] = [];
   const picked: string[] = [];
-  const choiceId = currentChoice(group, state, grade);
+  const choiceId = currentChoice(group, state);
   const opt = group.choice?.options.find(o => o.id === choiceId) ?? null;
-  const base = evalAmount(group.base, area);
+  const hasTotal = !!group.total;
 
-  // 1) 기본 금액 또는 고른 선택지
-  let total = 0;
+  // 1) 기본 상태 금액(또는 고른 선택지의 금액)
+  let total = evalAmount(group.total, area);
   if (opt) {
-    let main = base;
-    if (opt.amount) main = evalAmount(opt.amount, area);
-    else if (typeof opt.factor === 'number') main = base * opt.factor;
-    else if (opt.add) main = base + evalAmount(opt.add, area);
-    total += main;
+    if (opt.amount) total = evalAmount(opt.amount, area);
+    else if (typeof opt.factor === 'number') total *= opt.factor;
+    else if (opt.add) total += evalAmount(opt.add, area);
     picked.push(opt.label);
-    breakdown.push({ label: `${group.choice!.label} · ${opt.label}`, amount: Math.round(main) });
-  } else if (group.base) {
-    total += base;
-    breakdown.push({ label: '기본 공사', amount: Math.round(base) });
   }
+  // 뼈대 금액 = 기본 상태 금액 − 기본 켜짐 항목(자동 수량·기본 선택지 기준)
+  let skeleton = total;
+  if (hasTotal) {
+    for (const x of group.extras) if (x.defaultOn) skeleton -= extraAmount(x, area, group.choice?.default ?? null);
+  }
+  if (hasTotal) {
+    // 선택지가 금액을 바꾸는 묶음(도기·벽지·상판)은 뼈대 줄에 고른 것을 같이 적는다
+    const changes = !!opt && (typeof opt.factor === 'number' || !!opt.add);
+    breakdown.push({ label: changes ? `기본 공사 · ${opt!.label}` : '기본 공사', amount: Math.round(skeleton) });
+  } else if (opt?.amount) {
+    breakdown.push({ label: opt.label, amount: Math.round(total) });
+  }
+  let sum = hasTotal ? skeleton : (opt?.amount ? total : 0);
 
-  // 2) 수량
+  // 2) 묶음 수량(욕실 수: 자동 수량에서 달라진 만큼만 / 에어컨 실내기: 대수 × 대당)
   for (const q of group.qty) {
-    const count = currentQty(q, state, area);
-    const unit = unitPriceOf(q, choiceId);
-    if (q.inBase) {
-      // 기본 금액이 가정한 수량·선택지 기준에서 달라진 만큼만 더하고 뺀다
-      const auto = autoQty(q, area);
-      const baseUnit = typeof q.unitPrice === 'number' ? q.unitPrice : (q.unitPrice[q.baseChoice ?? ''] ?? unit);
-      const delta = count * unit - auto * baseUnit;
-      total += delta;
-      if (delta !== 0) breakdown.push({ label: `${q.label} ${count}${q.unit}`, amount: Math.round(delta) });
-    } else {
-      const amt = count * unit;
-      total += amt;
-      breakdown.push({ label: `${q.label} ${count}${q.unit}`, amount: Math.round(amt) });
-    }
+    const count = currentQty(q.id, q, state, area);
+    const amt = q.inBase ? (count - autoQty(q, area)) * q.unitPrice : count * q.unitPrice;
+    sum += amt;
+    if (amt !== 0) breakdown.push({ label: `${q.label} ${count}${q.unit}`, amount: Math.round(amt) });
     picked.push(`${q.label} ${count}${q.unit}`);
   }
 
-  // 3) 포함·선택 항목
-  const sum = isSumGroup(group);
+  // 3) 세부 항목 — 켠 것만 더한다
   for (const x of group.extras) {
-    const on = isExtraOn(group, x.id, state);
-    const amt = evalAmount(x.amount, area);
-    if (sum) {
-      // 항목 합 묶음: 켠 항목을 그대로 더한다
-      if (on) {
-        total += amt;
-        breakdown.push({ label: x.label, amount: Math.round(amt) });
-        picked.push(x.label);
-      }
-    } else if (x.included && !on) {
-      total -= amt;
-      breakdown.push({ label: `${x.label} 제외`, amount: -Math.round(amt) });
-    } else if (!x.included && on) {
-      total += amt;
-      breakdown.push({ label: x.label, amount: Math.round(amt) });
-      picked.push(x.label);
-    }
+    if (x.ridesWith && enabled && !enabled.has(x.ridesWith)) continue; // 붙어 다니는 묶음이 꺼져 있으면 계산하지 않는다
+    if (!isExtraOn(x, state)) continue;
+    const count = x.qty ? currentQty(x.id, x.qty, state, area) : undefined;
+    const amt = extraAmount(x, area, choiceId, count);
+    sum += amt;
+    const kind = x.amountByChoice && opt ? `(${opt.label})` : ''; // 방문: 고른 방식(문틀까지 교체 등)을 같이 적는다
+    breakdown.push({ label: x.qty ? `${x.label}${kind} ${count}${x.qty.unit}` : x.label, amount: Math.round(amt) });
+    if (!x.defaultOn) picked.push(x.label);
   }
 
   return {
     id: group.id,
     name: group.label,
-    amount: Math.max(0, Math.round(total)),
+    amount: Math.max(0, Math.round(sum)),
     selectedOption: picked.join(' · '),
     fieldBreakdown: breakdown,
   };
+}
+
+/**
+ * 화면·합계가 쓰는 묶음 금액: calcGroup 에 "붙어 온 항목"을 더한 것.
+ * 붙어 다니는 항목(배관·설비의 욕실 방수)은 원래 묶음(설비)이 꺼져 있으면 이 묶음(욕실) 금액에 얹는다 — 설비를 꺼도 욕실 방수가 빠지지 않게.
+ * stOverride = 이 묶음의 상태만 바꿔서 볼 때(선택지 단추에 "고르면 얼마"를 적을 때)
+ */
+export function groupLine(group: Group, input: EstimateInput, stOverride?: GroupState): Omit<ProcessLine, 'percentage'> {
+  const { area } = input.basic;
+  const enabled = new Set(input.groups.filter(g => g.enabled).map(g => g.id));
+  const r = calcGroup(group, stOverride ?? input.groups.find(g => g.id === group.id), area, enabled);
+  for (const { group: from, extra } of ridersOf(group.id)) {
+    if (enabled.has(from.id)) continue;
+    if (!isExtraOn(extra, input.groups.find(g => g.id === from.id))) continue;
+    const amt = Math.round(extraAmount(extra, area, null));
+    r.amount += amt;
+    r.fieldBreakdown.push({ label: extra.label, amount: amt });
+  }
+  return r;
 }
 
 /** 집 전체 공사 상태로 보는 기준: 이 묶음이 모두 켜져 있을 때만 범위 띠를 보여 준다 */
@@ -158,13 +164,13 @@ export const FULL_REMODEL_GROUP_IDS = ['demolition', 'bathroom', 'kitchen', 'wal
 
 /** 전체 계산 */
 export function calculate(input: EstimateInput): EstimateOutput {
-  const { area, grade } = input.basic;
+  const { area } = input.basic;
   const lines: ProcessLine[] = [];
+  const enabled = new Set(input.groups.filter(g => g.enabled).map(g => g.id));
   if (area > 0) {
     for (const group of pricebook.groups) {
-      const st = input.groups.find(g => g.id === group.id);
-      if (!st?.enabled) continue;
-      const r = calcGroup(group, st, area, grade);
+      if (!enabled.has(group.id)) continue;
+      const r = groupLine(group, input);
       if (r.amount > 0) lines.push({ ...r, percentage: 0 });
     }
   }
@@ -176,7 +182,7 @@ export function calculate(input: EstimateInput): EstimateOutput {
   const overhead = Math.round(subtotal * overheadRate);
   const total = subtotal + overhead;
   const vat = Math.round(total * 0.1);
-  const fullRemodel = FULL_REMODEL_GROUP_IDS.every(id => input.groups.find(g => g.id === id)?.enabled);
+  const fullRemodel = FULL_REMODEL_GROUP_IDS.every(id => enabled.has(id));
 
   return {
     subtotal,
@@ -197,10 +203,10 @@ export function calculate(input: EstimateInput): EstimateOutput {
 // ─── 입력 상태 만들기·바꾸기 ───
 
 /** 빈 입력(평형을 고르기 전) */
-export function createDefaultInput(grade: Grade = 'mid'): EstimateInput {
+export function createDefaultInput(): EstimateInput {
   return {
     v: 5,
-    basic: { area: 0, housingType: 'over20', grade },
+    basic: { area: 0, housingType: 'over20' },
     groups: pricebook.groups.map(g => ({ id: g.id, enabled: false, qty: {}, extras: {} })),
   };
 }
@@ -227,11 +233,6 @@ export function applyArea(input: EstimateInput, area: number): EstimateInput {
 export function applyHousingType(input: EstimateInput, housingType: HousingType): EstimateInput {
   if (input.basic.area <= 0) return { ...input, basic: { ...input.basic, housingType } };
   return enableDefaultGroups(input, housingType);
-}
-
-/** 등급 바꾸기 — 등급을 따르는 선택만 바뀐다. 사용자가 직접 고른 선택·수량·항목은 그대로 둔다 */
-export function applyGrade(input: EstimateInput, grade: Grade): EstimateInput {
-  return { ...input, basic: { ...input.basic, grade } };
 }
 
 function mapGroup(input: EstimateInput, groupId: string, fn: (st: GroupState) => GroupState): EstimateInput {

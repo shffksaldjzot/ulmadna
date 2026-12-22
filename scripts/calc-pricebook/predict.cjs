@@ -35,27 +35,30 @@ const O = require(path.join(B, 'calculator.cjs'));
 
 const out = { book: fwd(bookPath), overheadRate: N.pricebook.meta.overheadRate, groups: N.pricebook.groups.map((g) => ({ id: g.id, label: g.label })), byArea: {} };
 const allOn = (inp) => ({ ...inp, groups: inp.groups.map((g) => ({ ...g, enabled: true })) });
+const everything = new Set(N.pricebook.groups.map((g) => g.id));
 for (let area = 15; area <= 60; area++) {
-  const row = { new: {}, newByGrade: {}, old: {}, defaultOn: [] };
-  for (const grade of ['basic', 'mid', 'premium']) {
-    let inp = N.applyArea(N.createDefaultInput(grade), area);
-    if (grade === 'mid') row.defaultOn = inp.groups.filter((g) => g.enabled).map((g) => g.id);   // 평형만 고른 직후 켜지는 묶음(연식 20년 이상)
-    const r = N.calculate(allOn(inp));
-    row.newByGrade[grade] = Object.fromEntries(r.processes.map((p) => [p.id, p.amount]));
-  }
-  row.new = row.newByGrade.mid;
-  // 점검용: 묶음마다 가장 비싼 선택지 + 항목을 전부 켰을 때의 금액(실제 견적 분포를 벗어나지 않는지 본다)
-  row.newMax = {};
+  const row = { new: {}, old: {}, defaultOn: [], extras: {}, newMax: {}, newMin: {} };
+  const inp = N.applyArea(N.createDefaultInput(), area);
+  row.defaultOn = inp.groups.filter((g) => g.enabled).map((g) => g.id);   // 평형만 고른 직후 켜지는 묶음(연식 20년 이상)
+  // 묶음을 전부 켠 기본 상태의 묶음별 금액(욕실 방수는 배관·설비 쪽에 들어 있다)
+  row.new = Object.fromEntries(N.calculate(allOn(inp)).processes.map((p) => [p.id, p.amount]));
+  // 평형만 고른 직후의 화면 숫자
+  const first = N.calculate(inp);
+  row.firstSubtotal = first.subtotal; row.firstTotal = first.total; row.firstWithVat = first.totalWithVat;
   for (const g of N.pricebook.groups) {
-    const choice = g.choice ? g.choice.options[g.choice.options.length - 1].id : undefined;
-    const extras = Object.fromEntries(g.extras.map((x) => [x.id, true]));
-    row.newMax[g.id] = N.calcGroup(g, { id: g.id, enabled: true, choice, qty: {}, extras }, area, 'premium').amount;
+    // 세부 항목별 금액(기본 선택지·자동 수량)과 기본 켜짐 여부 — "견적서에 적힌 대로 켠 상태" 검증용
+    row.extras[g.id] = Object.fromEntries(g.extras.map((x) => [x.id, { amount: Math.round(N.extraAmount(x, area, g.choice ? g.choice.default : null)), on: x.defaultOn, ridesWith: x.ridesWith || null }]));
+    // 점검용: 가장 비싼 선택지 + 항목 전부 켬 / 가장 싼 선택지 + 항목 전부 끔
+    const opts = g.choice ? g.choice.options : [];
+    const st = (choice, on) => ({ id: g.id, enabled: true, choice, qty: {}, extras: Object.fromEntries(g.extras.map((x) => [x.id, on])) });
+    row.newMax[g.id] = N.calcGroup(g, st(opts.length ? opts[opts.length - 1].id : undefined, true), area, everything).amount;
+    row.newMin[g.id] = N.calcGroup(g, st(opts.length ? opts[0].id : undefined, false), area, everything).amount;
   }
-  // 마감·청소 묶음을 견적서의 두 공정으로 갈라 본다: 도장(베란다 벽 코팅) / 마감·기타(보양·입주청소)
+  // 마감·청소 묶음을 견적서의 두 공정으로 갈라 본다: 도장(베란다 벽 코팅) / 마감·기타(보양·입주청소 등 나머지 기본 켜짐 항목)
   const fin = N.pricebook.groups.find((g) => g.id === 'finish');
-  const st = (extras) => ({ id: 'finish', enabled: true, qty: {}, extras });
-  row.finishCoating = N.calcGroup(fin, st({ protect: false, cleaning: false }), area, 'mid').amount;
-  row.finishMisc = N.calcGroup(fin, st({ coating: false }), area, 'mid').amount;
+  const fst = (extras) => ({ id: 'finish', enabled: true, qty: {}, extras });
+  row.finishCoating = N.calcGroup(fin, fst(Object.fromEntries(fin.extras.map((x) => [x.id, x.id === 'coating']))), area, everything).amount;
+  row.finishMisc = N.calcGroup(fin, fst({ coating: false }), area, everything).amount;
   // 예전 엔진: 공정을 전부 켠 중급(연식 계수 1.0)
   let oi = O.applyAreaChange(O.createDefaultInput('mid'), area);
   oi = { ...oi, processes: oi.processes.map((p) => ({ ...p, enabled: true, count: p.count || 1 })) };

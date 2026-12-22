@@ -1,17 +1,16 @@
 'use client';
 
-// 공정 묶음 목록(홈 견적 계산기 Step 02) — 2026년 12월 22일 새로 만듦
+// 공정 묶음 목록(홈 견적 계산기 Step 02) — 2026년 12월 22일 새로 만듦(2판: 세부 항목 전부 켜고 끄기)
 //
-// 예전 ProcessToggles(공정 21줄, 품목마다 칩·라디오·스위치·수량이 뒤섞임)를 대신한다.
-// 조작 모양은 세 가지뿐이다.
-//   ① 고르는 것 = 나란한 단추 한 줄(묶음마다 최대 한 가지, 싼 것부터)
-//   ② 수량     = − 숫자 + (평형에서 자동으로 잡히고, 필요할 때만 고친다)
-//   ③ 항목     = 켜고 끄기(포함 항목은 켜진 채로, 선택 항목은 꺼진 채로 시작)
-// 금액·선택지·수량 규칙은 전부 단가표(src/data/calc-v2/pricebook.json)에서 온다.
+// 묶음을 펼치면
+//   ① 주요 선택 한 가지 = 나란한 단추 한 줄(실제 자재·제품 이름, 싼 것부터, 금액을 같이 적는다)
+//   ② 수량             = − 숫자 + (평형에서 자동으로 잡히고, 필요할 때만 고친다)
+//   ③ "세부 항목"      = 한 번 더 펼치면 켜고 끄는 목록(전부 같은 모양: 이름 · 근거 건수 · 금액 · 스위치)
+// 금액·선택지·수량 규칙·기본 켜짐은 전부 단가표(src/data/calc-v2/pricebook.json)에서 온다.
 
 import { useState, forwardRef, useImperativeHandle, Fragment } from 'react';
-import type { EstimateAction, EstimateInput, EstimateOutput, Group, GroupState } from '@/lib/calc-v2/types';
-import { currentChoice, currentQty, evalAmount, isExtraOn, isSumGroup, pricebook } from '@/lib/calc-v2/engine';
+import type { EstimateAction, EstimateInput, EstimateOutput, Extra, Group, GroupState, PriceSource } from '@/lib/calc-v2/types';
+import { currentChoice, currentQty, evalAmount, extraAmount, groupLine, isExtraOn, pricebook, ridersOf } from '@/lib/calc-v2/engine';
 import AdSlot from '@/components/ads/AdSlot';
 import CalcIcon from '../icons';
 
@@ -20,35 +19,68 @@ function man(v: number): string {
   return `${Math.round(v / 10000).toLocaleString('ko-KR')}만`;
 }
 
-/** 출처 한 줄(묶음 맨 아래 작은 글씨) */
-function basisText(group: Group): string {
-  const kinds = [group.baseSource, ...(group.choice?.options.map(o => o.source) ?? []), ...group.extras.map(x => x.source)]
+/** 근거 한 마디: "실제 견적 101건" / "기존 단가" */
+function basisOf(s: PriceSource | undefined): string {
+  if (!s || s.kind === 'kept' || !s.n) return '기존 단가';
+  return `실제 견적 ${s.n.toLocaleString('ko-KR')}건`;
+}
+
+/** 묶음 맨 아래 작은 글씨 */
+function groupBasis(group: Group): string {
+  const kinds = [group.totalSource, ...(group.choice?.options.map(o => o.source) ?? []), ...group.extras.map(x => x.source)]
     .filter(Boolean)
     .map(s => s!.kind);
   const allKept = kinds.length > 0 && kinds.every(k => k === 'kept');
   return allKept ? '기존 단가' : `실제 견적 ${group.n.toLocaleString('ko-KR')}건 기준`;
 }
 
-// ── 켜고 끄기(묶음 머리줄·항목 공용) ──
-function Switch({ on, onChange, label }: { on: boolean; onChange: () => void; label: string }) {
+// ── 켜고 끄기(묶음 머리줄·세부 항목 공용) ──
+function Switch({ on, onChange, label, disabled }: { on: boolean; onChange: () => void; label: string; disabled?: boolean }) {
   return (
     <button
       type="button"
       role="switch"
       aria-checked={on}
       aria-label={label}
+      disabled={disabled}
       onClick={onChange}
       // tap-44: 보이는 크기(36×20)는 그대로, 누르는 자리만 44px
-      className={`tap-44 flex-none w-9 h-5 rounded-full transition-colors ${on ? 'bg-accent' : 'bg-gray-300'}`}
+      className={`tap-44 flex-none w-9 h-5 rounded-full transition-colors disabled:opacity-40 ${on ? 'bg-accent' : 'bg-gray-300'}`}
     >
       <span className={`block w-4 h-4 bg-white rounded-full shadow transition-transform ${on ? 'translate-x-[18px]' : 'translate-x-0.5'}`} />
     </button>
   );
 }
 
-// ── 고르는 것: 나란한 단추 한 줄 ──
-function ChoiceRow({ group, selected, onPick }: { group: Group; selected: string | null; onPick: (id: string) => void }) {
+// ── − 숫자 + (묶음 수량·세부 항목 수량 공용) ──
+function Stepper({ label, unit, value, step, min, max, onChange }: {
+  label: string; unit: string; value: number; step: number; min: number; max: number; onChange: (v: number) => void;
+}) {
+  const btn = 'w-7 h-7 rounded-full border border-gray-200 text-brown text-sm leading-none flex items-center justify-center hover:border-gold disabled:opacity-30';
+  return (
+    <div className="flex items-center gap-1 flex-none">
+      <button type="button" className={btn} aria-label={`${label} 줄이기`} disabled={value <= min} onClick={() => onChange(Math.max(min, value - step))}>−</button>
+      <span className="w-10 text-center text-[13px] font-semibold text-brown tabular-nums">{value}{unit}</span>
+      <button type="button" className={btn} aria-label={`${label} 늘리기`} disabled={value >= max} onClick={() => onChange(Math.min(max, value + step))}>+</button>
+    </div>
+  );
+}
+
+// ── ① 주요 선택: 나란한 단추 한 줄(이름 · 보조 글씨 · 금액) ──
+function ChoiceRow({ group, st, input, selected, onPick }: {
+  group: Group; st: GroupState; input: EstimateInput; selected: string | null; onPick: (id: string) => void;
+}) {
+  const area = input.basic.area;
   const options = group.choice!.options;
+  /** 단추에 적는 금액: 그 선택지를 골랐을 때 이 묶음의 금액. 선택지가 한 개당 값만 바꾸는 묶음(방문)은 "개당 44만" */
+  const priceOf = (optId: string): string => {
+    const o = options.find(x => x.id === optId)!;
+    if (!o.amount && typeof o.factor !== 'number' && !o.add) {
+      const x = group.extras.find(e => e.amountByChoice?.[optId]);
+      return x ? `${x.qty?.unit ?? '개'}당 ${man(evalAmount(x.amountByChoice![optId], area))}` : '';
+    }
+    return man(groupLine(group, input, { ...st, choice: optId }).amount);
+  };
   return (
     <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }} role="radiogroup" aria-label={group.choice!.label}>
       {options.map(o => {
@@ -60,12 +92,13 @@ function ChoiceRow({ group, selected, onPick }: { group: Group; selected: string
             role="radio"
             aria-checked={active}
             onClick={() => onPick(o.id)}
-            className={`min-h-[48px] px-2 py-1.5 rounded-lg border text-center transition-colors ${
+            className={`min-h-[64px] px-2 py-2 rounded-lg border text-center transition-colors flex flex-col items-center justify-between gap-0.5 ${
               active ? 'bg-accent border-accent text-white' : 'bg-white border-gray-200 text-gray-700 hover:border-gold'
             }`}
           >
-            <span className="block text-[13px] font-semibold leading-tight">{o.label}</span>
-            {o.hint ? <span className={`block text-[10px] leading-tight mt-0.5 ${active ? 'text-white/75' : 'text-gray-400'}`}>{o.hint}</span> : null}
+            <span className="block text-[13px] font-semibold leading-tight break-keep">{o.label}</span>
+            {o.hint ? <span className={`block text-[10px] leading-tight break-keep ${active ? 'text-white/75' : 'text-gray-400'}`}>{o.hint}</span> : null}
+            <span className={`block text-[12px] font-medium tabular-nums ${active ? 'text-white' : 'text-gold'}`}>{priceOf(o.id)}</span>
           </button>
         );
       })}
@@ -73,86 +106,129 @@ function ChoiceRow({ group, selected, onPick }: { group: Group; selected: string
   );
 }
 
-// ── 수량: − 숫자 + ──
-function QtyRow({ label, unit, value, step, min, max, onChange }: {
-  label: string; unit: string; value: number; step: number; min: number; max: number; onChange: (v: number) => void;
+// ── ③ 세부 항목 한 줄: 이름(작은 근거) · [수량] · 금액 · 스위치 — 전부 같은 모양 ──
+function ExtraRow({ x, on, amount, qty, disabled, onToggle }: {
+  x: Extra; on: boolean; amount: number; qty?: React.ReactNode; disabled?: boolean; onToggle: () => void;
 }) {
-  const btn = 'w-8 h-8 rounded-full border border-gray-200 text-brown text-base leading-none flex items-center justify-center hover:border-gold disabled:opacity-30';
   return (
-    <div className="flex items-center justify-between h-11">
-      <span className="text-[13px] text-gray-700">{label}</span>
-      <div className="flex items-center gap-2">
-        <button type="button" className={btn} aria-label={`${label} 줄이기`} disabled={value <= min} onClick={() => onChange(Math.max(min, value - step))}>−</button>
-        <span className="w-12 text-center text-[13px] font-semibold text-brown">{value}{unit}</span>
-        <button type="button" className={btn} aria-label={`${label} 늘리기`} disabled={value >= max} onClick={() => onChange(Math.min(max, value + step))}>+</button>
+    <div className="flex items-center gap-2 h-12">
+      <div className="flex-1 min-w-0">
+        <p className={`text-[13px] leading-tight truncate ${on && !disabled ? 'text-gray-700' : 'text-gray-400'}`}>{x.label}</p>
+        {/* 수량 단추가 같이 보일 때는 자리가 좁아 보조 글씨를 빼고 근거 건수만 적는다 */}
+        <p className="text-[10px] leading-tight text-gray-300 truncate mt-0.5">{x.hint && !(on && !disabled && qty) ? `${x.hint} · ` : ''}{basisOf(x.source)}</p>
       </div>
+      {on && !disabled ? qty : null}
+      <span className={`w-[52px] text-right text-[12px] tabular-nums flex-none ${on && !disabled ? 'text-brown font-medium' : 'text-gray-300'}`}>{man(amount)}</span>
+      <Switch on={on && !disabled} disabled={disabled} label={x.label} onChange={onToggle} />
     </div>
   );
 }
 
 // ── 묶음 한 개(펼친 안쪽) ──
-function GroupBody({ group, st, area, grade, dispatch }: {
-  group: Group; st: GroupState; area: number; grade: EstimateInput['basic']['grade']; dispatch: React.Dispatch<EstimateAction>;
-}) {
-  const choiceId = currentChoice(group, st, grade);
-  const sum = isSumGroup(group);
-  const included = group.extras.filter(x => x.included);
-  const optional = group.extras.filter(x => !x.included);
+function GroupBody({ group, input, dispatch }: { group: Group; input: EstimateInput; dispatch: React.Dispatch<EstimateAction> }) {
+  const [showExtras, setShowExtras] = useState(false);
+  const area = input.basic.area;
+  const st = input.groups.find(g => g.id === group.id)!;
+  const enabled = new Set(input.groups.filter(g => g.enabled).map(g => g.id));
+  const choiceId = currentChoice(group, st);
 
-  const extraRow = (x: Group['extras'][number]) => {
-    const on = isExtraOn(group, x.id, st);
-    return (
-      <div key={x.id} className="flex items-center justify-between h-11">
-        <span className={`text-[13px] ${on ? 'text-gray-700' : 'text-gray-400'}`}>{x.label}</span>
-        <div className="flex items-center gap-3">
-          <span className={`text-[12px] tabular-nums ${on ? 'text-brown font-medium' : 'text-gray-300'}`}>{man(evalAmount(x.amount, area))}</span>
-          <Switch on={on} label={x.label} onChange={() => dispatch({ type: 'SET_EXTRA', payload: { groupId: group.id, extraId: x.id, on: !on } })} />
-        </div>
-      </div>
-    );
-  };
+  // 다른 묶음에서 붙어 온 항목(예: 배관·설비의 "욕실 방수") — 그 묶음이 꺼져 있을 때만 여기 보인다(금액도 이 묶음에 얹힌다)
+  const riders = ridersOf(group.id).filter(r => !enabled.has(r.group.id));
+  const total = group.extras.length + riders.length;
+  const onCount = group.extras.filter(x => isExtraOn(x, st) && !(x.ridesWith && !enabled.has(x.ridesWith))).length
+    + riders.filter(r => isExtraOn(r.extra, input.groups.find(g => g.id === r.group.id))).length;
 
   return (
-    <div className="px-4 pb-3 pt-3 border-t border-gray-100 space-y-3">
-      {/* ① 고르는 것 */}
+    <div className="px-4 pb-3 pt-3 border-t border-gray-100 space-y-2">
+      {/* ① 주요 선택 */}
       {group.choice && (
-        <ChoiceRow group={group} selected={choiceId} onPick={id => dispatch({ type: 'SET_CHOICE', payload: { groupId: group.id, choice: id } })} />
+        <ChoiceRow
+          group={group}
+          st={st}
+          input={input}
+          selected={choiceId}
+          onPick={id => dispatch({ type: 'SET_CHOICE', payload: { groupId: group.id, choice: id } })}
+        />
       )}
 
-      {/* ② 수량 */}
-      {group.qty.length > 0 && (
-        <div>
-          {group.qty.map(q => (
-            <QtyRow
-              key={q.id}
-              label={q.label}
-              unit={q.unit}
-              step={q.step}
-              min={q.min}
-              max={q.max}
-              value={currentQty(q, st, area)}
-              onChange={v => dispatch({ type: 'SET_QTY', payload: { groupId: group.id, qtyId: q.id, value: v } })}
-            />
-          ))}
+      {/* ② 묶음 수량 */}
+      {group.qty.map(q => (
+        <div key={q.id} className="flex items-center justify-between h-12">
+          <span className="text-[13px] text-gray-700">{q.label}</span>
+          <Stepper
+            label={q.label}
+            unit={q.unit}
+            step={q.step}
+            min={q.min}
+            max={q.max}
+            value={currentQty(q.id, q, st, area)}
+            onChange={v => dispatch({ type: 'SET_QTY', payload: { groupId: group.id, qtyId: q.id, value: v } })}
+          />
         </div>
-      )}
+      ))}
 
-      {/* ③ 항목: 포함(켜진 채로 시작) → 선택(꺼진 채로 시작) */}
-      {included.length > 0 && (
+      {/* ③ 세부 항목 — 한 번 더 펼친다 */}
+      {total > 0 && (
         <div>
-          {!sum && <p className="text-[10px] text-gray-400 tracking-wide">포함</p>}
-          {included.map(extraRow)}
-        </div>
-      )}
-      {optional.length > 0 && (
-        <div>
-          <p className="text-[10px] text-gray-400 tracking-wide">선택</p>
-          {optional.map(extraRow)}
+          <button
+            type="button"
+            onClick={() => setShowExtras(v => !v)}
+            aria-expanded={showExtras}
+            className="w-full flex items-center justify-between h-11 text-left"
+          >
+            <span className="text-[13px] font-semibold text-brown">세부 항목</span>
+            <span className="flex items-center gap-1.5 text-[12px] text-gray-400 tabular-nums">
+              {onCount}/{total}
+              <CalcIcon name="down" size={14} className={`text-gray-300 transition-transform ${showExtras ? 'rotate-180' : ''}`} />
+            </span>
+          </button>
+          {showExtras && (
+            <div className="divide-y divide-gray-50">
+              {group.extras.map(x => {
+                const on = isExtraOn(x, st);
+                const disabled = !!x.ridesWith && !enabled.has(x.ridesWith); // 붙어 다니는 묶음(욕실)이 꺼져 있으면 계산하지 않는다
+                const count = x.qty ? currentQty(x.id, x.qty, st, area) : undefined;
+                return (
+                  <ExtraRow
+                    key={x.id}
+                    x={x}
+                    on={on}
+                    disabled={disabled}
+                    amount={extraAmount(x, area, choiceId, count)}
+                    onToggle={() => dispatch({ type: 'SET_EXTRA', payload: { groupId: group.id, extraId: x.id, on: !on } })}
+                    qty={x.qty ? (
+                      <Stepper
+                        label={x.label}
+                        unit={x.qty.unit}
+                        step={x.qty.step}
+                        min={x.qty.min}
+                        max={x.qty.max}
+                        value={count!}
+                        onChange={v => dispatch({ type: 'SET_QTY', payload: { groupId: group.id, qtyId: x.id, value: v } })}
+                      />
+                    ) : undefined}
+                  />
+                );
+              })}
+              {riders.map(r => {
+                const on = isExtraOn(r.extra, input.groups.find(g => g.id === r.group.id));
+                return (
+                  <ExtraRow
+                    key={`${r.group.id}-${r.extra.id}`}
+                    x={r.extra}
+                    on={on}
+                    amount={extraAmount(r.extra, area, null)}
+                    onToggle={() => dispatch({ type: 'SET_EXTRA', payload: { groupId: r.group.id, extraId: r.extra.id, on: !on } })}
+                  />
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
 
       {/* 가격 근거 한 줄 */}
-      <p className="text-[10px] text-gray-300">{basisText(group)}</p>
+      <p className="text-[10px] text-gray-300">{groupBasis(group)}</p>
     </div>
   );
 }
@@ -188,7 +264,6 @@ const GroupList = forwardRef<{ expandAll: () => void; collapseAll: () => void },
       });
     };
 
-
     return (
       <div className="space-y-2 max-w-full">
         {groups.map((group, i) => {
@@ -200,7 +275,7 @@ const GroupList = forwardRef<{ expandAll: () => void; collapseAll: () => void },
 
           return (
             <Fragment key={group.id}>
-              <div className={`rounded-xl border overflow-hidden transition-colors ${on ? 'border-accent/15 bg-white shadow-sm' : 'border-gray-100 bg-gray-50/50'}`}>
+              <div data-group={group.id} className={`rounded-xl border overflow-hidden transition-colors ${on ? 'border-accent/15 bg-white shadow-sm' : 'border-gray-100 bg-gray-50/50'}`}>
                 {/* 머리줄: 그림 · 이름 · 금액 · 켜고 끄기 */}
                 <div className="flex items-center gap-3 px-4 h-[52px]">
                   <button type="button" onClick={() => on && toggleOpen(group.id)} aria-expanded={open} className="flex items-center gap-2.5 flex-1 min-w-0 h-full text-left">
@@ -218,7 +293,7 @@ const GroupList = forwardRef<{ expandAll: () => void; collapseAll: () => void },
                     }}
                   />
                 </div>
-                {open && <GroupBody group={group} st={st} area={input.basic.area} grade={input.basic.grade} dispatch={dispatch} />}
+                {open && <GroupBody group={group} input={input} dispatch={dispatch} />}
               </div>
               {AD_SLOTS[i] >= 0 && <AdSlot id="AD-P" processGroup={group.adGroup} adPPageIndex={AD_SLOTS[i]} />}
             </Fragment>

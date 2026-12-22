@@ -28,7 +28,6 @@ interface ResultPanelProps {
   dispatch: React.Dispatch<EstimateAction>;
 }
 
-const GRADE_LABELS: Record<string, string> = { basic: '기본', mid: '중급', premium: '고급' };
 const HOUSING_LABELS: Record<string, string> = {
   under10: '10년 미만', ten20: '10~20년', over20: '20년 이상',
 };
@@ -95,7 +94,7 @@ export default function ResultPanel({ input, output }: ResultPanelProps) {
           * id="result-card": 하단 고정바 숨김 판정용 IntersectionObserver 타겟 (v2 명세 §7.2) */}
       {!isEmpty && <div id="result-card" className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
         <p className="text-xs text-gray-400 mb-3">
-          {input.basic.area}평 · {HOUSING_LABELS[input.basic.housingType]} · {GRADE_LABELS[input.basic.grade]}
+          {input.basic.area}평 · {HOUSING_LABELS[input.basic.housingType]}
         </p>
 
         <p className="text-3xl lg:text-4xl font-bold text-brown tracking-tight">
