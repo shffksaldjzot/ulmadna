@@ -160,7 +160,7 @@ export default async function SiseAbout() {
                   <td className="py-2.5 text-right font-bold text-ink">{pct(k.median)}</td>
                 </tr>
                 <tr className="border-t border-line">
-                  <td className="py-2.5 text-ink">평형만 넣었을 때</td>
+                  <td className="py-2.5 text-ink">평형·샷시만 넣었을 때</td>
                   <td className="py-2.5 text-right text-ink-2">{A.first.estimates}장</td>
                   <td className="py-2.5 text-right font-bold text-ink">{pct(A.first.median)}</td>
                 </tr>

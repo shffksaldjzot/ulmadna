@@ -7,14 +7,25 @@
  *  - bands  = "평형대별"의 새 계산기 열
  * 검증표를 다시 만들면 이 값도 그대로 옮겨 적는다(값을 고치거나 반올림하지 않는다).
  */
+import v from '@/data/calc-v2/validation.json';
+
+/*
+ * 2026-12-22 배포 확인 때 고침: 계산기 "계산 근거" 화면과 숫자가 달라지지 않게, 전체 값(known·first)은
+ * 계산기가 읽는 검증 파일(src/data/calc-v2/validation.json)을 그대로 읽는다. 평형대별 오차는 그 파일에 없어서
+ * 검증표_구현후.md 의 값을 옮겨 적은 것이다.
+ * first = 계산기 첫 화면(평형과 샷시 여부만 고름)의 값.
+ */
 export const ACCURACY = {
-  builtAt: '2026-12-22',
-  /** 맞대 본 견적: 집 전체 공사 견적 259장(249집) */
-  sample: { estimates: 259, homes: 249 },
-  folds: 5,
-  repeats: 3,
-  known: { median: 15.7, within20: 58.9, low20: 17.2, high20: 23.9, bias: -0.0 },
-  first: { estimates: 307, median: 21.3, within20: 48.1, low20: 15.5, high20: 36.4 },
+  builtAt: v.builtAt,
+  /** 맞대 본 견적: 집 전체 공사 견적(장·집) */
+  sample: { estimates: v.known.n, homes: v.known.homes },
+  known: {
+    median: v.known.medianError,
+    low20: v.known.under20,
+    high20: v.known.over20,
+    within20: Math.round((100 - v.known.under20 - v.known.over20) * 10) / 10,
+  },
+  first: { estimates: v.first.n, median: v.first.medianError },
   bands: [
     { label: '10평대', n: 14, median: 26.4 },
     { label: '20평대', n: 97, median: 15.3 },
