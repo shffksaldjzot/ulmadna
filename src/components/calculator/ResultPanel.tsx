@@ -69,7 +69,7 @@ export default function ResultPanel({ input, output }: ResultPanelProps) {
           </div>
           <h3 className="text-lg font-bold text-brown mb-2">견적을 시작해보세요</h3>
           <p className="text-sm text-gray-400 leading-relaxed">
-            평형과 등급을 선택하고,<br />
+            평형과 연식을 선택하고,<br />
             필요한 공정을 켜면<br />
             예상 견적이 바로 나와요.
           </p>
