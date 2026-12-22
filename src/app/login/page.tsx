@@ -55,7 +55,7 @@ export default function LoginPage() {
     <AuthPage>
       <AuthCard className="text-center">
         <h1 className="t-page text-ink mb-1">간편 로그인</h1>
-        <p className="t-sub text-ink-2 mb-6">실명 · 전화번호는 받지 않아요</p>
+        <p className="t-sub text-ink-2 mb-6">가입에 실명 · 전화번호는 필요 없어요</p>
 
         {/* 카카오 로그인 실패 안내 — 한 줄만, 오류코드는 작게(문의용) */}
         {errCode && (
