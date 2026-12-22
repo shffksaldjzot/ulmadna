@@ -18,12 +18,17 @@
 //     GA4 에도 house_ad_click 이벤트를 하나 보낸다(광고 차단기 쓰는 사람은 서버 집계로만 잡힘).
 //   - 관리자 자리 표시 모드(?ad_preview=all)에서는 다른 자리처럼 점선 표시판으로 위치를 보여 준다.
 //
+// 2026-12-22: 노출 자리 확대(형아 지시 "컨설팅 배너·광고 띄워라") — 컨설팅 글 본문 중간·글 끝·홈·블로그 목록.
+//   place 는 정해진 목록(lib/ads/houseSlots.ts HOUSE_PLACES)만 받고, 클릭 주소에도 &p=<자리>를 붙여
+//   서버 집계(kind=house_incon_<자리>)와 GA(house_ad_click.place)에서 자리별로 구분된다.
+//
 // [문구 원칙] 컨설팅 업체라 "시공"을 약속하는 말은 절대 쓰지 않는다(상담만).
 // ─────────────────────────────────────────────────────────────
 import { NATIONAL_HOUSE_ENABLED, NATIONAL_HOUSE_STYLE } from '@/lib/ads/config';
 import { useAdMapMode } from '@/lib/ads/useServedAd';
 import { track } from '@/lib/analytics';
 import SponsoredLabel from './SponsoredLabel';
+import type { HousePlace } from '@/lib/ads/houseSlots';
 
 /** 그림 주소(스타일별) — 휴대폰 320×100, PC 728×90 */
 const IMG_MOBILE = `/house/incon/${NATIONAL_HOUSE_STYLE}/320x100.png`;
@@ -32,8 +37,8 @@ const IMG_PC = `/house/incon/${NATIONAL_HOUSE_STYLE}/728x90.png`;
 const ALT = '도토리 인테리어 컨설팅 — 하자·셀프 인테리어, 혼자 고민 말고 물어보세요. 전국 상담 · 시공 없이 컨설팅만. 상담 신청';
 
 interface NationalHouseSlotProps {
-  /** 어디에 붙은 자리인지(GA 이벤트 구분용, 예: 'blog', 'calc-wallpaper') */
-  place: string;
+  /** 어디에 붙은 자리인지(GA 이벤트·서버 집계 구분용, 예: 'blog-mid', 'home', 'calc-wallpaper') */
+  place: HousePlace;
   /** 부모에서 여백 등을 조정할 때 */
   className?: string;
   /**
@@ -79,7 +84,7 @@ export default function NationalHouseSlot({ place, className = '', wide = false 
         // 서버 경유 주소: 클릭 수를 센 뒤 고정 주소(dtrs-incon.com + utm)로 보낸다.
         // noreferrer 를 빼야 서버가 "어느 화면에서 눌렀는지"(Referer 경로)를 셀 수 있다.
         // 바깥 사이트로 넘어갈 때는 서버가 Referrer-Policy: no-referrer 로 주소를 지운다.
-        href="/api/ad-click?h=incon"
+        href={`/api/ad-click?h=incon&p=${place}`}
         target="_blank"
         rel="sponsored noopener"
         onClick={() => track('house_ad_click', { slot: 'AD-N', brand: 'incon', style: NATIONAL_HOUSE_STYLE, place })}

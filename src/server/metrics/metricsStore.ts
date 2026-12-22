@@ -79,7 +79,8 @@ export function bumpCalcRun(args: {
 
 /** 문의 클릭 +1 */
 // 종류: 전화·카톡 문의, house_incon = 전국 고정 슬롯 배너 클릭(2026-11-04)
-export function bumpContactClick(kind: 'phone' | 'kakao' | 'house_incon', page: string, region: RegionCode): void {
+// 2026-12-22: 배너 자리별 house_incon_<자리>(lib/ads/houseSlots.ts houseClickKind)도 받는다
+export function bumpContactClick(kind: 'phone' | 'kakao' | 'house_incon' | `house_incon_${string}`, page: string, region: RegionCode): void {
   runLater(() => callRpc('metrics_bump_contact', { p_kind: kind, p_page: page, p_region: region }));
 }
 

@@ -18,6 +18,7 @@
 
 import { bumpContactClick } from './metricsStore';
 import { isBotUA, pageFromReferer, regionFromHeaders } from './requestInfo';
+import { houseClickKind, type HousePlace } from '@/lib/ads/houseSlots';
 
 /**
  * 문의 버튼 클릭 1건을 기록한다. API 라우트(/api/contact-click)가 요청을 받을 때마다 부른다.
@@ -38,18 +39,22 @@ export function recordContactClick(channel: 'phone' | 'kakao', headers?: Headers
 
 /**
  * 전국 고정 슬롯(하우스 배너) 클릭 1건 기록 — 2026년 11월 04일
+ * 2026-12-22: 자리별로 나눠 센다(종류 house_incon_<자리>, 자리를 모르면 house_incon).
+ *   운영 DB 함수가 이 종류를 받으려면 supabase/migrations/20261222_house_banner_place.sql 을 실행해야 한다
+ *   (2026-12-22 확인: 11-04 SQL 도 운영에 적용 안 돼 있어 배너 클릭이 0건으로 찍히고 있었다).
+
  * 문의 클릭과 같은 표(contact_clicks_daily)에 종류만 다르게('house_incon') 쌓는다.
  * 표의 종류 검사를 넓히는 SQL(supabase/migrations/20261104_house_banner_click.sql)을 실행하기 전에는
  * 서버가 거절해서 숫자만 빠지고, 이동·화면은 그대로 동작한다.
  *
- * @param kind 'house_incon'(도토리 인테리어 컨설팅 배너)
+ * @param place 배너 자리(쿼리 p, 목록 밖이면 null)
  * @param headers 요청 머리글 — 지역·누른 화면(Referer)·봇 판정용
  */
-export function recordHouseClick(kind: 'house_incon', headers?: Headers): void {
+export function recordHouseClick(place: HousePlace | null, headers?: Headers): void {
   try {
     if (headers && isBotUA(headers.get('user-agent'))) return; // 봇은 세지 않음
     const page = pageFromReferer(headers?.get('referer'), headers?.get('host'));
-    bumpContactClick(kind, page, regionFromHeaders(headers));
+    bumpContactClick(houseClickKind(place), page, regionFromHeaders(headers));
   } catch {
     // 집계 실패가 배너 이동에 영향을 주면 안 되므로 조용히 무시
   }

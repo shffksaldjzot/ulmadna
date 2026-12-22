@@ -635,3 +635,16 @@
   text-decoration:none;word-break:keep-all;}
 .blog-body .blog-inline-related a::after{content:" →";color:var(--accent);}
 .blog-body .blog-inline-related a:hover{color:var(--accent);}
+
+/* ============================================================
+   전국 고정 슬롯(AD-N, 도토리 인테리어 컨설팅 배너) — 2026-12-22 노출 자리 확대
+   - 본문(.blog-body) 안에 들어가도 본문 그림·링크 꾸밈(테두리·여백·밑줄·↗ 표시·휴대폰 꽉 찬 폭)을 받지 않게 되돌린다.
+     배너 규격(휴대폰 320×100 / PC 728×90, 폭에 맞게 꽉 참)은 NationalHouseSlot 그대로.
+   - 위아래 간격은 본문 그림과 같은 28px 로 통일. 목록 격자 안에서는 격자 간격(gap)만 쓴다.
+   ============================================================ */
+.blog-scope [data-ad-slot="AD-N"]{margin:28px auto;}
+.blog-body [data-ad-slot="AD-N"] a{text-decoration:none;}
+.blog-body [data-ad-slot="AD-N"] a::after{content:none;}
+.blog-body [data-ad-slot="AD-N"] img{width:100%;max-width:none;margin:0;border:0;border-radius:6px;}
+.blog-grid > .blog-house{grid-column:1/-1;}
+.blog-grid > .blog-house [data-ad-slot="AD-N"]{margin:0 auto;}

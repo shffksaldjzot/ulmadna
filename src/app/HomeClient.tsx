@@ -1,4 +1,6 @@
 'use client';
+// 2026-12-22: 견적 계산기 아래(첫 화면 밖)에 도토리 인테리어 컨설팅 배너(전국 고정 슬롯 AD-N) 1개 추가.
+//   형아 지시 "컨설팅 배너·광고 띄워라" — 예전엔 홈에 없었다. 지역 광고(AD-H·AD-F, 스위치 꺼짐)와 별개.
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -12,6 +14,7 @@ import SiteHeader from '@/components/layout/SiteHeader';
 import SiteFooter from '@/components/layout/SiteFooter';
 import Container from '@/components/layout/Container';
 import CountUp from '@/components/CountUp';
+import NationalHouseSlot from '@/components/ads/NationalHouseSlot';
 
 // 서버(page.tsx)에서 집계해 넘겨주는 견적서 건수
 export default function HomeClient({ estimateCount }: { estimateCount: number }) {
@@ -85,6 +88,11 @@ export default function HomeClient({ estimateCount }: { estimateCount: number })
             <div className="w-full lg:w-[42%] min-w-0 overflow-hidden lg:sticky lg:top-[52px] lg:h-[calc(100vh-52px)] lg:overflow-y-auto">
               <ResultPanel input={state.input} output={state.output} dispatch={dispatch} />
             </div>
+          </div>
+
+          {/* 전국 고정 슬롯(AD-N) — 계산기 아래, 브랜드 소개 띠 위(2026-12-22). 휴대폰 320×100 / PC 728×90 */}
+          <div className="py-6 lg:py-8">
+            <NationalHouseSlot place="home" wide className="my-0!" />
           </div>
         </Container>
       </main>

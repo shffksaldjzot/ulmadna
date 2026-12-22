@@ -92,8 +92,8 @@ export async function getTrafficDash(now: Date = new Date(), sbIn?: SupabaseClie
     for (const r of calcs) if (r.process in calc7) calc7[r.process as keyof typeof calc7] += num(r.runs);
     const contact7 = { phone: 0, kakao: 0 };
     for (const r of clicks) if (r.kind === 'phone' || r.kind === 'kakao') contact7[r.kind] += num(r.runs);
-    // 전국 고정 슬롯 배너 클릭(같은 표, 종류 house_incon)
-    const house7 = clicks.filter((r) => r.kind === 'house_incon').reduce((s, r) => s + num(r.runs), 0);
+    // 전국 고정 슬롯 배너 클릭(같은 표, 종류 house_incon 또는 2026-12-22부터 자리별 house_incon_<자리>)
+    const house7 = clicks.filter((r) => r.kind.startsWith('house_incon')).reduce((s, r) => s + num(r.runs), 0);
     const posts = views.filter((r) => !r.slug.startsWith('calc/'));
     return {
       viewsToday: views.filter((r) => r.day === today).reduce((s, r) => s + num(r.views), 0),

@@ -34,6 +34,10 @@ import { ADSENSE_SLOTS } from "@/lib/ads/adsense";
 import { BlogAdSlot } from "@/components/blog/BlogAdSlot";
 import NationalHouseSlot from "@/components/ads/NationalHouseSlot";
 import { splitAfterFirstH2 } from "@/lib/blog-process";
+// 도토리 인테리어 컨설팅 배너 자리 확대(2026-12-22 형아 지시 "컨설팅 배너·광고 띄워라"):
+//   컨설팅 성격 글(cta consulting·하자/견적/계약/컨설팅/감리/분쟁 태그)은 본문 첫 소제목 단락 뒤에 1개 더,
+//   모든 글은 글 맨 아래(지역 광고 자리 아래)에 있던 배너를 본문 끝 바로 뒤로 올림. 한 페이지 최대 2개.
+import { isConsultingPost, splitAfterFirstParagraph } from "@/lib/ads/houseSlots";
 import "../blog.css";
 
 const SITE = "https://ulmadna.com";
@@ -201,6 +205,8 @@ export default async function BlogPost({
   // 두 덩어리는 display:contents 로 감싸서, 나누기 전과 화면 배치가 똑같다(광고 자리가 비면 차이 없음).
   // 소제목이 없거나 전부 스포일러 상자 안이면 나누지 않는다(null).
   const bodyParts = splitAfterFirstH2(bodyHtml);
+  // 컨설팅 성격 글이면 첫 소제목 "뒤 덩어리"를 그 단락 첫 문단 뒤에서 한 번 더 나눠 배너를 끼운다(2026-12-22)
+  const midParts = bodyParts && isConsultingPost(post) ? splitAfterFirstParagraph(bodyParts[1]) : null;
   // 대표 이미지 원본 크기(모르면 undefined → 예전처럼 크기 없이 그림)
   const coverSize = post.thumbnail ? imageSize(post.thumbnail) : null;
 
@@ -367,7 +373,16 @@ export default async function BlogPost({
                 ) : (
                   <BlogAdSlot id="AD-P" process={post.process.process} />
                 )}
-                <div style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: bodyParts[1] }} />
+                {midParts ? (
+                  <>
+                    <div style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: midParts[0] }} />
+                    {/* 컨설팅 성격 글 — 첫 소제목 단락의 첫 문단 뒤 전국 고정 배너(2026-12-22) */}
+                    <NationalHouseSlot place="blog-mid" wide />
+                    <div style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: midParts[1] }} />
+                  </>
+                ) : (
+                  <div style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: bodyParts[1] }} />
+                )}
               </div>
             ) : (
               <div className="blog-body" dangerouslySetInnerHTML={{ __html: bodyHtml }} />
@@ -376,6 +391,10 @@ export default async function BlogPost({
             <InlineRelatedTracker />
             {/* 스포일러 캔버스 효과(점진적 향상) — .blog-spoiler 강화 */}
             <BlogSpoilerInk />
+
+            {/* 전국 고정 슬롯(AD-N) — 본문 끝 바로 뒤(2026-12-22: 글 맨 아래 지역 광고 자리 아래에서 여기로 올림).
+                전국 어디서나 도토리 인테리어 컨설팅 배너(끄기: config.ts NATIONAL_HOUSE_ENABLED) */}
+            <NationalHouseSlot place="blog-end" wide />
 
             {/* 본문 끝 — "이 글 보고 궁금한 게 있나요?" 물어보기 카드(이어서 볼 글 앞, 2026년 10월 03일)
                 누르면 이 글을 맥락으로 붙인 질문하기 화면(/ask/new?from=글주소)으로 간다 */}
@@ -397,10 +416,6 @@ export default async function BlogPost({
 
             {/* 글 맨 아래 띠 광고(AD-F) — AD-R 아래. 휴대폰 320×50 / PC 728×90(2026-10-30) */}
             <BlogAdSlot id="AD-F" />
-
-            {/* 전국 고정 슬롯(AD-N, 2026-11-04) — 지역 광고 자리(AD-R·AD-F) 아래. 지역 광고와 별개로
-                전국 어디서나 도토리 인테리어 컨설팅 배너가 늘 보인다(끄기: config.ts NATIONAL_HOUSE_ENABLED) */}
-            <NationalHouseSlot place="blog" wide />
 
             {ADSENSE_SLOTS.blogInArticle && (
               <div className="blog-ad">

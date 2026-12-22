@@ -11,9 +11,11 @@
 //    (2026-10-29: 예전 첫 화면 19편 → 휴대폰 목록이 1만 1천 px 넘게 길어서 12편으로 줄임)
 //    화면에 아직 안 펼친 글도 검색엔진이 따라갈 수 있게, 그 글들의 링크는 숨긴 목록으로 HTML 에 남긴다
 //  - 검색/칩을 쓴 순간: 큰 카드 없이 걸린 글 전부 한 번에 표시(더보기 없음)
+//  - 2026-12-22: 격자 6번째 카드 뒤(PC 2줄·태블릿 3줄 뒤)에 도토리 인테리어 컨설팅 배너 1개(가로 한 줄 전체).
+//    형아 지시 "컨설팅 배너·광고 띄워라" — 첫 화면(큰 카드·첫 줄)은 해치지 않게 중간에 둔다. 걸린 글이 6편 미만이면 안 넣음
 // ──────────────────────────────────────────────
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import type { PostIndexItem } from "@/lib/blog";
 import { BLOG_CATEGORIES } from "@/lib/blog-categories";
@@ -21,9 +23,12 @@ import { matchesQuery, normalizeKo } from "@/lib/blog-search";
 import { PostCard, fmtDate } from "./PostCard";
 // 검색창 돋보기 — 컬러 이모지 대신 단색 선 아이콘(2026년 10월 29일)
 import { SearchIcon } from "./LineIcons";
+import NationalHouseSlot from "@/components/ads/NationalHouseSlot";
 
 /** 첫 화면 격자에 깔리는 글 수(맨 위 큰 카드 1편은 따로라 첫 화면 합계 12편) */
 const FIRST_GRID = 11;
+/** 컨설팅 배너가 들어갈 자리 — 격자에서 이 수만큼 카드가 지난 뒤(2026-12-22) */
+const HOUSE_AFTER = 6;
 /** "더보기" 한 번에 더 나오는 글 수 */
 const PAGE_SIZE = 12;
 
@@ -206,8 +211,15 @@ export function BlogListClient({ posts }: { posts: PostIndexItem[] }) {
 
       {gridPosts.length > 0 && (
         <div className={`blog-grid${hasMore ? " has-more" : ""}`}>
-          {gridPosts.map((p) => (
-            <PostCard key={p.slug} post={p} />
+          {gridPosts.map((p, i) => (
+            <Fragment key={p.slug}>
+              <PostCard post={p} />
+              {i === HOUSE_AFTER - 1 && gridPosts.length >= HOUSE_AFTER && (
+                <div className="blog-house">
+                  <NationalHouseSlot place="blog-list" wide />
+                </div>
+              )}
+            </Fragment>
           ))}
         </div>
       )}
