@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="30평대 올수리 실제 견적서 122장, 가운데 5,360만원, 견적의 절반은 4,243만~6,139만원">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5C3A1E"/>
+      <stop offset="1" stop-color="#3d2512"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="1060" cy="110" r="210" fill="#ffffff" opacity="0.05"/>
+  <text x="90" y="130" fill="#E9B872" font-family="Pretendard, sans-serif" font-size="32" font-weight="700">얼마드나 · 실제 견적서로 잡는 기준</text>
+  <text x="90" y="235" fill="#ffffff" font-family="Pretendard, sans-serif" font-size="68" font-weight="800">견적 3곳을 받아도</text>
+  <text x="90" y="320" fill="#ffffff" font-family="Pretendard, sans-serif" font-size="68" font-weight="800">모르겠다면, 기준부터</text>
+  <rect x="90" y="400" width="1020" height="14" rx="7" fill="#ffffff" opacity="0.18"/>
+  <rect x="320" y="400" width="520" height="14" rx="7" fill="#E9B872"/>
+  <circle cx="560" cy="407" r="14" fill="#ffffff"/>
+  <text x="320" y="455" fill="#d9c7b5" font-family="Pretendard, sans-serif" font-size="28" font-weight="500" text-anchor="middle">4,243만</text>
+  <text x="560" y="455" fill="#ffffff" font-family="Pretendard, sans-serif" font-size="34" font-weight="800" text-anchor="middle">5,360만원</text>
+  <text x="840" y="455" fill="#d9c7b5" font-family="Pretendard, sans-serif" font-size="28" font-weight="500" text-anchor="middle">6,139만</text>
+  <text x="90" y="545" fill="#d9c7b5" font-family="Pretendard, sans-serif" font-size="28" font-weight="500">30평대 올수리 실제 견적서 122장 · 가운데 값과 견적의 절반이 든 범위 · 부가세 별도</text>
+</svg>
