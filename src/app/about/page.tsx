@@ -5,6 +5,8 @@
 // 2026-09-15 디자인 통일 작업: 페이지 전용 헤더/배경을 걷어내고 공용 틀
 // (SiteHeader·Container·SiteFooter)로 교체. 법률·사업자 정보 등 본문 글자는 하나도 바꾸지 않았고,
 // 색·글자크기 클래스만 공용 토큰(--ink, --ink-2, --accent 등)으로 맞췄다.
+// 2026-12-22: 근거 문단의 "(1,000건+)" 숫자를 뺐다 — 운영자 결정으로 견적서 건수를 실제 수(833건, 매일 갱신)로
+//   쓰게 되어 고정 "1,000건+"는 사실과 달라짐. 실제 숫자는 홈 통계 칸에 매일 보인다.
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import SiteHeader from '@/components/layout/SiteHeader';
@@ -60,7 +62,7 @@ export default function AboutPage() {
             <section>
               <h2 className="t-section text-ink mb-2">견적 금액은 어떤 근거로 나오나요?</h2>
               <p>
-                얼마드나의 예상 견적은 <strong>실제 인테리어 견적서 데이터(1,000건+)</strong>에서 공정별 단가와
+                얼마드나의 예상 견적은 <strong>실제 인테리어 견적서 데이터</strong>에서 공정별 단가와
                 평형별 물량을 추출해 산출합니다. 단순히 &lsquo;평당 얼마&rsquo;로 곱하는 방식이 아니라, 창호·도배·바닥·욕실 등
                 공정별로 실제 시장에서 형성된 시세 범위를 반영합니다.
               </p>
