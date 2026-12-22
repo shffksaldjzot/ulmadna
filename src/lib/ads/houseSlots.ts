@@ -59,6 +59,9 @@ export const HOUSE_VARIANTS = [
   { id: 'v5', hl: '업체와 말이 안 통할 때, *내 편 전문가* 한 명', sub: HOUSE_SUB_B },
   { id: 'v6', hl: '입주했는데 *하자가 한가득*이라면', sub: HOUSE_SUB_A },
   { id: 'v7', hl: '견적보다 *먼저 볼 것*, 같이 짚어 드립니다', sub: HOUSE_SUB_A },
+  // 2026-12-22(4차): 반셀프 기둥 글과 함께 반셀프 문구 2종 추가(형아 OK)
+  { id: 'v8', hl: '반셀프 공정 순서, *꼬이기 전에* 물어보세요', sub: HOUSE_SUB_A },
+  { id: 'v9', hl: '기술자마다 말이 다를 때, *내 편 한 명*', sub: HOUSE_SUB_B },
 ] as const satisfies readonly { id: string; hl: string; sub: string }[];
 
 export type HouseVariant = (typeof HOUSE_VARIANTS)[number];
