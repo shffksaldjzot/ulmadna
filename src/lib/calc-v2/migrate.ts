@@ -42,6 +42,8 @@ const CHOICE_MAP: Record<string, { group: string; map: Record<string, string> }>
   film: { group: 'film', map: { basic: 'entrance', mid: 'doors', high: 'window' } },
   door: { group: 'woodwork', map: { basic: 'leaf', mid: 'frame', high: 'frame' } },
   entrance_door: { group: 'middledoor', map: { basic: 'sliding3', mid: 'swing', high: 'swing', premium: 'swing' } },
+  // 예전 에어컨 선택지: mid = 삼성 기본형, high = LG 기본형 → 업체 단가표의 제품군(2026-12-22)
+  aircon: { group: 'aircon', map: { basic: 'samsung_std', mid: 'samsung_std', high: 'lg_premium', premium: 'lg_premium' } },
 };
 
 function isOldInput(raw: unknown): raw is OldInput {
@@ -88,7 +90,8 @@ export function migrateV4(old: OldInput): EstimateInput {
   const cnt = (pid: string) => P.get(pid)?.count;
   if (on('door') && typeof cnt('door') === 'number') state.woodwork.qty.doors = cnt('door')!;
   if (on('bathroom') && typeof cnt('bathroom') === 'number') state.bathroom.qty.baths = cnt('bathroom')!;
-  if (on('aircon') && typeof cnt('aircon') === 'number') state.aircon.qty.units = cnt('aircon')!;
+  // 실내기 대수는 2~7대(업체 단가표 범위)로 맞춘다
+  if (on('aircon') && typeof cnt('aircon') === 'number') state.aircon.qty.units = Math.min(7, Math.max(2, cnt('aircon')!));
 
   // ④ 세부 항목
   if (state.woodwork.enabled) {

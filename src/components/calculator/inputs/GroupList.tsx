@@ -10,7 +10,7 @@
 
 import { useState, forwardRef, useImperativeHandle, Fragment } from 'react';
 import type { EstimateAction, EstimateInput, EstimateOutput, Extra, Group, GroupState, PriceSource } from '@/lib/calc-v2/types';
-import { currentChoice, currentQty, evalAmount, extraAmount, groupLine, isExtraOn, pricebook, ridersOf } from '@/lib/calc-v2/engine';
+import { currentChoice, currentQty, evalAmount, extraAmount, groupLine, isExtraOn, pricebook, ridersOf, tableQty, tableUnits } from '@/lib/calc-v2/engine';
 import AdSlot from '@/components/ads/AdSlot';
 import CalcIcon from '../icons';
 
@@ -21,12 +21,14 @@ function man(v: number): string {
 
 /** 근거 한 마디: "실제 견적 101건" / "기존 단가" */
 function basisOf(s: PriceSource | undefined): string {
+  if (s?.kind === 'table') return '업체 단가표';
   if (!s || s.kind === 'kept' || !s.n) return '기존 단가';
   return `실제 견적 ${s.n.toLocaleString('ko-KR')}건`;
 }
 
 /** 묶음 맨 아래 작은 글씨 */
 function groupBasis(group: Group): string {
+  if (group.table) return group.table.basis; // 시스템 에어컨: "업체 단가표 2종 기준 · 부가세·실외기 전원선 별도"
   const kinds = [group.totalSource, ...(group.choice?.options.map(o => o.source) ?? []), ...group.extras.map(x => x.source)]
     .filter(Boolean)
     .map(s => s!.kind);
@@ -73,7 +75,11 @@ function ChoiceRow({ group, st, input, selected, onPick }: {
   const area = input.basic.area;
   const options = group.choice!.options;
   /** 단추에 적는 금액: 그 선택지를 골랐을 때 이 묶음의 금액. 선택지가 한 개당 값만 바꾸는 묶음(방문)은 "개당 44만" */
+  // 업체 단가표 묶음(에어컨): 지금 대수가 표에 없는 제품군은 고를 수 없다(예: 7대는 삼성 무풍만)
+  const units = group.table ? tableQty(group, st, area) : null;
+  const missing = (optId: string) => !!group.table && !tableUnits(group.table, optId).includes(units!);
   const priceOf = (optId: string): string => {
+    if (group.table) return missing(optId) ? '—' : man(groupLine(group, input, { ...st, choice: optId }).amount);
     const o = options.find(x => x.id === optId)!;
     if (!o.amount && typeof o.factor !== 'number' && !o.add) {
       const x = group.extras.find(e => e.amountByChoice?.[optId]);
@@ -85,14 +91,16 @@ function ChoiceRow({ group, st, input, selected, onPick }: {
     <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }} role="radiogroup" aria-label={group.choice!.label}>
       {options.map(o => {
         const active = o.id === selected;
+        const off = !active && missing(o.id);
         return (
           <button
             key={o.id}
             type="button"
             role="radio"
             aria-checked={active}
+            disabled={off}
             onClick={() => onPick(o.id)}
-            className={`min-h-[64px] px-2 py-2 rounded-lg border text-center transition-colors flex flex-col items-center justify-between gap-0.5 ${
+            className={`min-h-[64px] px-2 py-2 rounded-lg border text-center transition-colors flex flex-col items-center justify-between gap-0.5 disabled:opacity-40 disabled:hover:border-gray-200 ${
               active ? 'bg-accent border-accent text-white' : 'bg-white border-gray-200 text-gray-700 hover:border-gold'
             }`}
           >
@@ -152,20 +160,24 @@ function GroupBody({ group, input, dispatch }: { group: Group; input: EstimateIn
       )}
 
       {/* ② 묶음 수량 */}
-      {group.qty.map(q => (
+      {group.qty.map(q => {
+        // 업체 단가표 묶음(에어컨): 고른 제품군의 표에 있는 대수 안에서만 움직인다
+        const list = group.table?.qtyId === q.id ? tableUnits(group.table, choiceId) : null;
+        return (
         <div key={q.id} className="flex items-center justify-between h-12">
           <span className="text-[13px] text-gray-700">{q.label}</span>
           <Stepper
             label={q.label}
             unit={q.unit}
             step={q.step}
-            min={q.min}
-            max={q.max}
-            value={currentQty(q.id, q, st, area)}
+            min={list?.length ? list[0] : q.min}
+            max={list?.length ? list[list.length - 1] : q.max}
+            value={list ? tableQty(group, st, area) : currentQty(q.id, q, st, area)}
             onChange={v => dispatch({ type: 'SET_QTY', payload: { groupId: group.id, qtyId: q.id, value: v } })}
           />
         </div>
-      ))}
+        );
+      })}
 
       {/* ③ 세부 항목 — 한 번 더 펼친다 */}
       {total > 0 && (
@@ -187,7 +199,8 @@ function GroupBody({ group, input, dispatch }: { group: Group; input: EstimateIn
               {group.extras.map(x => {
                 const on = isExtraOn(x, st);
                 const disabled = !!x.ridesWith && !enabled.has(x.ridesWith); // 붙어 다니는 묶음(욕실)이 꺼져 있으면 계산하지 않는다
-                const count = x.qty ? currentQty(x.id, x.qty, st, area) : undefined;
+                // 실내기 대수만큼 곱하는 항목(에어컨 UV)은 지금 대수를 넘긴다
+                const count = x.qty ? currentQty(x.id, x.qty, st, area) : x.perQty ? (group.table?.qtyId === x.perQty ? tableQty(group, st, area) : currentQty(x.perQty, group.qty.find(q => q.id === x.perQty)!, st, area)) : undefined;
                 return (
                   <ExtraRow
                     key={x.id}
