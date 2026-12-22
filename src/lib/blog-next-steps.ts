@@ -33,8 +33,9 @@ export const NEXT_PATHS: Record<string, { title: string; steps: PathStep[] }> = 
     steps: [
       { label: "공정 순서", href: "/blog/banself-interior-construction-order" },
       { label: "공정별 예산", href: "/#calc" },
-      // 반셀프는 기술자마다 따로 대금을 치르므로 "공정 완료 기준 지급" 글이 계약 특약 글보다 맞다
-      { label: "계약·대금", href: "/blog/interior-payment-process-guide" },
+      { label: "기술자 구하기", href: "/blog/banself-finding-tradespeople" },
+      // 반셀프는 기술자마다 따로 대금을 치르므로 공정별 대금 글을 띠에 둔다(업체 한 곳 계약 글은 이 글 본문에서 잇는다)
+      { label: "대금 치르기", href: "/blog/banself-payment-by-trade" },
       { label: "준공 점검", href: "/blog/final-inspection-checklist" },
       { label: "하자·AS", href: "/blog/interior-defect-as-guide" },
     ],
@@ -63,6 +64,14 @@ export const NEXT_STEPS: Record<string, NextPlacement[]> = {
     { at: "<!--/TABLE_A-->", part: { kind: "budget" } },
     { at: "<!--/TABLE_B-->", part: { kind: "ask" } },
     { at: "<!--/TABLE_C-->", part: { kind: "sise", slugs: ["bathroom-30py", "window", "system-aircon"] } },
+    { at: "end", part: { kind: "path", path: "banself" } },
+  ],
+  "banself-finding-tradespeople": [
+    { at: "<!--next:ask-->", part: { kind: "ask" } },
+    { at: "end", part: { kind: "path", path: "banself" } },
+  ],
+  "banself-payment-by-trade": [
+    { at: "<!--next:budget-->", part: { kind: "budget" } },
     { at: "end", part: { kind: "path", path: "banself" } },
   ],
 };
