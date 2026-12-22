@@ -53,4 +53,6 @@ v2 data/
 
 # 시세 자료 생성기의 중간 산출물(사람이 확인한 뒤 src/data/sise 로 반영한다)
 /scripts/sise/out/
+# 단가표 생성기의 중간 산출물(후보 파일·표·변환한 엔진 코드)
+/scripts/calc-pricebook/out/
 __pycache__/

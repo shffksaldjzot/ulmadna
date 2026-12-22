@@ -16,6 +16,8 @@ import { adminOrNull, listPosts, getNickname, countToday, isMissingCategory, mar
 import { computeQuota, blockedMessage } from '@/lib/ask/quota';
 import { LIMITS, TRADES, REGIONS, normalizeCategory, kindFromCategory, type AskKind, type AskCategory } from '@/lib/ask/constants';
 import { makeSlug, kstDayStartIso, hasPhoneNumber } from '@/lib/ask/format';
+// 답변 알림톡 신청(2026-12-22, 표·스위치가 없으면 조용히 꺼짐)
+import { parseNotifyRequest, prepareSubscription, saveSubscription, supabaseNotifyStore } from '@/server/notify/askNotify';
 
 export const dynamic = 'force-dynamic';
 
@@ -98,6 +100,12 @@ export async function POST(req: Request) {
   if (kind === 'estimate' && photoPaths.length === 0) return fail(400, '견적서 사진을 한 장 이상 올려 주세요');
   const photos = photoPaths.map((raw) => ({ raw, masked: null }));
 
+  // ── 답변 알림 받기(선택) — 번호 형식·과다 사용 검사는 저장 전에. 기능이 꺼져 있으면 질문만 올린다 ──
+  const notifyReq = parseNotifyRequest(input.notify);
+  const notifyStore = notifyReq ? supabaseNotifyStore(sb) : null;
+  const notifyPrep = notifyReq && notifyStore ? await prepareSubscription(notifyStore, uid, notifyReq) : null;
+  if (notifyPrep && !notifyPrep.ok && !notifyPrep.off) return fail(notifyPrep.status, notifyPrep.message, { field: 'notify' });
+
   try {
     // ── 하루 제한(한국 날짜 기준 오늘 0시부터): 전체 10개 선착순 + 회원당 1개 ──
     // 계산 규칙은 lib/ask/quota.ts 한 곳(화면 안내 /api/ask/quota 와 같은 기준)
@@ -136,9 +144,13 @@ export async function POST(req: Request) {
     const { error: uErr } = await sb.from('ask_posts').update({ slug }).eq('id', ins.id);
     if (uErr) throw uErr;
 
+    // 알림 신청 저장 — 실패해도 질문은 이미 올라갔다(화면엔 notify:false 로만 알려 줌)
+    let notify: boolean | undefined;
+    if (notifyPrep?.ok && notifyStore) notify = await saveSubscription(notifyStore, Number(ins.id), uid, notifyPrep.phone, notifyPrep.source);
+
     // 목록 화면을 바로 새로 그리게(60초 기다리지 않게)
     revalidatePath('/ask');
-    return NextResponse.json({ slug, id: ins.id });
+    return NextResponse.json({ slug, id: ins.id, ...(notify === undefined ? {} : { notify }) });
   } catch (e) {
     console.error('[ask][posts][POST]', e instanceof Error ? e.message : e);
     return fail(500, '질문을 올리지 못했어요. 잠시 뒤 다시 시도해 주세요');

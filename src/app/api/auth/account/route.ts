@@ -13,6 +13,7 @@ import { currentMemberId, currentUserId, fail } from '@/lib/ask/session';
 import { withdrawMember } from '@/lib/members/server';
 import { adminOrNull } from '@/lib/ask/server';
 import { uuidOf } from '@/lib/account/users';
+import { forgetUser, supabaseNotifyStore } from '@/server/notify/askNotify';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,6 +32,8 @@ export async function DELETE() {
     if (pErr) throw pErr;
     // 명부 줄을 '탈퇴'로(실패해도 탈퇴는 성공으로 — 함수가 오류를 던지지 않음)
     await withdrawMember(sid, await currentMemberId());
+    // 답변 알림 번호도 바로 지운다(표가 없거나 실패해도 탈퇴는 계속, 2026-12-22)
+    await forgetUser(supabaseNotifyStore(sb), sid);
     return NextResponse.json({ ok: true });
   } catch (e) {
     console.error('[auth][account][DELETE]', e instanceof Error ? e.message : 'error');

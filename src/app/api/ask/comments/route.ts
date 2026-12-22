@@ -13,6 +13,7 @@ import { currentUserId, fail } from '@/lib/ask/session';
 import { adminOrNull, getNickname } from '@/lib/ask/server';
 import { LIMITS, ASK_DAILY_COMMENTS_PER_USER } from '@/lib/ask/constants';
 import { kstDayStartIso, hasPhoneNumber } from '@/lib/ask/format';
+import { isStaff, notifyAnswered, supabaseNotifyStore } from '@/server/notify/askNotify';
 
 export const dynamic = 'force-dynamic';
 
@@ -39,7 +40,7 @@ export async function POST(req: Request) {
 
   try {
     // 질문이 있는지(숨김 글엔 댓글 금지)
-    const { data: post, error: pErr } = await sb.from('ask_posts').select('id,slug,status').eq('id', postId).maybeSingle();
+    const { data: post, error: pErr } = await sb.from('ask_posts').select('id,slug,status,user_id').eq('id', postId).maybeSingle();
     if (pErr) throw pErr;
     if (!post || post.status === 'hidden') return fail(404, '질문을 찾을 수 없어요');
 
@@ -65,6 +66,9 @@ export async function POST(req: Request) {
 
     revalidatePath('/ask/[slug]', 'page');
     revalidatePath('/ask');
+
+    // 운영자(ASK_STAFF_USER_IDS)가 남의 질문에 답 댓글을 달면 질문자에게 알림 한 번(2026-12-22)
+    if (isStaff(uid) && post.user_id !== uid) await notifyAnswered(supabaseNotifyStore(sb), postId, 'staff_reply');
     return NextResponse.json({ ok: true });
   } catch (e) {
     console.error('[ask][comments]', e instanceof Error ? e.message : e);

@@ -22,9 +22,9 @@
 
 /**
  * 홈 계산기 공정 묶음 라벨 13개.
- * ⚠️ src/components/calculator/inputs/ProcessToggles.tsx 의 PROCESS_GROUPS 라벨과 글자가 정확히 같아야 한다
- *    (광고주는 이 라벨로 매칭된다). 저 파일은 내보내지 않는 상수라 여기 그대로 옮겨 적었고,
- *    두 곳이 어긋나면 시험(blog-process.test.ts)이 실패하도록 묶어 두었다.
+ * ⚠️ 홈 계산기 단가표(src/data/calc-v2/pricebook.json)의 묶음별 adGroup 이름과 글자가 정확히 같아야 한다
+ *    (광고주는 이 라벨로 매칭된다). 2026년 12월 22일에 홈 계산기 묶음을 16개로 새로 나눴지만
+ *    광고 묶음 이름은 예전 13개를 그대로 쓴다. 두 곳이 어긋나면 시험(blog-process.test.ts)이 실패한다.
  */
 export const PROCESS_LABELS = [
   "철거",
