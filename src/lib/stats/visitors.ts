@@ -2,7 +2,9 @@
 // 방문자 수 집계 — 상단 띠 "전체 N · 오늘 N" 용 (서버 전용)
 //
 // [형아 결정 2026-10-30] 네이버 블로그 위젯처럼 사이트 상단에 방문자 카운터를 보여 준다.
-// [숫자 출처] GA4 실제 방문자(activeUsers) — 꾸민 숫자 없이 GA가 센 그대로(제1원칙: 사실만).
+// [2026-12-22 형아 결정] 숫자를 방문자(activeUsers) 합 → 페이지 조회수(screenPageViews) 합으로 바꿈.
+//   형아 집계(10만+)와 맞추려고. 라벨은 그대로 "전체·오늘".
+// [옛 숫자 출처] GA4 실제 방문자(activeUsers) — 꾸민 숫자 없이 GA가 센 그대로(제1원칙: 사실만).
 //   - 날짜(date)별 activeUsers 를 GA4가 허용하는 가장 이른 날(2015-08-14)부터 오늘까지 한 번에 읽는다.
 //     → 속성이 만들어지기 전 날짜는 행이 없으니, 사실상 "GA 속성 생성일부터 누적"이 된다.
 //   - 전체 = 날짜별 방문자를 모두 더한 값(네이버 블로그 "전체" 와 같은 셈법: 하루 방문자의 합)
@@ -40,7 +42,7 @@ async function fetchVisitorsOrThrow(): Promise<VisitorCounts> {
   const r = await runGaReport({
     dateRanges: [{ startDate: VISITORS_START_DATE, endDate: 'today' }],
     dimensions: [{ name: 'date' }], // 날짜별로 한 줄씩
-    metrics: [{ name: 'activeUsers' }], // 그날 실제 방문자 수
+    metrics: [{ name: 'screenPageViews' }], // 그날 페이지 조회수(2026-12-22 형아 OK: 방문자 → 조회수)
     limit: 10000, // 하루 1줄이라 27년치도 넉넉
   });
   // 열쇠 값은 절대 안 찍음 — 이유 문자와 GA 응답 앞부분(오류 설명)만 서버 로그에 남긴다
@@ -60,7 +62,7 @@ async function fetchVisitorsOrThrow(): Promise<VisitorCounts> {
 }
 
 /** 1시간 캐시(서버 전체 공유) — 키 이름을 바꾸면 캐시가 새로 시작된다 */
-const cachedVisitors = unstable_cache(fetchVisitorsOrThrow, ['site-visitors-v1'], { revalidate: 3600 });
+const cachedVisitors = unstable_cache(fetchVisitorsOrThrow, ['site-visitors-v2-pageviews'], { revalidate: 3600 });
 
 /**
  * 띠에 쓸 방문자 수. 실패하거나 전체가 0이면 null(=띠 숨김).
