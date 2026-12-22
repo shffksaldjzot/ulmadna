@@ -1,0 +1,2954 @@
+[
+ {
+  "id": "ask-23#0",
+  "input": {
+   "pyeong": 57.0,
+   "scope": "full",
+   "estimateType": "turnkey",
+   "vatMode": "included",
+   "subtotal": 69117880,
+   "total": 77550000,
+   "lines": [
+    {
+     "p": "demolition",
+     "n": "절기공사 철거",
+     "a": 1110000
+    },
+    {
+     "p": "plumbing",
+     "n": "가정공사 가정·설비공사",
+     "a": 2400000
+    },
+    {
+     "p": "woodwork",
+     "n": "목공사 목공사",
+     "a": 2248510
+    },
+    {
+     "p": "electrical",
+     "n": "전기공사 전기공사",
+     "a": 4279390
+    },
+    {
+     "p": "other",
+     "n": "병장공사 병장공사",
+     "a": 8979000
+    },
+    {
+     "p": "other",
+     "n": "SMC칸붙음 SMC칸붕(자재)",
+     "a": 950000
+    },
+    {
+     "p": "other",
+     "n": "충전소 충전소",
+     "a": 1100000
+    },
+    {
+     "p": "wallpaper",
+     "n": "도배공사 도배공사",
+     "a": 6541250
+    },
+    {
+     "p": "overhead",
+     "n": "상세견적서 첨부 상세견적서 관리비",
+     "a": 2370000
+    },
+    {
+     "p": "finishing",
+     "n": "샤인공사 샤인공사(마감)",
+     "a": 6310220
+    },
+    {
+     "p": "other",
+     "n": "추가공사 추가공사",
+     "a": 7973300
+    },
+    {
+     "p": "other",
+     "n": "단점공사 단점공사",
+     "a": 1340000
+    },
+    {
+     "p": "aircon",
+     "n": "A/C공사 에어컨공사",
+     "a": 9357810
+    },
+    {
+     "p": "other",
+     "n": "조적/철근선공 조적·철근선공",
+     "a": 2858400
+    },
+    {
+     "p": "other",
+     "n": "가급공사 가급공사",
+     "a": 3850000
+    },
+    {
+     "p": "finishing",
+     "n": "인테리어: 정보, 건설 인테리어마감",
+     "a": 1800000
+    },
+    {
+     "p": "overhead",
+     "n": "추가 보정 공사일 추가 보정 공사일",
+     "a": 1750000
+    },
+    {
+     "p": "other",
+     "n": "포장된 손 조정기 교체 포장된 손 조정기 교체",
+     "a": 700000
+    },
+    {
+     "p": "other",
+     "n": "기타공사 기타공사",
+     "a": 1250000
+    }
+   ]
+  },
+  "expect": {
+   "full": true,
+   "base": 69117880,
+   "f": 1.0,
+   "amounts": {
+    "wallpaper": 6541250,
+    "electrical": 4279390,
+    "demolition": 1110000,
+    "aircon": 9357810
+   },
+   "includes": {
+    "total": {
+     "창호(샷시) 교체": false,
+     "시스템 에어컨": true,
+     "발코니 확장": false,
+     "현관 중문": false,
+     "필름": false,
+     "배관·설비": true
+    },
+    "bathroom": {
+     "방수 따로 적힘": false,
+     "조적·젠다이": true,
+     "욕실장·거울장": false,
+     "샤워 파티션·부스": false,
+     "욕조": false,
+     "줄눈 시공": false
+    },
+    "kitchen": {
+     "냉장고장": false,
+     "빌트인 가전(쿡탑·후드 등)": false,
+     "키큰장": false,
+     "아일랜드·식탁": false
+    },
+    "window": {
+     "방충망": false,
+     "창호 철거 따로 적힘": false,
+     "사다리차·양중": false
+    },
+    "wallpaper": {
+     "벽면 밑작업(퍼티·부직포)": false,
+     "천장 도배 따로 적힘": false,
+     "기존 벽지 철거": false
+    },
+    "flooring": {
+     "걸레받이 따로 적힘": false,
+     "기존 바닥 철거": true,
+     "바닥 수평·보수": false
+    },
+    "doors": {
+     "문틀까지 교체": false,
+     "손잡이·경첩 따로 적힘": false,
+     "욕실 문 따로 적힘": false
+    },
+    "electrical": {
+     "스위치·콘센트 교체": false,
+     "매립등": false,
+     "간접조명": false,
+     "인덕션 전용 배선": false,
+     "전체 배선 교체": false,
+     "분전함·차단기": false
+    },
+    "demolition": {
+     "폐기물 처리 따로 적힘": false,
+     "바닥(마루) 철거": false,
+     "욕실 철거 따로 적힘": false,
+     "확장부·날개벽 철거": false
+    },
+    "middle-door": {
+     "3연동": false,
+     "여닫이·미닫이(스윙·슬라이딩)": false,
+     "가벽 따로 적힘": false
+    },
+    "aircon": {
+     "배관·설치비 따로 적힘": false,
+     "단내림 목공": false
+    },
+    "expansion": {
+     "거실 확장": false,
+     "방 확장": false,
+     "주방 확장": false,
+     "단열 따로 적힘": false
+    },
+    "film": {
+     "창틀(샷시) 필름": false,
+     "문·문틀 필름": false,
+     "현관문 필름": false
+    },
+    "closet": {
+     "신발장도 같이": false,
+     "화장대": false
+    }
+   },
+   "extra": {
+    "protect": false,
+    "cleaning": false,
+    "waste": false,
+    "waterproof": false,
+    "overhead": true,
+    "silicone": false
+   }
+  }
+ },
+ {
+  "id": "ask-29#0",
+  "input": {
+   "pyeong": 34.0,
+   "scope": "partial",
+   "estimateType": "partial",
+   "vatMode": "included",
+   "subtotal": 41390000,
+   "total": 49160000,
+   "lines": [
+    {
+     "p": "other",
+     "n": "월페이터 보양 월페이터 보양",
+     "a": 200000
+    },
+    {
+     "p": "other",
+     "n": "공사 유의사 공사 유의사",
+     "a": 180000
+    },
+    {
+     "p": "demolition",
+     "n": "욕실·기존철거 욕실 기존철거",
+     "a": 480000
+    },
+    {
+     "p": "demolition",
+     "n": "바닥재·강마루 철거 강마루 철거",
+     "a": 680000
+    },
+    {
+     "p": "demolition",
+     "n": "우드 철거 우드 철거",
+     "a": 50000
+    },
+    {
+     "p": "electrical",
+     "n": "조영·조직·스위치·콘센트·분전함 스위치·콘센트·분전함",
+     "a": 1360000
+    },
+    {
+     "p": "electrical",
+     "n": "전기·시공 인건비 전기 인건비",
+     "a": 2160000
+    },
+    {
+     "p": "film",
+     "n": "600각 다망 정자제, 베지 타일 정자제 및 베지",
+     "a": 2980000
+    },
+    {
+     "p": "bathroom",
+     "n": "터일인건비 타일 인건비",
+     "a": 280000
+    }
+   ]
+  },
+  "expect": {
+   "full": false,
+   "base": 41390000,
+   "f": 1.0,
+   "amounts": {
+    "bathroom": 280000,
+    "electrical": 3520000,
+    "demolition": 1210000,
+    "film": 2980000
+   },
+   "includes": {
+    "total": {
+     "창호(샷시) 교체": false,
+     "시스템 에어컨": false,
+     "발코니 확장": false,
+     "현관 중문": false,
+     "필름": true,
+     "배관·설비": false
+    },
+    "bathroom": {
+     "방수 따로 적힘": false,
+     "조적·젠다이": false,
+     "욕실장·거울장": false,
+     "샤워 파티션·부스": false,
+     "욕조": false,
+     "줄눈 시공": false
+    },
+    "kitchen": {
+     "냉장고장": false,
+     "빌트인 가전(쿡탑·후드 등)": false,
+     "키큰장": false,
+     "아일랜드·식탁": false
+    },
+    "window": {
+     "방충망": false,
+     "창호 철거 따로 적힘": false,
+     "사다리차·양중": false
+    },
+    "wallpaper": {
+     "벽면 밑작업(퍼티·부직포)": false,
+     "천장 도배 따로 적힘": false,
+     "기존 벽지 철거": false
+    },
+    "flooring": {
+     "걸레받이 따로 적힘": false,
+     "기존 바닥 철거": true,
+     "바닥 수평·보수": false
+    },
+    "doors": {
+     "문틀까지 교체": false,
+     "손잡이·경첩 따로 적힘": false,
+     "욕실 문 따로 적힘": false
+    },
+    "electrical": {
+     "스위치·콘센트 교체": true,
+     "매립등": false,
+     "간접조명": false,
+     "인덕션 전용 배선": false,
+     "전체 배선 교체": false,
+     "분전함·차단기": true
+    },
+    "demolition": {
+     "폐기물 처리 따로 적힘": false,
+     "바닥(마루) 철거": true,
+     "욕실 철거 따로 적힘": true,
+     "확장부·날개벽 철거": false
+    },
+    "middle-door": {
+     "3연동": false,
+     "여닫이·미닫이(스윙·슬라이딩)": false,
+     "가벽 따로 적힘": false
+    },
+    "aircon": {
+     "배관·설치비 따로 적힘": false,
+     "단내림 목공": false
+    },
+    "expansion": {
+     "거실 확장": false,
+     "방 확장": false,
+     "주방 확장": false,
+     "단열 따로 적힘": false
+    },
+    "film": {
+     "창틀(샷시) 필름": false,
+     "문·문틀 필름": false,
+     "현관문 필름": false
+    },
+    "closet": {
+     "신발장도 같이": false,
+     "화장대": false
+    }
+   },
+   "extra": {
+    "protect": true,
+    "cleaning": false,
+    "waste": false,
+    "waterproof": false,
+    "overhead": false,
+    "silicone": false
+   }
+  }
+ },
+ {
+  "id": "ask-30#0",
+  "input": {
+   "pyeong": 24.0,
+   "scope": "partial",
+   "estimateType": "partial",
+   "vatMode": "unknown",
+   "subtotal": 5500000,
+   "total": 5500000,
+   "lines": [
+    {
+     "p": "wallpaper",
+     "n": "실크 도배 시공 실크 도배",
+     "a": 2400000
+    },
+    {
+     "p": "flooring",
+     "n": "장판 시공 강화마루 장판",
+     "a": 1600000
+    },
+    {
+     "p": "woodwork",
+     "n": "몰딩 시공 마이너스 몰딩",
+     "a": 1100000
+    },
+    {
+     "p": "painting",
+     "n": "컬러발이 컬러발이",
+     "a": 400000
+    }
+   ]
+  },
+  "expect": {
+   "full": false,
+   "base": 5500000,
+   "f": 1.0,
+   "amounts": {
+    "wallpaper": 2400000,
+    "flooring": 1600000
+   },
+   "includes": {
+    "total": {
+     "창호(샷시) 교체": false,
+     "시스템 에어컨": false,
+     "발코니 확장": false,
+     "현관 중문": false,
+     "필름": false,
+     "배관·설비": false
+    },
+    "bathroom": {
+     "방수 따로 적힘": false,
+     "조적·젠다이": false,
+     "욕실장·거울장": false,
+     "샤워 파티션·부스": false,
+     "욕조": false,
+     "줄눈 시공": false
+    },
+    "kitchen": {
+     "냉장고장": false,
+     "빌트인 가전(쿡탑·후드 등)": false,
+     "키큰장": false,
+     "아일랜드·식탁": false
+    },
+    "window": {
+     "방충망": false,
+     "창호 철거 따로 적힘": false,
+     "사다리차·양중": false
+    },
+    "wallpaper": {
+     "벽면 밑작업(퍼티·부직포)": false,
+     "천장 도배 따로 적힘": false,
+     "기존 벽지 철거": false
+    },
+    "flooring": {
+     "걸레받이 따로 적힘": false,
+     "기존 바닥 철거": false,
+     "바닥 수평·보수": false
+    },
+    "doors": {
+     "문틀까지 교체": false,
+     "손잡이·경첩 따로 적힘": false,
+     "욕실 문 따로 적힘": false
+    },
+    "electrical": {
+     "스위치·콘센트 교체": false,
+     "매립등": false,
+     "간접조명": false,
+     "인덕션 전용 배선": false,
+     "전체 배선 교체": false,
+     "분전함·차단기": false
+    },
+    "demolition": {
+     "폐기물 처리 따로 적힘": false,
+     "바닥(마루) 철거": false,
+     "욕실 철거 따로 적힘": false,
+     "확장부·날개벽 철거": false
+    },
+    "middle-door": {
+     "3연동": false,
+     "여닫이·미닫이(스윙·슬라이딩)": false,
+     "가벽 따로 적힘": false
+    },
+    "aircon": {
+     "배관·설치비 따로 적힘": false,
+     "단내림 목공": false
+    },
+    "expansion": {
+     "거실 확장": false,
+     "방 확장": false,
+     "주방 확장": false,
+     "단열 따로 적힘": false
+    },
+    "film": {
+     "창틀(샷시) 필름": false,
+     "문·문틀 필름": false,
+     "현관문 필름": false
+    },
+    "closet": {
+     "신발장도 같이": false,
+     "화장대": false
+    }
+   },
+   "extra": {
+    "protect": false,
+    "cleaning": false,
+    "waste": false,
+    "waterproof": false,
+    "overhead": false,
+    "silicone": false
+   }
+  }
+ },
+ {
+  "id": "ask-31#0",
+  "input": {
+   "pyeong": 34.0,
+   "scope": "full",
+   "estimateType": "turnkey",
+   "vatMode": "unknown",
+   "subtotal": 72450000,
+   "total": null,
+   "lines": [
+    {
+     "p": "other",
+     "n": " ",
+     "a": 3200000
+    },
+    {
+     "p": "window",
+     "n": "샤시 창호",
+     "a": 15500000
+    },
+    {
+     "p": "other",
+     "n": " ",
+     "a": 11500000
+    },
+    {
+     "p": "other",
+     "n": " ",
+     "a": 3200000
+    },
+    {
+     "p": "wallpaper",
+     "n": "도배 도배",
+     "a": 4100000
+    },
+    {
+     "p": "flooring",
+     "n": "바닥 바닥재",
+     "a": 4800000
+    },
+    {
+     "p": "other",
+     "n": " ",
+     "a": 7500000
+    },
+    {
+     "p": "bathroom",
+     "n": "타일 타일",
+     "a": 3500000
+    },
+    {
+     "p": "other",
+     "n": " ",
+     "a": 2900000
+    },
+    {
+     "p": "other",
+     "n": " ",
+     "a": 900000
+    },
+    {
+     "p": "other",
+     "n": " ",
+     "a": 1300000
+    },
+    {
+     "p": "other",
+     "n": " ",
+     "a": 6200000
+    },
+    {
+     "p": "other",
+     "n": " ",
+     "a": 6200000
+    },
+    {
+     "p": "furniture",
+     "n": "가구 가구",
+     "a": 950000
+    },
+    {
+     "p": "other",
+     "n": " ",
+     "a": 700000
+    }
+   ]
+  },
+  "expect": {
+   "full": true,
+   "base": 72450000,
+   "f": 1.0,
+   "amounts": {
+    "bathroom": 3500000,
+    "kitchen": 950000,
+    "window": 15500000,
+    "wallpaper": 4100000,
+    "flooring": 4800000
+   },
+   "includes": {
+    "total": {
+     "창호(샷시) 교체": true,
+     "시스템 에어컨": false,
+     "발코니 확장": false,
+     "현관 중문": false,
+     "필름": false,
+     "배관·설비": false
+    },
+    "bathroom": {
+     "방수 따로 적힘": false,
+     "조적·젠다이": false,
+     "욕실장·거울장": false,
+     "샤워 파티션·부스": false,
+     "욕조": false,
+     "줄눈 시공": false
+    },
+    "kitchen": {
+     "냉장고장": false,
+     "빌트인 가전(쿡탑·후드 등)": false,
+     "키큰장": false,
+     "아일랜드·식탁": false
+    },
+    "window": {
+     "방충망": false,
+     "창호 철거 따로 적힘": false,
+     "사다리차·양중": false
+    },
+    "wallpaper": {
+     "벽면 밑작업(퍼티·부직포)": false,
+     "천장 도배 따로 적힘": false,
+     "기존 벽지 철거": false
+    },
+    "flooring": {
+     "걸레받이 따로 적힘": false,
+     "기존 바닥 철거": false,
+     "바닥 수평·보수": false
+    },
+    "doors": {
+     "문틀까지 교체": false,
+     "손잡이·경첩 따로 적힘": false,
+     "욕실 문 따로 적힘": false
+    },
+    "electrical": {
+     "스위치·콘센트 교체": false,
+     "매립등": false,
+     "간접조명": false,
+     "인덕션 전용 배선": false,
+     "전체 배선 교체": false,
+     "분전함·차단기": false
+    },
+    "demolition": {
+     "폐기물 처리 따로 적힘": false,
+     "바닥(마루) 철거": false,
+     "욕실 철거 따로 적힘": false,
+     "확장부·날개벽 철거": false
+    },
+    "middle-door": {
+     "3연동": false,
+     "여닫이·미닫이(스윙·슬라이딩)": false,
+     "가벽 따로 적힘": false
+    },
+    "aircon": {
+     "배관·설치비 따로 적힘": false,
+     "단내림 목공": false
+    },
+    "expansion": {
+     "거실 확장": false,
+     "방 확장": false,
+     "주방 확장": false,
+     "단열 따로 적힘": false
+    },
+    "film": {
+     "창틀(샷시) 필름": false,
+     "문·문틀 필름": false,
+     "현관문 필름": false
+    },
+    "closet": {
+     "신발장도 같이": false,
+     "화장대": false
+    }
+   },
+   "extra": {
+    "protect": false,
+    "cleaning": false,
+    "waste": false,
+    "waterproof": false,
+    "overhead": false,
+    "silicone": false
+   }
+  }
+ },
+ {
+  "id": "ask-33#0",
+  "input": {
+   "pyeong": 40.0,
+   "scope": "partial",
+   "estimateType": "partial",
+   "vatMode": "excluded",
+   "subtotal": 12000000,
+   "total": null,
+   "lines": [
+    {
+     "p": "middledoor",
+     "n": "영문(시공비+자재 포함기) 및 스킬도 및 3인등 중문",
+     "a": 1300000
+    },
+    {
+     "p": "wallpaper",
+     "n": "도배전재설크작업(4y/4x) 도배 실크",
+     "a": 3500000
+    },
+    {
+     "p": "painting",
+     "n": "베란다(알뮤수성페인트) 페인트 수성",
+     "a": 650000
+    },
+    {
+     "p": "painting",
+     "n": "베란다(알뮤 탄성페인트) 페인트 탄성",
+     "a": null
+    },
+    {
+     "p": "painting",
+     "n": "대목전내 문과 문틀 페인트작업(100만원추가) 페인트 문 및 문틀",
+     "a": null
+    },
+    {
+     "p": "middledoor",
+     "n": "상다대 문움작임 상화부의 아일랜드+키전장(중문6개) 중문 설치",
+     "a": 1600000
+    },
+    {
+     "p": "furniture",
+     "n": "안방벽바이음교체(입자우권/12.5자토계산) 문짝 교체",
+     "a": 980000
+    },
+    {
+     "p": "furniture",
+     "n": "전기불막이문절거 문절기 작업",
+     "a": 120000
+    },
+    {
+     "p": "electrical",
+     "n": "3인지조명 타공못 지기새선작업 조명 시공",
+     "a": 600000
+    },
+    {
+     "p": "electrical",
+     "n": "3인지조명구 가격 조명기구",
+     "a": 700000
+    },
+    {
+     "p": "electrical",
+     "n": "전기부자재 전기 부자재",
+     "a": 150000
+    },
+    {
+     "p": "electrical",
+     "n": "조명설치비 조명 설치 인건비",
+     "a": 250000
+    },
+    {
+     "p": "electrical",
+     "n": "선접펜 거설(선관펜기구 및 배선,설치포함) 천장선 거실",
+     "a": 250000
+    },
+    {
+     "p": "electrical",
+     "n": "선접펜 인방(선관펜기구 및 배선,설치포함) 천장선 인방",
+     "a": 250000
+    },
+    {
+     "p": "electrical",
+     "n": "선접펜 인방간너방(선관펜기구 및 배선,설치포함) 천장선 인방간",
+     "a": 250000
+    },
+    {
+     "p": "electrical",
+     "n": "선접펜 인구방(선관펜기구 및 배선,설치포함) 천장선 인구방",
+     "a": 250000
+    },
+    {
+     "p": "electrical",
+     "n": "선접펜 인구 보거자입 중5곡 천장선 기타",
+     "a": 250000
+    },
+    {
+     "p": "electrical",
+     "n": "비디오폰(아롬그/배선시설포함) 비디오폰",
+     "a": 150000
+    },
+    {
+     "p": "other",
+     "n": "거실수건장교체(청지못설치포함) 수건장 교체",
+     "a": 350000
+    },
+    {
+     "p": "other",
+     "n": "바닥 보양작업 바닥 보양",
+     "a": 150000
+    }
+   ]
+  },
+  "expect": {
+   "full": false,
+   "base": 12000000,
+   "f": 1.0,
+   "amounts": {
+    "kitchen": 1100000,
+    "wallpaper": 3500000,
+    "electrical": 3100000,
+    "middle-door": 2900000
+   },
+   "includes": {
+    "total": {
+     "창호(샷시) 교체": false,
+     "시스템 에어컨": false,
+     "발코니 확장": false,
+     "현관 중문": true,
+     "필름": false,
+     "배관·설비": false
+    },
+    "bathroom": {
+     "방수 따로 적힘": false,
+     "조적·젠다이": false,
+     "욕실장·거울장": false,
+     "샤워 파티션·부스": false,
+     "욕조": false,
+     "줄눈 시공": false
+    },
+    "kitchen": {
+     "냉장고장": false,
+     "빌트인 가전(쿡탑·후드 등)": false,
+     "키큰장": false,
+     "아일랜드·식탁": false
+    },
+    "window": {
+     "방충망": false,
+     "창호 철거 따로 적힘": false,
+     "사다리차·양중": false
+    },
+    "wallpaper": {
+     "벽면 밑작업(퍼티·부직포)": false,
+     "천장 도배 따로 적힘": false,
+     "기존 벽지 철거": false
+    },
+    "flooring": {
+     "걸레받이 따로 적힘": false,
+     "기존 바닥 철거": false,
+     "바닥 수평·보수": false
+    },
+    "doors": {
+     "문틀까지 교체": false,
+     "손잡이·경첩 따로 적힘": false,
+     "욕실 문 따로 적힘": false
+    },
+    "electrical": {
+     "스위치·콘센트 교체": false,
+     "매립등": false,
+     "간접조명": false,
+     "인덕션 전용 배선": false,
+     "전체 배선 교체": false,
+     "분전함·차단기": false
+    },
+    "demolition": {
+     "폐기물 처리 따로 적힘": false,
+     "바닥(마루) 철거": false,
+     "욕실 철거 따로 적힘": false,
+     "확장부·날개벽 철거": false
+    },
+    "middle-door": {
+     "3연동": false,
+     "여닫이·미닫이(스윙·슬라이딩)": false,
+     "가벽 따로 적힘": false
+    },
+    "aircon": {
+     "배관·설치비 따로 적힘": false,
+     "단내림 목공": false
+    },
+    "expansion": {
+     "거실 확장": false,
+     "방 확장": false,
+     "주방 확장": false,
+     "단열 따로 적힘": false
+    },
+    "film": {
+     "창틀(샷시) 필름": false,
+     "문·문틀 필름": false,
+     "현관문 필름": false
+    },
+    "closet": {
+     "신발장도 같이": false,
+     "화장대": false
+    }
+   },
+   "extra": {
+    "protect": true,
+    "cleaning": false,
+    "waste": false,
+    "waterproof": false,
+    "overhead": false,
+    "silicone": false
+   }
+  }
+ },
+ {
+  "id": "ask-35#0",
+  "input": {
+   "pyeong": 30.0,
+   "scope": "partial",
+   "estimateType": "partial",
+   "vatMode": "included",
+   "subtotal": 28155000,
+   "total": 30970500,
+   "lines": [
+    {
+     "p": "demolition",
+     "n": "가설·결기·설비 공사신고, 보양, 철거, 폐기물 처리",
+     "a": 2105000
+    },
+    {
+     "p": "woodwork",
+     "n": "목공 천장 설치 및 목공 자재",
+     "a": 600000
+    },
+    {
+     "p": "bathroom",
+     "n": "타일 주방·욕실 타일 시공",
+     "a": 2725000
+    },
+    {
+     "p": "wallpaper",
+     "n": "도배 실크벽지 도배",
+     "a": 4050000
+    },
+    {
+     "p": "electrical",
+     "n": "전기 배선, 콘센트, 에어컨 배관",
+     "a": 950000
+    },
+    {
+     "p": "electrical",
+     "n": "조명 다운라이트 및 스위치 설치",
+     "a": 700000
+    },
+    {
+     "p": "film",
+     "n": "필름 창호필름, 가구필름 시공",
+     "a": 2950000
+    },
+    {
+     "p": "overhead",
+     "n": "공사야광 폐기물 처리, 공과금, 기타 경비",
+     "a": 1975000
+    },
+    {
+     "p": "furniture",
+     "n": "가구 주방가구 및 수납장 설치",
+     "a": 7300000
+    },
+    {
+     "p": "bathroom",
+     "n": "욕실 욕실 세면대, 변기, 욕조, 거울장 교체",
+     "a": 4000000
+    },
+    {
+     "p": "flooring",
+     "n": "마루 바닥 시공 및 부분 교체",
+     "a": 800000
+    }
+   ]
+  },
+  "expect": {
+   "full": false,
+   "base": 28155000,
+   "f": 1.0,
+   "amounts": {
+    "bathroom": 4000000,
+    "kitchen": 7300000,
+    "wallpaper": 4050000,
+    "flooring": 800000,
+    "electrical": 1650000,
+    "demolition": 2105000,
+    "film": 2950000
+   },
+   "includes": {
+    "total": {
+     "창호(샷시) 교체": false,
+     "시스템 에어컨": false,
+     "발코니 확장": false,
+     "현관 중문": false,
+     "필름": true,
+     "배관·설비": false
+    },
+    "bathroom": {
+     "방수 따로 적힘": false,
+     "조적·젠다이": false,
+     "욕실장·거울장": true,
+     "샤워 파티션·부스": false,
+     "욕조": true,
+     "줄눈 시공": false
+    },
+    "kitchen": {
+     "냉장고장": false,
+     "빌트인 가전(쿡탑·후드 등)": false,
+     "키큰장": false,
+     "아일랜드·식탁": false
+    },
+    "window": {
+     "방충망": false,
+     "창호 철거 따로 적힘": false,
+     "사다리차·양중": false
+    },
+    "wallpaper": {
+     "벽면 밑작업(퍼티·부직포)": false,
+     "천장 도배 따로 적힘": false,
+     "기존 벽지 철거": false
+    },
+    "flooring": {
+     "걸레받이 따로 적힘": false,
+     "기존 바닥 철거": true,
+     "바닥 수평·보수": false
+    },
+    "doors": {
+     "문틀까지 교체": false,
+     "손잡이·경첩 따로 적힘": false,
+     "욕실 문 따로 적힘": false
+    },
+    "electrical": {
+     "스위치·콘센트 교체": true,
+     "매립등": true,
+     "간접조명": false,
+     "인덕션 전용 배선": false,
+     "전체 배선 교체": true,
+     "분전함·차단기": false
+    },
+    "demolition": {
+     "폐기물 처리 따로 적힘": true,
+     "바닥(마루) 철거": false,
+     "욕실 철거 따로 적힘": false,
+     "확장부·날개벽 철거": false
+    },
+    "middle-door": {
+     "3연동": false,
+     "여닫이·미닫이(스윙·슬라이딩)": false,
+     "가벽 따로 적힘": false
+    },
+    "aircon": {
+     "배관·설치비 따로 적힘": false,
+     "단내림 목공": false
+    },
+    "expansion": {
+     "거실 확장": false,
+     "방 확장": false,
+     "주방 확장": false,
+     "단열 따로 적힘": false
+    },
+    "film": {
+     "창틀(샷시) 필름": true,
+     "문·문틀 필름": false,
+     "현관문 필름": false
+    },
+    "closet": {
+     "신발장도 같이": false,
+     "화장대": false
+    }
+   },
+   "extra": {
+    "protect": true,
+    "cleaning": false,
+    "waste": true,
+    "waterproof": false,
+    "overhead": true,
+    "silicone": false
+   }
+  }
+ },
+ {
+  "id": "ask-37#0",
+  "input": {
+   "pyeong": 46.0,
+   "scope": "partial",
+   "estimateType": "partial",
+   "vatMode": "unknown",
+   "subtotal": 18120000,
+   "total": 18120000,
+   "lines": [
+    {
+     "p": "demolition",
+     "n": "욕실 욕실 철거",
+     "a": 2200000
+    },
+    {
+     "p": "plumbing",
+     "n": "젠다이&베터심(흠세리닉) 욕실 설비",
+     "a": 1600000
+    },
+    {
+     "p": "flooring",
+     "n": "바닥 강마루 시공",
+     "a": 1380000
+    },
+    {
+     "p": "other",
+     "n": "그 외 내부 기타 내부 시공",
+     "a": 1030000
+    },
+    {
+     "p": "overhead",
+     "n": "페기물 처리 폐기물 처리",
+     "a": 350000
+    },
+    {
+     "p": "other",
+     "n": "안방 안방 외벽 단열",
+     "a": 2380000
+    },
+    {
+     "p": "other",
+     "n": "침실1(입구 우측 방) 침실1 외벽 단열",
+     "a": 3500000
+    },
+    {
+     "p": "other",
+     "n": "침실3(후면방) 침실3 외벽 단열",
+     "a": 700000
+    },
+    {
+     "p": "overhead",
+     "n": "페기물 처리 폐기물 처리",
+     "a": 550000
+    },
+    {
+     "p": "woodwork",
+     "n": "문과 문틀 문 및 문틀 시공",
+     "a": 2500000
+    },
+    {
+     "p": "appliance",
+     "n": "반매림 TV 설치",
+     "a": 550000
+    },
+    {
+     "p": "curtain",
+     "n": "롤팅, 컬레발이 롤팅 및 블라인드",
+     "a": 1380000
+    },
+    {
+     "p": "finishing",
+     "n": "평단화 천장 마감",
+     "a": null
+    }
+   ]
+  },
+  "expect": {
+   "full": false,
+   "base": 18120000,
+   "f": 1.0,
+   "amounts": {
+    "bathroom": 1600000,
+    "flooring": 1380000,
+    "doors": 2500000,
+    "demolition": 2200000
+   },
+   "includes": {
+    "total": {
+     "창호(샷시) 교체": false,
+     "시스템 에어컨": false,
+     "발코니 확장": false,
+     "현관 중문": false,
+     "필름": false,
+     "배관·설비": true
+    },
+    "bathroom": {
+     "방수 따로 적힘": false,
+     "조적·젠다이": true,
+     "욕실장·거울장": false,
+     "샤워 파티션·부스": false,
+     "욕조": false,
+     "줄눈 시공": false
+    },
+    "kitchen": {
+     "냉장고장": false,
+     "빌트인 가전(쿡탑·후드 등)": false,
+     "키큰장": false,
+     "아일랜드·식탁": false
+    },
+    "window": {
+     "방충망": false,
+     "창호 철거 따로 적힘": false,
+     "사다리차·양중": false
+    },
+    "wallpaper": {
+     "벽면 밑작업(퍼티·부직포)": false,
+     "천장 도배 따로 적힘": false,
+     "기존 벽지 철거": false
+    },
+    "flooring": {
+     "걸레받이 따로 적힘": false,
+     "기존 바닥 철거": true,
+     "바닥 수평·보수": false
+    },
+    "doors": {
+     "문틀까지 교체": true,
+     "손잡이·경첩 따로 적힘": false,
+     "욕실 문 따로 적힘": false
+    },
+    "electrical": {
+     "스위치·콘센트 교체": false,
+     "매립등": false,
+     "간접조명": false,
+     "인덕션 전용 배선": false,
+     "전체 배선 교체": false,
+     "분전함·차단기": false
+    },
+    "demolition": {
+     "폐기물 처리 따로 적힘": true,
+     "바닥(마루) 철거": false,
+     "욕실 철거 따로 적힘": true,
+     "확장부·날개벽 철거": false
+    },
+    "middle-door": {
+     "3연동": false,
+     "여닫이·미닫이(스윙·슬라이딩)": false,
+     "가벽 따로 적힘": false
+    },
+    "aircon": {
+     "배관·설치비 따로 적힘": false,
+     "단내림 목공": false
+    },
+    "expansion": {
+     "거실 확장": false,
+     "방 확장": false,
+     "주방 확장": false,
+     "단열 따로 적힘": false
+    },
+    "film": {
+     "창틀(샷시) 필름": false,
+     "문·문틀 필름": false,
+     "현관문 필름": false
+    },
+    "closet": {
+     "신발장도 같이": false,
+     "화장대": false
+    }
+   },
+   "extra": {
+    "protect": false,
+    "cleaning": false,
+    "waste": true,
+    "waterproof": false,
+    "overhead": false,
+    "silicone": false
+   }
+  }
+ },
+ {
+  "id": "ask-41#0",
+  "input": {
+   "pyeong": 34.0,
+   "scope": "partial",
+   "estimateType": "partial",
+   "vatMode": "unknown",
+   "subtotal": 5720000,
+   "total": null,
+   "lines": [
+    {
+     "p": "woodwork",
+     "n": "현관가게문 현관 슬라이딩 도어",
+     "a": 500000
+    },
+    {
+     "p": "woodwork",
+     "n": "베란다박스 베란다 박스 시공",
+     "a": 200000
+    },
+    {
+     "p": "woodwork",
+     "n": "도어프레임 도어 프레임 설치",
+     "a": 2400000
+    },
+    {
+     "p": "woodwork",
+     "n": "선반용 클립 시공 선반 클립 시공",
+     "a": 800000
+    },
+    {
+     "p": "woodwork",
+     "n": "거실선반만들기 거실 선반 제작",
+     "a": 220000
+    },
+    {
+     "p": "woodwork",
+     "n": "거실과 거실 벽자짓기 거실 벽 프레이밍",
+     "a": 200000
+    },
+    {
+     "p": "woodwork",
+     "n": "보일 절자통 목공 목공 작업",
+     "a": null
+    },
+    {
+     "p": "woodwork",
+     "n": "단청공사 단청 작업",
+     "a": null
+    },
+    {
+     "p": "woodwork",
+     "n": "현관등 선치 현관 조명 설치",
+     "a": 850000
+    },
+    {
+     "p": "woodwork",
+     "n": "현관 가매 설치 현관 신발장 설치",
+     "a": 200000
+    },
+    {
+     "p": "electrical",
+     "n": "외층전자 마감 중공 외부 패널 마감",
+     "a": 350000
+    },
+    {
+     "p": "woodwork",
+     "n": "자석 슬로팅 자석 슬로팅",
+     "a": 300000
+    },
+    {
+     "p": "other",
+     "n": "베기 차단 차단 작업",
+     "a": 250000
+    }
+   ]
+  },
+  "expect": {
+   "full": false,
+   "base": 5720000,
+   "f": 1.0,
+   "amounts": {
+    "doors": 2400000,
+    "electrical": 350000
+   },
+   "includes": {
+    "total": {
+     "창호(샷시) 교체": false,
+     "시스템 에어컨": false,
+     "발코니 확장": false,
+     "현관 중문": false,
+     "필름": false,
+     "배관·설비": false
+    },
+    "bathroom": {
+     "방수 따로 적힘": false,
+     "조적·젠다이": false,
+     "욕실장·거울장": false,
+     "샤워 파티션·부스": false,
+     "욕조": false,
+     "줄눈 시공": false
+    },
+    "kitchen": {
+     "냉장고장": false,
+     "빌트인 가전(쿡탑·후드 등)": false,
+     "키큰장": false,
+     "아일랜드·식탁": false
+    },
+    "window": {
+     "방충망": false,
+     "창호 철거 따로 적힘": false,
+     "사다리차·양중": false
+    },
+    "wallpaper": {
+     "벽면 밑작업(퍼티·부직포)": false,
+     "천장 도배 따로 적힘": false,
+     "기존 벽지 철거": false
+    },
+    "flooring": {
+     "걸레받이 따로 적힘": false,
+     "기존 바닥 철거": false,
+     "바닥 수평·보수": false
+    },
+    "doors": {
+     "문틀까지 교체": false,
+     "손잡이·경첩 따로 적힘": false,
+     "욕실 문 따로 적힘": false
+    },
+    "electrical": {
+     "스위치·콘센트 교체": false,
+     "매립등": false,
+     "간접조명": false,
+     "인덕션 전용 배선": false,
+     "전체 배선 교체": false,
+     "분전함·차단기": false
+    },
+    "demolition": {
+     "폐기물 처리 따로 적힘": false,
+     "바닥(마루) 철거": false,
+     "욕실 철거 따로 적힘": false,
+     "확장부·날개벽 철거": false
+    },
+    "middle-door": {
+     "3연동": false,
+     "여닫이·미닫이(스윙·슬라이딩)": false,
+     "가벽 따로 적힘": false
+    },
+    "aircon": {
+     "배관·설치비 따로 적힘": false,
+     "단내림 목공": false
+    },
+    "expansion": {
+     "거실 확장": false,
+     "방 확장": false,
+     "주방 확장": false,
+     "단열 따로 적힘": false
+    },
+    "film": {
+     "창틀(샷시) 필름": false,
+     "문·문틀 필름": false,
+     "현관문 필름": false
+    },
+    "closet": {
+     "신발장도 같이": false,
+     "화장대": false
+    }
+   },
+   "extra": {
+    "protect": false,
+    "cleaning": false,
+    "waste": false,
+    "waterproof": false,
+    "overhead": false,
+    "silicone": false
+   }
+  }
+ },
+ {
+  "id": "ask-45#0",
+  "input": {
+   "pyeong": 24,
+   "scope": "partial",
+   "estimateType": "partial",
+   "vatMode": "excluded",
+   "subtotal": 46699975,
+   "total": 46699975,
+   "lines": [
+    {
+     "p": "plumbing",
+     "n": "바닥 난방배관 전체 교체 (방통) 바닥 난방배관 전체 교체",
+     "a": 38945900
+    },
+    {
+     "p": "plumbing",
+     "n": "세대 내 수도배관 전체 교체 세대 내 수도배관 전체 교체",
+     "a": 7754075
+    }
+   ]
+  },
+  "expect": {
+   "full": false,
+   "base": 46699975,
+   "f": 1.0,
+   "amounts": {},
+   "includes": {
+    "total": {
+     "창호(샷시) 교체": false,
+     "시스템 에어컨": false,
+     "발코니 확장": false,
+     "현관 중문": false,
+     "필름": false,
+     "배관·설비": true
+    },
+    "bathroom": {
+     "방수 따로 적힘": false,
+     "조적·젠다이": false,
+     "욕실장·거울장": false,
+     "샤워 파티션·부스": false,
+     "욕조": false,
+     "줄눈 시공": false
+    },
+    "kitchen": {
+     "냉장고장": false,
+     "빌트인 가전(쿡탑·후드 등)": false,
+     "키큰장": false,
+     "아일랜드·식탁": false
+    },
+    "window": {
+     "방충망": false,
+     "창호 철거 따로 적힘": false,
+     "사다리차·양중": false
+    },
+    "wallpaper": {
+     "벽면 밑작업(퍼티·부직포)": false,
+     "천장 도배 따로 적힘": false,
+     "기존 벽지 철거": false
+    },
+    "flooring": {
+     "걸레받이 따로 적힘": false,
+     "기존 바닥 철거": false,
+     "바닥 수평·보수": false
+    },
+    "doors": {
+     "문틀까지 교체": false,
+     "손잡이·경첩 따로 적힘": false,
+     "욕실 문 따로 적힘": false
+    },
+    "electrical": {
+     "스위치·콘센트 교체": false,
+     "매립등": false,
+     "간접조명": false,
+     "인덕션 전용 배선": false,
+     "전체 배선 교체": false,
+     "분전함·차단기": false
+    },
+    "demolition": {
+     "폐기물 처리 따로 적힘": false,
+     "바닥(마루) 철거": false,
+     "욕실 철거 따로 적힘": false,
+     "확장부·날개벽 철거": false
+    },
+    "middle-door": {
+     "3연동": false,
+     "여닫이·미닫이(스윙·슬라이딩)": false,
+     "가벽 따로 적힘": false
+    },
+    "aircon": {
+     "배관·설치비 따로 적힘": false,
+     "단내림 목공": false
+    },
+    "expansion": {
+     "거실 확장": false,
+     "방 확장": false,
+     "주방 확장": false,
+     "단열 따로 적힘": false
+    },
+    "film": {
+     "창틀(샷시) 필름": false,
+     "문·문틀 필름": false,
+     "현관문 필름": false
+    },
+    "closet": {
+     "신발장도 같이": false,
+     "화장대": false
+    }
+   },
+   "extra": {
+    "protect": false,
+    "cleaning": false,
+    "waste": false,
+    "waterproof": false,
+    "overhead": false,
+    "silicone": false
+   }
+  }
+ },
+ {
+  "id": "ask-45#1",
+  "input": {
+   "pyeong": 24,
+   "scope": "partial",
+   "estimateType": "partial",
+   "vatMode": "excluded",
+   "subtotal": 27857831,
+   "total": 27857831,
+   "lines": [
+    {
+     "p": "woodwork",
+     "n": "천장 전체 재시공 천장 전체 재시공",
+     "a": 11105250
+    },
+    {
+     "p": "woodwork",
+     "n": "천장 몰딩 천장 몰딩",
+     "a": 1420000
+    },
+    {
+     "p": "woodwork",
+     "n": "조명 관련 목공 조명 관련 목공",
+     "a": 1440000
+    },
+    {
+     "p": "other",
+     "n": "단열 단열",
+     "a": 4300000
+    },
+    {
+     "p": "woodwork",
+     "n": "도어·문틀·문선 도어·문틀·문선",
+     "a": 4860000
+    },
+    {
+     "p": "woodwork",
+     "n": "목공틀·벽체 보강 등 목공틀·벽체 보강",
+     "a": 3050000
+    },
+    {
+     "p": "other",
+     "n": "목자재 배송 목자재 배송",
+     "a": 350000
+    },
+    {
+     "p": "overhead",
+     "n": "목공 폐기물 처리 목공 폐기물 처리",
+     "a": 1330000
+    }
+   ]
+  },
+  "expect": {
+   "full": false,
+   "base": 27857831,
+   "f": 1.0,
+   "amounts": {
+    "doors": 4860000
+   },
+   "includes": {
+    "total": {
+     "창호(샷시) 교체": false,
+     "시스템 에어컨": false,
+     "발코니 확장": false,
+     "현관 중문": false,
+     "필름": false,
+     "배관·설비": false
+    },
+    "bathroom": {
+     "방수 따로 적힘": false,
+     "조적·젠다이": false,
+     "욕실장·거울장": false,
+     "샤워 파티션·부스": false,
+     "욕조": false,
+     "줄눈 시공": false
+    },
+    "kitchen": {
+     "냉장고장": false,
+     "빌트인 가전(쿡탑·후드 등)": false,
+     "키큰장": false,
+     "아일랜드·식탁": false
+    },
+    "window": {
+     "방충망": false,
+     "창호 철거 따로 적힘": false,
+     "사다리차·양중": false
+    },
+    "wallpaper": {
+     "벽면 밑작업(퍼티·부직포)": false,
+     "천장 도배 따로 적힘": false,
+     "기존 벽지 철거": false
+    },
+    "flooring": {
+     "걸레받이 따로 적힘": false,
+     "기존 바닥 철거": false,
+     "바닥 수평·보수": false
+    },
+    "doors": {
+     "문틀까지 교체": true,
+     "손잡이·경첩 따로 적힘": false,
+     "욕실 문 따로 적힘": false
+    },
+    "electrical": {
+     "스위치·콘센트 교체": false,
+     "매립등": false,
+     "간접조명": false,
+     "인덕션 전용 배선": false,
+     "전체 배선 교체": false,
+     "분전함·차단기": false
+    },
+    "demolition": {
+     "폐기물 처리 따로 적힘": true,
+     "바닥(마루) 철거": false,
+     "욕실 철거 따로 적힘": false,
+     "확장부·날개벽 철거": false
+    },
+    "middle-door": {
+     "3연동": false,
+     "여닫이·미닫이(스윙·슬라이딩)": false,
+     "가벽 따로 적힘": false
+    },
+    "aircon": {
+     "배관·설치비 따로 적힘": false,
+     "단내림 목공": false
+    },
+    "expansion": {
+     "거실 확장": false,
+     "방 확장": false,
+     "주방 확장": false,
+     "단열 따로 적힘": false
+    },
+    "film": {
+     "창틀(샷시) 필름": false,
+     "문·문틀 필름": false,
+     "현관문 필름": false
+    },
+    "closet": {
+     "신발장도 같이": false,
+     "화장대": false
+    }
+   },
+   "extra": {
+    "protect": false,
+    "cleaning": false,
+    "waste": true,
+    "waterproof": false,
+    "overhead": false,
+    "silicone": false
+   }
+  }
+ },
+ {
+  "id": "ask-46#0",
+  "input": {
+   "pyeong": 34.0,
+   "scope": "partial",
+   "estimateType": "partial",
+   "vatMode": "excluded",
+   "subtotal": 58673323,
+   "total": 64540655,
+   "lines": [
+    {
+     "p": "demolition",
+     "n": "신전공작 철거",
+     "a": 775000
+    },
+    {
+     "p": "electrical",
+     "n": "전기 전기 자재",
+     "a": 100000
+    },
+    {
+     "p": "electrical",
+     "n": "전기 전기 시공",
+     "a": 4450000
+    },
+    {
+     "p": "plumbing",
+     "n": "선미 설비 자재",
+     "a": 490000
+    },
+    {
+     "p": "plumbing",
+     "n": "선미 설비 시공",
+     "a": 600000
+    },
+    {
+     "p": "woodwork",
+     "n": "목공 목공 자재",
+     "a": 2429000
+    },
+    {
+     "p": "woodwork",
+     "n": "목공 목공 시공",
+     "a": 2100000
+    },
+    {
+     "p": "bathroom",
+     "n": "타일 타일 자재",
+     "a": 752200
+    },
+    {
+     "p": "bathroom",
+     "n": "타일 타일 시공",
+     "a": 1780000
+    },
+    {
+     "p": "bathroom",
+     "n": "거실타일 거실 타일 자재",
+     "a": 3138000
+    },
+    {
+     "p": "bathroom",
+     "n": "거실타일 거실 타일 시공",
+     "a": 1525000
+    },
+    {
+     "p": "bathroom",
+     "n": "인정타일 인정 타일 자재",
+     "a": 2993000
+    },
+    {
+     "p": "bathroom",
+     "n": "인정타일 인정 타일 시공",
+     "a": 1525000
+    },
+    {
+     "p": "film",
+     "n": "필름 필름 자재",
+     "a": 1215000
+    },
+    {
+     "p": "film",
+     "n": "필름 필름 시공",
+     "a": 3300000
+    },
+    {
+     "p": "wallpaper",
+     "n": "벽디공시 벽 도배 자재",
+     "a": 4188000
+    },
+    {
+     "p": "flooring",
+     "n": "도래 바닥재",
+     "a": 1724000
+    },
+    {
+     "p": "flooring",
+     "n": "도래 바닥시공",
+     "a": 2880000
+    },
+    {
+     "p": "furniture",
+     "n": "주방가구 주방 가구 자재",
+     "a": 5350000
+    },
+    {
+     "p": "furniture",
+     "n": "주방가구 주방 가구 시공",
+     "a": 700000
+    },
+    {
+     "p": "furniture",
+     "n": "침방가구 침실 가구 자재",
+     "a": 760000
+    },
+    {
+     "p": "furniture",
+     "n": "침방가구 침실 가구 시공",
+     "a": 350000
+    },
+    {
+     "p": "other",
+     "n": "기타 기타 자재",
+     "a": 3225500
+    },
+    {
+     "p": "other",
+     "n": "기타 기타 시공",
+     "a": 300000
+    },
+    {
+     "p": "overhead",
+     "n": "간접공사비 간접공사비",
+     "a": 1820114
+    },
+    {
+     "p": "overhead",
+     "n": "교통금담 교통비",
+     "a": 423200
+    },
+    {
+     "p": "overhead",
+     "n": "신자보험 신자보험",
+     "a": 804080
+    },
+    {
+     "p": "overhead",
+     "n": "공자금비 공자금비",
+     "a": 592834
+    },
+    {
+     "p": "overhead",
+     "n": "디자인 및 설계비 디자인 및 설계비",
+     "a": 2104873
+    },
+    {
+     "p": "overhead",
+     "n": "김리 및 현장관리비 현장 관리비",
+     "a": 2367982
+    },
+    {
+     "p": "overhead",
+     "n": "사무관리 및 현장 금액 사무관리비",
+     "a": 1578654
+    }
+   ]
+  },
+  "expect": {
+   "full": true,
+   "base": 58673323,
+   "f": 1.0,
+   "amounts": {
+    "bathroom": 11713200,
+    "kitchen": 7160000,
+    "wallpaper": 4188000,
+    "flooring": 4604000,
+    "electrical": 4550000,
+    "demolition": 775000,
+    "film": 4515000
+   },
+   "includes": {
+    "total": {
+     "창호(샷시) 교체": false,
+     "시스템 에어컨": false,
+     "발코니 확장": false,
+     "현관 중문": false,
+     "필름": true,
+     "배관·설비": true
+    },
+    "bathroom": {
+     "방수 따로 적힘": false,
+     "조적·젠다이": false,
+     "욕실장·거울장": false,
+     "샤워 파티션·부스": false,
+     "욕조": false,
+     "줄눈 시공": false
+    },
+    "kitchen": {
+     "냉장고장": false,
+     "빌트인 가전(쿡탑·후드 등)": false,
+     "키큰장": false,
+     "아일랜드·식탁": false
+    },
+    "window": {
+     "방충망": false,
+     "창호 철거 따로 적힘": false,
+     "사다리차·양중": false
+    },
+    "wallpaper": {
+     "벽면 밑작업(퍼티·부직포)": false,
+     "천장 도배 따로 적힘": false,
+     "기존 벽지 철거": false
+    },
+    "flooring": {
+     "걸레받이 따로 적힘": false,
+     "기존 바닥 철거": true,
+     "바닥 수평·보수": false
+    },
+    "doors": {
+     "문틀까지 교체": false,
+     "손잡이·경첩 따로 적힘": false,
+     "욕실 문 따로 적힘": false
+    },
+    "electrical": {
+     "스위치·콘센트 교체": false,
+     "매립등": false,
+     "간접조명": true,
+     "인덕션 전용 배선": false,
+     "전체 배선 교체": false,
+     "분전함·차단기": false
+    },
+    "demolition": {
+     "폐기물 처리 따로 적힘": false,
+     "바닥(마루) 철거": false,
+     "욕실 철거 따로 적힘": false,
+     "확장부·날개벽 철거": false
+    },
+    "middle-door": {
+     "3연동": false,
+     "여닫이·미닫이(스윙·슬라이딩)": false,
+     "가벽 따로 적힘": false
+    },
+    "aircon": {
+     "배관·설치비 따로 적힘": false,
+     "단내림 목공": false
+    },
+    "expansion": {
+     "거실 확장": false,
+     "방 확장": false,
+     "주방 확장": false,
+     "단열 따로 적힘": false
+    },
+    "film": {
+     "창틀(샷시) 필름": false,
+     "문·문틀 필름": false,
+     "현관문 필름": false
+    },
+    "closet": {
+     "신발장도 같이": false,
+     "화장대": false
+    }
+   },
+   "extra": {
+    "protect": false,
+    "cleaning": false,
+    "waste": false,
+    "waterproof": false,
+    "overhead": true,
+    "silicone": false
+   }
+  }
+ },
+ {
+  "id": "ask-48#0",
+  "input": {
+   "pyeong": 30.0,
+   "scope": "full",
+   "estimateType": "turnkey",
+   "vatMode": "unknown",
+   "subtotal": null,
+   "total": 47780000,
+   "lines": [
+    {
+     "p": "demolition",
+     "n": "사시, 확장틀위, 싱크대, 거실 화장실 철거 및 반출, 내부몰딩, 현관타일 및 전제 철거 일괄 철거",
+     "a": 1700000
+    },
+    {
+     "p": "window",
+     "n": "외부사시+확장작은방 외장 전용 유리 26t 외부 유리창 시공",
+     "a": 8450000
+    },
+    {
+     "p": "window",
+     "n": "내부사시(안방, 입구방) 내창전용 22t 내부 유리창 시공",
+     "a": 4850000
+    },
+    {
+     "p": "window",
+     "n": "터닝도어 터닝도어",
+     "a": 800000
+    },
+    {
+     "p": "other",
+     "n": "사다리차 운반비",
+     "a": 350000
+    },
+    {
+     "p": "woodwork",
+     "n": "문+문틀교체 (ABS)9mm 도어 교체",
+     "a": 2880000
+    },
+    {
+     "p": "middledoor",
+     "n": "3연동 중문 3연동 중문",
+     "a": 950000
+    },
+    {
+     "p": "woodwork",
+     "n": "닷 베란다 단열공사 ",
+     "a": 750000
+    },
+    {
+     "p": "woodwork",
+     "n": "마이너스 몰딩, 70길레방이 ",
+     "a": 1350000
+    },
+    {
+     "p": "flooring",
+     "n": "창판 LX 2.2 지아 자켓에 ",
+     "a": 1920000
+    },
+    {
+     "p": "furniture",
+     "n": "싱크대 인조대리석 사각을 쿡탑별도 싱크대",
+     "a": 3800000
+    },
+    {
+     "p": "furniture",
+     "n": "신발장 신발장",
+     "a": 700000
+    },
+    {
+     "p": "furniture",
+     "n": "베란다 창고장 베란다 수납장",
+     "a": 450000
+    },
+    {
+     "p": "furniture",
+     "n": "안방 불막이 슬라이딩 무장 펫트 ",
+     "a": 1850000
+    },
+    {
+     "p": "bathroom",
+     "n": "거실화장실 첫거추 300*600 벽 300*300바닥 젠다이, 대림2피스 지마광 세면대 ",
+     "a": 4500000
+    },
+    {
+     "p": "bathroom",
+     "n": "안방화장실 안방 화장실",
+     "a": 3200000
+    },
+    {
+     "p": "bathroom",
+     "n": "베란다, 주방, 현관 타일 시공",
+     "a": 1750000
+    },
+    {
+     "p": "painting",
+     "n": "베란다 탄성 베란다 탄성 도장",
+     "a": 800000
+    },
+    {
+     "p": "film",
+     "n": "문 내부 필름, 내부부른 필름 마감 ",
+     "a": 550000
+    },
+    {
+     "p": "wallpaper",
+     "n": "전체실크 (기본) 도배 실크",
+     "a": 2800000
+    },
+    {
+     "p": "electrical",
+     "n": "거실 타공조명, 방 면조명, 부분 간접 조명, 콘센트, 스위치 전기 시공",
+     "a": 1800000
+    },
+    {
+     "p": "finishing",
+     "n": "번호키, 건조대, 문 손잡이, 현관문 부속 설치 부품 및 하드웨어",
+     "a": 550000
+    },
+    {
+     "p": "overhead",
+     "n": "공시접수, 엘베 보양, 페기물 정리 잡비 공사 관리비",
+     "a": 580000
+    },
+    {
+     "p": "demolition",
+     "n": "데코타일 철거시 데코타일 철거 (선택)",
+     "a": 450000
+    }
+   ]
+  },
+  "expect": {
+   "full": true,
+   "base": 47780000,
+   "f": 1.0,
+   "amounts": {
+    "bathroom": 7700000,
+    "kitchen": 5650000,
+    "window": 13300000,
+    "wallpaper": 2800000,
+    "flooring": 1920000,
+    "doors": 2880000,
+    "electrical": 1800000,
+    "demolition": 2150000,
+    "middle-door": 950000,
+    "film": 550000
+   },
+   "includes": {
+    "total": {
+     "창호(샷시) 교체": true,
+     "시스템 에어컨": false,
+     "발코니 확장": false,
+     "현관 중문": true,
+     "필름": true,
+     "배관·설비": true
+    },
+    "bathroom": {
+     "방수 따로 적힘": false,
+     "조적·젠다이": true,
+     "욕실장·거울장": false,
+     "샤워 파티션·부스": false,
+     "욕조": false,
+     "줄눈 시공": false
+    },
+    "kitchen": {
+     "냉장고장": false,
+     "빌트인 가전(쿡탑·후드 등)": true,
+     "키큰장": false,
+     "아일랜드·식탁": false
+    },
+    "window": {
+     "방충망": false,
+     "창호 철거 따로 적힘": false,
+     "사다리차·양중": false
+    },
+    "wallpaper": {
+     "벽면 밑작업(퍼티·부직포)": false,
+     "천장 도배 따로 적힘": false,
+     "기존 벽지 철거": false
+    },
+    "flooring": {
+     "걸레받이 따로 적힘": false,
+     "기존 바닥 철거": false,
+     "바닥 수평·보수": false
+    },
+    "doors": {
+     "문틀까지 교체": true,
+     "손잡이·경첩 따로 적힘": false,
+     "욕실 문 따로 적힘": false
+    },
+    "electrical": {
+     "스위치·콘센트 교체": true,
+     "매립등": false,
+     "간접조명": true,
+     "인덕션 전용 배선": false,
+     "전체 배선 교체": false,
+     "분전함·차단기": false
+    },
+    "demolition": {
+     "폐기물 처리 따로 적힘": true,
+     "바닥(마루) 철거": false,
+     "욕실 철거 따로 적힘": true,
+     "확장부·날개벽 철거": true
+    },
+    "middle-door": {
+     "3연동": true,
+     "여닫이·미닫이(스윙·슬라이딩)": false,
+     "가벽 따로 적힘": false
+    },
+    "aircon": {
+     "배관·설치비 따로 적힘": false,
+     "단내림 목공": false
+    },
+    "expansion": {
+     "거실 확장": false,
+     "방 확장": false,
+     "주방 확장": false,
+     "단열 따로 적힘": true
+    },
+    "film": {
+     "창틀(샷시) 필름": false,
+     "문·문틀 필름": false,
+     "현관문 필름": false
+    },
+    "closet": {
+     "신발장도 같이": true,
+     "화장대": false
+    }
+   },
+   "extra": {
+    "protect": true,
+    "cleaning": false,
+    "waste": true,
+    "waterproof": false,
+    "overhead": true,
+    "silicone": false
+   }
+  }
+ },
+ {
+  "id": "ask-49#0",
+  "input": {
+   "pyeong": 29.0,
+   "scope": "full",
+   "estimateType": "turnkey",
+   "vatMode": "unknown",
+   "subtotal": 51468781,
+   "total": null,
+   "lines": [
+    {
+     "p": "demolition",
+     "n": "철거 철거",
+     "a": 3750000
+    },
+    {
+     "p": "plumbing",
+     "n": "설비 설비",
+     "a": 1020000
+    },
+    {
+     "p": "window",
+     "n": "창호 창호",
+     "a": 7000000
+    },
+    {
+     "p": "electrical",
+     "n": "전기/조명 전기/조명",
+     "a": 3050600
+    },
+    {
+     "p": "woodwork",
+     "n": "목공 목공",
+     "a": 6800000
+    },
+    {
+     "p": "bathroom",
+     "n": "타일 타일",
+     "a": 5526000
+    },
+    {
+     "p": "bathroom",
+     "n": "욕실 욕실 설비",
+     "a": 3726630
+    },
+    {
+     "p": "film",
+     "n": "필름 필름",
+     "a": 1693000
+    },
+    {
+     "p": "painting",
+     "n": "도장 도장",
+     "a": 880000
+    },
+    {
+     "p": "flooring",
+     "n": "마루/장판 마루/장판",
+     "a": 1631356
+    },
+    {
+     "p": "wallpaper",
+     "n": "도배 도배",
+     "a": 3486355
+    },
+    {
+     "p": "furniture",
+     "n": "가구 가구",
+     "a": 6760000
+    },
+    {
+     "p": "finishing",
+     "n": "마감 마감",
+     "a": 250000
+    },
+    {
+     "p": "overhead",
+     "n": "공과금비 공과금비",
+     "a": 250000
+    },
+    {
+     "p": "overhead",
+     "n": "일반관리 일반관리",
+     "a": 3645840
+    }
+   ]
+  },
+  "expect": {
+   "full": true,
+   "base": 51468781,
+   "f": 1.0,
+   "amounts": {
+    "bathroom": 9252630,
+    "kitchen": 6760000,
+    "window": 7000000,
+    "wallpaper": 3486355,
+    "flooring": 1631356,
+    "electrical": 3050600,
+    "demolition": 3750000,
+    "film": 1693000
+   },
+   "includes": {
+    "total": {
+     "창호(샷시) 교체": true,
+     "시스템 에어컨": false,
+     "발코니 확장": false,
+     "현관 중문": false,
+     "필름": true,
+     "배관·설비": true
+    },
+    "bathroom": {
+     "방수 따로 적힘": false,
+     "조적·젠다이": false,
+     "욕실장·거울장": false,
+     "샤워 파티션·부스": false,
+     "욕조": false,
+     "줄눈 시공": false
+    },
+    "kitchen": {
+     "냉장고장": false,
+     "빌트인 가전(쿡탑·후드 등)": false,
+     "키큰장": false,
+     "아일랜드·식탁": false
+    },
+    "window": {
+     "방충망": false,
+     "창호 철거 따로 적힘": false,
+     "사다리차·양중": false
+    },
+    "wallpaper": {
+     "벽면 밑작업(퍼티·부직포)": false,
+     "천장 도배 따로 적힘": false,
+     "기존 벽지 철거": false
+    },
+    "flooring": {
+     "걸레받이 따로 적힘": false,
+     "기존 바닥 철거": true,
+     "바닥 수평·보수": false
+    },
+    "doors": {
+     "문틀까지 교체": false,
+     "손잡이·경첩 따로 적힘": false,
+     "욕실 문 따로 적힘": false
+    },
+    "electrical": {
+     "스위치·콘센트 교체": false,
+     "매립등": false,
+     "간접조명": false,
+     "인덕션 전용 배선": false,
+     "전체 배선 교체": false,
+     "분전함·차단기": false
+    },
+    "demolition": {
+     "폐기물 처리 따로 적힘": false,
+     "바닥(마루) 철거": false,
+     "욕실 철거 따로 적힘": false,
+     "확장부·날개벽 철거": false
+    },
+    "middle-door": {
+     "3연동": false,
+     "여닫이·미닫이(스윙·슬라이딩)": false,
+     "가벽 따로 적힘": false
+    },
+    "aircon": {
+     "배관·설치비 따로 적힘": false,
+     "단내림 목공": false
+    },
+    "expansion": {
+     "거실 확장": false,
+     "방 확장": false,
+     "주방 확장": false,
+     "단열 따로 적힘": false
+    },
+    "film": {
+     "창틀(샷시) 필름": false,
+     "문·문틀 필름": false,
+     "현관문 필름": false
+    },
+    "closet": {
+     "신발장도 같이": false,
+     "화장대": false
+    }
+   },
+   "extra": {
+    "protect": false,
+    "cleaning": false,
+    "waste": false,
+    "waterproof": false,
+    "overhead": true,
+    "silicone": false
+   }
+  }
+ },
+ {
+  "id": "ask-50#0",
+  "input": {
+   "pyeong": 24.0,
+   "scope": "full",
+   "estimateType": "turnkey",
+   "vatMode": "excluded",
+   "subtotal": 40991912,
+   "total": 44800000,
+   "lines": [
+    {
+     "p": "demolition",
+     "n": "철거및설비공사 철거",
+     "a": null
+    },
+    {
+     "p": "window",
+     "n": "사시공사 창호 교체",
+     "a": 3458000
+    },
+    {
+     "p": "woodwork",
+     "n": "목공공사 목공",
+     "a": 8420000
+    },
+    {
+     "p": "other",
+     "n": "목실공사 목재 마감",
+     "a": 4240600
+    },
+    {
+     "p": "bathroom",
+     "n": "타일공사 타일 시공",
+     "a": 3509500
+    },
+    {
+     "p": "painting",
+     "n": "페인트공사 도장 및 코팅",
+     "a": 2658000
+    },
+    {
+     "p": "film",
+     "n": "필름공사 필름 시공",
+     "a": 1050000
+    },
+    {
+     "p": "wallpaper",
+     "n": "도배공사 벽지 시공",
+     "a": 835000
+    },
+    {
+     "p": "flooring",
+     "n": "바닥재공사 장판·바닥재 시공",
+     "a": 2991200
+    },
+    {
+     "p": "furniture",
+     "n": "가구공사 가구 제작·설치",
+     "a": 1777500
+    },
+    {
+     "p": "electrical",
+     "n": "전기조명공사 전기·조명",
+     "a": 2673500
+    },
+    {
+     "p": "other",
+     "n": "거터공사 금속공사",
+     "a": 1157000
+    }
+   ]
+  },
+  "expect": {
+   "full": true,
+   "base": 40991912,
+   "f": 1.0,
+   "amounts": {
+    "bathroom": 3509500,
+    "kitchen": 1777500,
+    "window": null,
+    "wallpaper": 835000,
+    "flooring": 2991200,
+    "electrical": 2673500,
+    "film": 1050000
+   },
+   "includes": {
+    "total": {
+     "창호(샷시) 교체": false,
+     "시스템 에어컨": false,
+     "발코니 확장": false,
+     "현관 중문": false,
+     "필름": true,
+     "배관·설비": false
+    },
+    "bathroom": {
+     "방수 따로 적힘": false,
+     "조적·젠다이": false,
+     "욕실장·거울장": false,
+     "샤워 파티션·부스": false,
+     "욕조": false,
+     "줄눈 시공": false
+    },
+    "kitchen": {
+     "냉장고장": false,
+     "빌트인 가전(쿡탑·후드 등)": false,
+     "키큰장": false,
+     "아일랜드·식탁": false
+    },
+    "window": {
+     "방충망": false,
+     "창호 철거 따로 적힘": false,
+     "사다리차·양중": false
+    },
+    "wallpaper": {
+     "벽면 밑작업(퍼티·부직포)": false,
+     "천장 도배 따로 적힘": false,
+     "기존 벽지 철거": false
+    },
+    "flooring": {
+     "걸레받이 따로 적힘": false,
+     "기존 바닥 철거": false,
+     "바닥 수평·보수": false
+    },
+    "doors": {
+     "문틀까지 교체": false,
+     "손잡이·경첩 따로 적힘": false,
+     "욕실 문 따로 적힘": false
+    },
+    "electrical": {
+     "스위치·콘센트 교체": false,
+     "매립등": false,
+     "간접조명": false,
+     "인덕션 전용 배선": false,
+     "전체 배선 교체": false,
+     "분전함·차단기": false
+    },
+    "demolition": {
+     "폐기물 처리 따로 적힘": false,
+     "바닥(마루) 철거": false,
+     "욕실 철거 따로 적힘": false,
+     "확장부·날개벽 철거": false
+    },
+    "middle-door": {
+     "3연동": false,
+     "여닫이·미닫이(스윙·슬라이딩)": false,
+     "가벽 따로 적힘": false
+    },
+    "aircon": {
+     "배관·설치비 따로 적힘": false,
+     "단내림 목공": false
+    },
+    "expansion": {
+     "거실 확장": false,
+     "방 확장": false,
+     "주방 확장": false,
+     "단열 따로 적힘": false
+    },
+    "film": {
+     "창틀(샷시) 필름": false,
+     "문·문틀 필름": false,
+     "현관문 필름": false
+    },
+    "closet": {
+     "신발장도 같이": false,
+     "화장대": false
+    }
+   },
+   "extra": {
+    "protect": false,
+    "cleaning": false,
+    "waste": false,
+    "waterproof": false,
+    "overhead": false,
+    "silicone": false
+   }
+  }
+ },
+ {
+  "id": "ask-51#0",
+  "input": {
+   "pyeong": 30.0,
+   "scope": "partial",
+   "estimateType": "partial",
+   "vatMode": "unknown",
+   "subtotal": 49055000,
+   "total": null,
+   "lines": [
+    {
+     "p": "other",
+     "n": "가설공사 승강기보양 가설",
+     "a": 200000
+    },
+    {
+     "p": "demolition",
+     "n": "철거공사 철거 철거",
+     "a": 3335000
+    },
+    {
+     "p": "plumbing",
+     "n": "설비공사 방수, 젠다이 설비",
+     "a": 1830000
+    },
+    {
+     "p": "bathroom",
+     "n": "타일공사 주방, 현관, 욕실, 발코니 타일",
+     "a": 4132000
+    },
+    {
+     "p": "bathroom",
+     "n": "타일공사 인건비 타일 인건비",
+     "a": 280000
+    },
+    {
+     "p": "bathroom",
+     "n": "욕실(거실) 욕실 거실",
+     "a": 2383000
+    },
+    {
+     "p": "bathroom",
+     "n": "욕실(거실) 인건비 욕실 거실 인건비",
+     "a": 300000
+    },
+    {
+     "p": "bathroom",
+     "n": "욕실(안방) 욕실 안방",
+     "a": 1883000
+    },
+    {
+     "p": "bathroom",
+     "n": "욕실(안방) 인건비 욕실 안방 인건비",
+     "a": 300000
+    },
+    {
+     "p": "window",
+     "n": "창호공사 KCC 외부샛시만 창호",
+     "a": 4985000
+    },
+    {
+     "p": "window",
+     "n": "창호공사 인건비 창호 인건비",
+     "a": 1140000
+    },
+    {
+     "p": "woodwork",
+     "n": "목공사 몰딩, 걸레받이 목공",
+     "a": 710000
+    },
+    {
+     "p": "woodwork",
+     "n": "목공사 인건비 목공 인건비",
+     "a": 600000
+    },
+    {
+     "p": "middledoor",
+     "n": "문, 중문 문 6, 중문 문 중문",
+     "a": 3330000
+    },
+    {
+     "p": "middledoor",
+     "n": "문, 중문 인건비 문 중문 인건비",
+     "a": 600000
+    },
+    {
+     "p": "wallpaper",
+     "n": "도배 실크벽지(베스트), 벽 판터, 세라믹파이오 도배",
+     "a": 2510000
+    },
+    {
+     "p": "wallpaper",
+     "n": "도배 인건비 도배 인건비",
+     "a": 2250000
+    },
+    {
+     "p": "film",
+     "n": "필름 내부샛시, 문선금링, 현관 필름",
+     "a": 795000
+    },
+    {
+     "p": "film",
+     "n": "필름 인건비 필름 인건비",
+     "a": 960000
+    },
+    {
+     "p": "flooring",
+     "n": "바닥 자연에 2.2 장판 장판",
+     "a": 1867000
+    },
+    {
+     "p": "electrical",
+     "n": "전기 조명, 스위치 전기",
+     "a": 1735000
+    },
+    {
+     "p": "electrical",
+     "n": "전기 인건비 전기 인건비",
+     "a": 1200000
+    },
+    {
+     "p": "furniture",
+     "n": "가구 싱크대, 블라인드장, 신발장 가구",
+     "a": 7520000
+    },
+    {
+     "p": "furniture",
+     "n": "가구 인건비 가구 인건비",
+     "a": 300000
+    },
+    {
+     "p": "other",
+     "n": "기타 기타",
+     "a": 1310000
+    },
+    {
+     "p": "overhead",
+     "n": "공과비 공과비",
+     "a": 1600000
+    }
+   ]
+  },
+  "expect": {
+   "full": true,
+   "base": 49055000,
+   "f": 1.0,
+   "amounts": {
+    "bathroom": 6976000,
+    "kitchen": 300000,
+    "window": 6125000,
+    "wallpaper": 4760000,
+    "flooring": 1867000,
+    "electrical": 2935000,
+    "demolition": 3335000,
+    "middle-door": 3930000,
+    "film": 1755000
+   },
+   "includes": {
+    "total": {
+     "창호(샷시) 교체": true,
+     "시스템 에어컨": false,
+     "발코니 확장": false,
+     "현관 중문": true,
+     "필름": true,
+     "배관·설비": true
+    },
+    "bathroom": {
+     "방수 따로 적힘": true,
+     "조적·젠다이": true,
+     "욕실장·거울장": false,
+     "샤워 파티션·부스": false,
+     "욕조": false,
+     "줄눈 시공": false
+    },
+    "kitchen": {
+     "냉장고장": false,
+     "빌트인 가전(쿡탑·후드 등)": false,
+     "키큰장": false,
+     "아일랜드·식탁": false
+    },
+    "window": {
+     "방충망": false,
+     "창호 철거 따로 적힘": false,
+     "사다리차·양중": false
+    },
+    "wallpaper": {
+     "벽면 밑작업(퍼티·부직포)": false,
+     "천장 도배 따로 적힘": false,
+     "기존 벽지 철거": false
+    },
+    "flooring": {
+     "걸레받이 따로 적힘": false,
+     "기존 바닥 철거": true,
+     "바닥 수평·보수": false
+    },
+    "doors": {
+     "문틀까지 교체": false,
+     "손잡이·경첩 따로 적힘": false,
+     "욕실 문 따로 적힘": false
+    },
+    "electrical": {
+     "스위치·콘센트 교체": true,
+     "매립등": false,
+     "간접조명": false,
+     "인덕션 전용 배선": false,
+     "전체 배선 교체": false,
+     "분전함·차단기": false
+    },
+    "demolition": {
+     "폐기물 처리 따로 적힘": false,
+     "바닥(마루) 철거": false,
+     "욕실 철거 따로 적힘": false,
+     "확장부·날개벽 철거": false
+    },
+    "middle-door": {
+     "3연동": false,
+     "여닫이·미닫이(스윙·슬라이딩)": false,
+     "가벽 따로 적힘": false
+    },
+    "aircon": {
+     "배관·설치비 따로 적힘": false,
+     "단내림 목공": false
+    },
+    "expansion": {
+     "거실 확장": false,
+     "방 확장": false,
+     "주방 확장": false,
+     "단열 따로 적힘": false
+    },
+    "film": {
+     "창틀(샷시) 필름": false,
+     "문·문틀 필름": true,
+     "현관문 필름": false
+    },
+    "closet": {
+     "신발장도 같이": true,
+     "화장대": false
+    }
+   },
+   "extra": {
+    "protect": true,
+    "cleaning": false,
+    "waste": false,
+    "waterproof": true,
+    "overhead": true,
+    "silicone": false
+   }
+  }
+ },
+ {
+  "id": "ask-52#0",
+  "input": {
+   "pyeong": 24.0,
+   "scope": "partial",
+   "estimateType": "partial",
+   "vatMode": "unknown",
+   "subtotal": null,
+   "total": null,
+   "lines": [
+    {
+     "p": "other",
+     "n": "공사기공사 공사기공사",
+     "a": 150000
+    },
+    {
+     "p": "painting",
+     "n": "기본붓기 기본붓기",
+     "a": 150000
+    }
+   ]
+  },
+  "expect": {
+   "full": false,
+   "base": 300000,
+   "f": 1.0,
+   "amounts": {},
+   "includes": {
+    "total": {
+     "창호(샷시) 교체": false,
+     "시스템 에어컨": false,
+     "발코니 확장": false,
+     "현관 중문": false,
+     "필름": false,
+     "배관·설비": false
+    },
+    "bathroom": {
+     "방수 따로 적힘": false,
+     "조적·젠다이": false,
+     "욕실장·거울장": false,
+     "샤워 파티션·부스": false,
+     "욕조": false,
+     "줄눈 시공": false
+    },
+    "kitchen": {
+     "냉장고장": false,
+     "빌트인 가전(쿡탑·후드 등)": false,
+     "키큰장": false,
+     "아일랜드·식탁": false
+    },
+    "window": {
+     "방충망": false,
+     "창호 철거 따로 적힘": false,
+     "사다리차·양중": false
+    },
+    "wallpaper": {
+     "벽면 밑작업(퍼티·부직포)": false,
+     "천장 도배 따로 적힘": false,
+     "기존 벽지 철거": false
+    },
+    "flooring": {
+     "걸레받이 따로 적힘": false,
+     "기존 바닥 철거": false,
+     "바닥 수평·보수": false
+    },
+    "doors": {
+     "문틀까지 교체": false,
+     "손잡이·경첩 따로 적힘": false,
+     "욕실 문 따로 적힘": false
+    },
+    "electrical": {
+     "스위치·콘센트 교체": false,
+     "매립등": false,
+     "간접조명": false,
+     "인덕션 전용 배선": false,
+     "전체 배선 교체": false,
+     "분전함·차단기": false
+    },
+    "demolition": {
+     "폐기물 처리 따로 적힘": false,
+     "바닥(마루) 철거": false,
+     "욕실 철거 따로 적힘": false,
+     "확장부·날개벽 철거": false
+    },
+    "middle-door": {
+     "3연동": false,
+     "여닫이·미닫이(스윙·슬라이딩)": false,
+     "가벽 따로 적힘": false
+    },
+    "aircon": {
+     "배관·설치비 따로 적힘": false,
+     "단내림 목공": false
+    },
+    "expansion": {
+     "거실 확장": false,
+     "방 확장": false,
+     "주방 확장": false,
+     "단열 따로 적힘": false
+    },
+    "film": {
+     "창틀(샷시) 필름": false,
+     "문·문틀 필름": false,
+     "현관문 필름": false
+    },
+    "closet": {
+     "신발장도 같이": false,
+     "화장대": false
+    }
+   },
+   "extra": {
+    "protect": false,
+    "cleaning": false,
+    "waste": false,
+    "waterproof": false,
+    "overhead": false,
+    "silicone": false
+   }
+  }
+ }
+]

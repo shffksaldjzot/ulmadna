@@ -15,6 +15,7 @@
 import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { getSupabaseAdmin } from '@/lib/supabase';
+import { scrubVendor } from './answerText';
 import { commentCountWithAi, LIMITS, normalizeCategory, type AskBasis, type AskCategory, type AskKind, type AskListItem, type AskPhoto, type AskStats } from './constants';
 
 /** 서비스 역할 클라이언트를 안전하게 — 환경변수가 없으면 null */
@@ -94,6 +95,12 @@ export function isMissingCategory(err: unknown): boolean {
   const msg = String(e.message ?? '');
   return /category/i.test(msg) && (e.code === '42703' || e.code === 'PGRST204' || /does not exist|Could not find/i.test(msg));
 }
+/** 표에 그 칸이 없어서 난 오류인지(칸 이름으로 확인) */
+export function isMissingColumn(err: unknown, column: string): boolean {
+  const e = (err ?? {}) as { code?: string; message?: string };
+  const msg = String(e.message ?? '');
+  return msg.includes(column) && (e.code === '42703' || e.code === 'PGRST204' || /does not exist|Could not find/i.test(msg));
+}
 /** 칸이 없다고 알게 됐을 때 기억 */
 export function markNoCategoryColumn() {
   categoryColumn = false;
@@ -158,7 +165,8 @@ async function summariesFor(sb: SupabaseClient, ids: number[]): Promise<Map<numb
   }
   for (const a of data ?? []) {
     // version 큰 것부터 오므로 처음 본 것만 담는다
-    if (!map.has(a.post_id)) map.set(a.post_id, a.summary ?? '');
+    // 2026-12-22: 업체 상호 거름(답변 화면과 같은 규칙)
+    if (!map.has(a.post_id)) map.set(a.post_id, scrubVendor(a.summary ?? ''));
   }
   return map;
 }

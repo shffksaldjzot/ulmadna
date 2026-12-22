@@ -41,9 +41,9 @@ export default function RangeBar({ p10, p25, median, p75, p90, mine, compact = f
         )}
       </div>
       <div className={`relative h-5 mt-1.5 ${tick} tabular-nums text-ink-2`}>
-        <span className="absolute" style={{ left: `${pct(p10)}%` }}>{n(p10)}</span>
-        <span className="absolute -translate-x-1/2 font-bold text-accent" style={{ left: `${pct(median)}%` }}>{n(median)}</span>
-        <span className="absolute -translate-x-full" style={{ left: `${pct(p90)}%` }}>{n(p90)}</span>
+        <span className="absolute whitespace-nowrap" style={{ left: `${pct(p10)}%` }}>{n(p10)}</span>
+        <span className="absolute whitespace-nowrap -translate-x-1/2 font-bold text-accent" style={{ left: `${pct(median)}%` }}>{n(median)}</span>
+        <span className="absolute whitespace-nowrap -translate-x-full" style={{ left: `${pct(p90)}%` }}>{n(p90)}</span>
       </div>
     </div>
   );

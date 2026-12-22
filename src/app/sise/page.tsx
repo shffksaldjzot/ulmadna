@@ -40,6 +40,15 @@ export default function SiseIndex() {
             ))}
           </ul>
           <p className="mt-3 text-[12px] text-ink-2">카드 숫자 = 가운데 값</p>
+          {/* 내 견적서 비교(2026-12-22) */}
+          <Link
+            href="/ask/new?report=1"
+            className="mt-4 flex items-center gap-3 h-12 px-4 rounded-xl border border-accent bg-surface text-[15px] font-semibold text-accent hover:bg-accent/5"
+          >
+            <SiseIcon name="upload" className="w-5 h-5" />
+            <span className="flex-1">견적서 올려서 공정별 비교</span>
+            <SiseIcon name="arrow" className="w-4 h-4" />
+          </Link>
         </Container>
       </main>
       <SiteFooter />

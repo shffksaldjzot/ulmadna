@@ -24,6 +24,8 @@ import { showAskToast } from './AskToast';
 import { IcBack } from './icons';
 import { AskQuotaLine, quotaLocked, useAskQuota } from './AskQuota';
 import AskNotifyField, { notifyPayload, notifyProblem, useNotifyAvailability, type NotifyValue } from './AskNotifyField';
+import SiseIcon from '@/components/sise/SiseIcon';
+import { STATS_CONSENT_DEFAULT } from '@/lib/ask/report/consent';
 
 /** 고른 사진 한 장의 상태 */
 interface PickedPhoto {
@@ -34,17 +36,36 @@ interface PickedPhoto {
   path: string | null; // 올라간 보관함 경로
 }
 
-export default function AskNewForm({ fromSlug, fromTitle }: { fromSlug: string | null; fromTitle: string | null }) {
+// 2026-12-22 내 견적서 비교(report): 같은 양식을 쓰되 말머리는 "견적서 봐주세요"로 고정, 제목은 자동,
+//   평형 필수, 공사 범위(집 전체/부분)를 고르고, 통계 동의 칸(consent=스위치 켜짐일 때만)을 보여 준다.
+const REPORT_TRADES = TRADES.filter((t) => t !== '전체 올수리');
+
+export default function AskNewForm({
+  fromSlug,
+  fromTitle,
+  report = false,
+  consent = false,
+}: {
+  fromSlug: string | null;
+  fromTitle: string | null;
+  report?: boolean;
+  consent?: boolean;
+}) {
   const router = useRouter();
   const { status } = useSession();
   const [ready, setReady] = useState(false); // 로그인·닉네임 확인 끝났는지
 
-  // 말머리(필수) — 처음엔 비어 있고, 안 고르면 올리기 단추가 잠긴다
-  const [category, setCategory] = useState<AskCategory | null>(null);
+  // 말머리(필수) — 처음엔 비어 있고, 안 고르면 올리기 단추가 잠긴다(견적서 비교는 처음부터 "견적서 봐주세요")
+  const [category, setCategory] = useState<AskCategory | null>(report ? 'estimate' : null);
+  // 견적서 비교: 공사 범위와 통계 동의
+  const [scope, setScope] = useState<'full' | 'partial' | null>(null);
+  const [statsOk, setStatsOk] = useState(STATS_CONSENT_DEFAULT);
   // 옛 두 갈래(kind)는 말머리에서 정해진다: 견적서 봐주세요=estimate(사진 필수), 나머지=cost
   const kind = category ? kindFromCategory(category) : null;
   const [from, setFrom] = useState<string | null>(fromSlug);
   const [photos, setPhotos] = useState<PickedPhoto[]>([]);
+  // 통계 동의 칸: 견적서 비교·견적서 말머리이거나 사진을 한 장이라도 고르면 보인다(사이트 스위치 켜짐일 때)
+  const showConsent = consent && (report || kind === 'estimate' || photos.length > 0);
   const [title, setTitle] = useState('');
   const [pyeongSel, setPyeongSel] = useState(''); // '' | 'custom' | PYEONG_OPTIONS 번호
   const [pyeongCustom, setPyeongCustom] = useState('');
@@ -63,7 +84,7 @@ export default function AskNewForm({ fromSlug, fromTitle }: { fromSlug: string |
   const noQuota = quotaLocked(quota); // 전체 마감이거나 내 몫(하루 1개)을 다 썼으면 잠금
 
   // 이 화면 주소(로그인·닉네임 화면에서 돌아올 곳)
-  const selfUrl = `/ask/new${fromSlug ? `?from=${encodeURIComponent(fromSlug)}` : ''}`;
+  const selfUrl = report ? '/ask/new?report=1' : `/ask/new${fromSlug ? `?from=${encodeURIComponent(fromSlug)}` : ''}`;
 
   // ── 1·2) 로그인·닉네임 확인 ──
   useEffect(() => {
@@ -149,8 +170,27 @@ export default function AskNewForm({ fromSlug, fromTitle }: { fromSlug: string |
     setTrades((prev) => (prev.includes(t) ? prev.filter((x) => x !== t) : [...prev, t]));
   }
 
+  const pyeongValue = (): number | null => {
+    const opt = pyeongSel !== '' && pyeongSel !== 'custom' ? PYEONG_OPTIONS[Number(pyeongSel)] : null;
+    return opt ? opt.pyeong : pyeongSel === 'custom' && pyeongCustom ? Number(pyeongCustom) : null;
+  };
+  // 견적서 비교 글의 제목은 자동(예: "34평 집 전체 견적 비교")
+  const autoTitle = () => `${pyeongValue() ?? ''}평 ${scope === 'full' ? '집 전체' : '부분 공사'} 견적 비교`;
+  const sendTitle = () => (report ? autoTitle() : title.trim());
+  const sendTrades = () => (report && scope === 'full' ? ['전체 올수리'] : trades);
+
   /** 보내기 전 검사 — 문제가 있으면 안내 문장 */
   function problem(): string | null {
+    if (report) {
+      if (!photos.some((p) => p.status === 'done')) return '견적서 사진을 한 장 이상 올려 주세요';
+      if (photos.some((p) => p.status === 'uploading')) return '사진을 올리는 중이에요';
+      if (pyeongSel === 'custom' && pyeongCustom && !/^\d{1,3}$/.test(pyeongCustom)) return '평형은 숫자로 적어 주세요';
+      if (!pyeongValue()) return '평형을 골라 주세요';
+      if (!scope) return '공사 범위를 골라 주세요';
+      if (scope === 'partial' && trades.length === 0) return '공정을 하나 이상 골라 주세요';
+      if (notifyAvail.available) return notifyProblem(notifyNow);
+      return null;
+    }
     if (!category) return '말머리를 골라 주세요';
     if (kind === 'estimate' && !photos.some((p) => p.status === 'done')) return '견적서 사진을 한 장 이상 올려 주세요';
     if (photos.some((p) => p.status === 'uploading')) return '사진을 올리는 중이에요';
@@ -178,12 +218,13 @@ export default function AskNewForm({ fromSlug, fromTitle }: { fromSlug: string |
         body: JSON.stringify({
           kind,
           category,
-          title: title.trim(),
+          title: sendTitle(),
           body: body.trim(),
-          pyeong: opt ? opt.pyeong : pyeongSel === 'custom' && pyeongCustom ? Number(pyeongCustom) : null,
+          pyeong: pyeongValue(),
           type_code: opt ? opt.type : null,
           region: region || null,
-          trades,
+          trades: sendTrades(),
+          ...(showConsent ? { stats_consent: statsOk } : {}),
           photos: photos.filter((x) => x.status === 'done' && x.path).map((x) => x.path),
           from_slug: from,
           notify: notifyAvail.available ? notifyPayload(notifyNow) : null,
@@ -218,8 +259,8 @@ export default function AskNewForm({ fromSlug, fromTitle }: { fromSlug: string |
           <span className="cur">질문하기</span>
         </div>
         <div className="bhead">
-          <div className="eyebrow">얼마드나 물어보기</div>
-          <h1 className="t-page">무엇이 궁금하세요?</h1>
+          <div className="eyebrow">{report ? '실제 견적과 비교' : '얼마드나 물어보기'}</div>
+          <h1 className="t-page">{report ? '내 견적서 비교' : '무엇이 궁금하세요?'}</h1>
           {/* 형아 결정: "실시간 아님 · 5~10분" 강조색 알약 한 줄 + 오늘 남은 질문 */}
           <p className="ask-notice">실시간 답변이 아니에요 · 자료를 찾아 보느라 5~10분 걸려요</p>
           <AskQuotaLine quota={quota} />
@@ -233,8 +274,8 @@ export default function AskNewForm({ fromSlug, fromTitle }: { fromSlug: string |
           }}
           aria-busy={!ready}
         >
-          {/* 말머리(필수) — 네이버 카페식. ASK_CATEGORIES 에 한 줄 더하면 칩이 자동으로 늘어난다 */}
-          <div className="f">
+          {/* 말머리(필수) — 네이버 카페식. ASK_CATEGORIES 에 한 줄 더하면 칩이 자동으로 늘어난다(견적서 비교는 고정이라 숨김) */}
+          <div className="f" style={report ? { display: 'none' } : undefined}>
             <span className="lbl">
               말머리 <b>필수</b>
             </span>
@@ -311,8 +352,8 @@ export default function AskNewForm({ fromSlug, fromTitle }: { fromSlug: string |
             />
           </div>
 
-          {/* 제목 */}
-          <div className="f">
+          {/* 제목(견적서 비교는 자동) */}
+          <div className="f" style={report ? { display: 'none' } : undefined}>
             <label htmlFor="ask-title">
               제목 <b>필수</b>
             </label>
@@ -331,7 +372,9 @@ export default function AskNewForm({ fromSlug, fromTitle }: { fromSlug: string |
           {/* 평형 · 지역 */}
           <div className="two">
             <div className="f">
-              <label htmlFor="ask-pyeong">평형</label>
+              <label htmlFor="ask-pyeong">
+                평형{report && <b> 필수</b>}
+              </label>
               <select id="ask-pyeong" value={pyeongSel} onChange={(e) => setPyeongSel(e.target.value)}>
                 <option value="">선택</option>
                 {PYEONG_OPTIONS.map((o, i) => (
@@ -365,13 +408,35 @@ export default function AskNewForm({ fromSlug, fromTitle }: { fromSlug: string |
             </div>
           </div>
 
+          {/* 견적서 비교: 공사 범위 — 집 전체면 공정 칩 없이 "전체 올수리"로 보낸다 */}
+          {report && (
+            <div className="f">
+              <span className="lbl">
+                공사 범위 <b>필수</b>
+              </span>
+              <div className="ask-scope-pick" role="radiogroup" aria-label="공사 범위">
+                {(
+                  [
+                    ['full', 'home', '집 전체'],
+                    ['partial', 'wall', '부분'],
+                  ] as const
+                ).map(([k, icon, label]) => (
+                  <button key={k} type="button" role="radio" aria-checked={scope === k} className={scope === k ? 'sel' : ''} onClick={() => setScope(k)}>
+                    <SiseIcon name={icon} className="w-6 h-6" />
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* 공정 */}
-          <div className="f">
+          <div className="f" style={report && scope !== 'partial' ? { display: 'none' } : undefined}>
             <span className="lbl">
               공정 <b>1개 이상</b>
             </span>
             <div className="chips wrap" style={{ padding: 0 }}>
-              {TRADES.map((t) => (
+              {(report ? REPORT_TRADES : TRADES).map((t) => (
                 <button key={t} type="button" className={`chip${trades.includes(t) ? ' sel' : ''}`} aria-pressed={trades.includes(t)} onClick={() => toggleTrade(t)}>
                   {t}
                 </button>
@@ -383,8 +448,24 @@ export default function AskNewForm({ fromSlug, fromTitle }: { fromSlug: string |
           <div className="f">
             <label htmlFor="ask-body">설명</label>
             <textarea id="ask-body" value={body} maxLength={LIMITS.bodyMax} onChange={(e) => setBody(e.target.value)} />
-            <div className="hint">공사 범위 · 포함 항목 · 현장 상태를 적을수록 비교가 정확해져요</div>
+            {!report && <div className="hint">공사 범위 · 포함 항목 · 현장 상태를 적을수록 비교가 정확해져요</div>}
           </div>
+
+          {/* 통계 동의(스위치 켜짐일 때) — 2026-12-22 형아 결정: 견적서 비교뿐 아니라 사진을 올리는 모든 질문에 보인다
+              (작업자는 사진이 있으면 말머리와 상관없이 판독하므로). 처음 값은 켜 둠, 끄면 그 견적은 통계에 저장하지 않는다. */}
+          {showConsent && (
+            <div className={`f ask-notify${statsOk ? ' on' : ''}`}>
+              <button type="button" role="switch" aria-checked={statsOk} className="an-row" onClick={() => setStatsOk(!statsOk)}>
+                <SiseIcon name="chart" className="i" />
+                <span className="an-t">금액 숫자만 통계에 보태기</span>
+                <span className="an-sw" aria-hidden="true" />
+              </button>
+              <p className="an-note" style={{ marginTop: 8 }}>
+                <SiseIcon name="lock" className="i" />
+                이름 · 주소 · 연락처는 통계에 쓰지 않아요
+              </p>
+            </div>
+          )}
 
           {/* 답변 알림 받기(선택) — 기능이 꺼져 있으면 안 보임 */}
           {notifyAvail.available && <AskNotifyField value={notifyNow} onChange={setNotify} />}
@@ -402,7 +483,7 @@ export default function AskNewForm({ fromSlug, fromTitle }: { fromSlug: string |
         </form>
 
         <aside className="aside">
-          <div className="card pc-only">
+          <div className="card pc-only" style={report ? { display: 'none' } : undefined}>
             <div className="ttl">이렇게 물으면 좋아요</div>
             <div className="rows" style={{ marginTop: 6 }}>
               <div style={{ padding: '4px 0 12px', fontSize: 15.5, fontWeight: 500 }}>
@@ -420,7 +501,7 @@ export default function AskNewForm({ fromSlug, fromTitle }: { fromSlug: string |
         {/* 보내기 단추 — 모바일은 하단 탭 위에 떠 있고, PC는 양식 아래 */}
         <div className="cta">
           <button type="button" className="btn p" onClick={() => void submit()} disabled={busy || !ready || uploading || noQuota || !category}>
-            {!category && !noQuota ? '말머리를 골라 주세요' : noQuota ? (quota?.globalLeft === 0 ? '오늘 접수 마감' : '오늘 질문을 다 썼어요') : busy ? '올리는 중…' : uploading ? '사진 올리는 중…' : '질문 올리기 · 5~10분 뒤 답변'}
+            {!category && !noQuota ? '말머리를 골라 주세요' : noQuota ? (quota?.globalLeft === 0 ? '오늘 접수 마감' : '오늘 질문을 다 썼어요') : busy ? '올리는 중…' : uploading ? '사진 올리는 중…' : report ? '올리기 · 5~10분 뒤 비교' : '질문 올리기 · 5~10분 뒤 답변'}
           </button>
         </div>
       </main>

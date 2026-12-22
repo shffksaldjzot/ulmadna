@@ -34,6 +34,7 @@ export const HOUSE_PLACES = [
   'calc-tile',
   'calc-tile-pro',
   'sise', // 인테리어 시세 페이지: 맨 끝(2026-12-22)
+  'report', // 물어보기 글 상세: 내 견적서 비교 리포트 맨 끝(2026-12-22, 이 자리가 있으면 ask-post 배너는 안 띄움)
 ] as const;
 
 export type HousePlace = (typeof HOUSE_PLACES)[number];
