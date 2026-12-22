@@ -33,7 +33,9 @@ import { ADSENSE_SLOTS } from "@/lib/ads/adsense";
 // 공정 스폰서(AD-P)·본문 끝(AD-R) 광고 자리 — 광고 스위치 꺼짐이면 미리보기 말고는 안 그림(2026년 10월 29일)
 import { BlogAdSlot } from "@/components/blog/BlogAdSlot";
 import NationalHouseSlot from "@/components/ads/NationalHouseSlot";
-import { splitAfterFirstH2 } from "@/lib/blog-process";
+import { splitAfterFirstH2, splitBeforeNextH2 } from "@/lib/blog-process";
+import SiseBlogBox from "@/components/sise/SiseBlogBox";
+import { SISE_BLOG_BOX } from "@/lib/sise/data";
 // 도토리 인테리어 컨설팅 배너 자리 확대(2026-12-22 형아 지시 "컨설팅 배너·광고 띄워라"):
 //   컨설팅 성격 글(cta consulting·하자/견적/계약/컨설팅/감리/분쟁 태그)은 본문 첫 소제목 단락 뒤에 1개 더,
 //   모든 글은 글 맨 아래(지역 광고 자리 아래)에 있던 배너를 본문 끝 바로 뒤로 올림. 한 페이지 최대 2개.
@@ -207,6 +209,23 @@ export default async function BlogPost({
   const bodyParts = splitAfterFirstH2(bodyHtml);
   // 컨설팅 성격 글이면 첫 소제목 "뒤 덩어리"를 그 단락 첫 문단 뒤에서 한 번 더 나눠 배너를 끼운다(2026-12-22)
   const midParts = bodyParts && isConsultingPost(post) ? splitAfterFirstParagraph(bodyParts[1]) : null;
+  // 실제 견적 비교 분포 박스(2026-12-22) — 지정한 글만, 첫 소제목 단락이 끝나는 곳(다음 소제목 바로 앞)에 끼운다
+  const siseBox = bodyParts ? SISE_BLOG_BOX[post.slug] : undefined;
+  const tail = midParts ? midParts[1] : bodyParts?.[1] ?? "";
+  const siseParts = siseBox ? splitBeforeNextH2(tail) : null;
+  const tailHtml = (
+    <>
+      {siseParts && siseBox ? (
+        <>
+          <div style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: siseParts[0] }} />
+          <SiseBlogBox slug={siseBox.slug} label={siseBox.label} />
+          <div style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: siseParts[1] }} />
+        </>
+      ) : (
+        <div style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: tail }} />
+      )}
+    </>
+  );
   // 대표 이미지 원본 크기(모르면 undefined → 예전처럼 크기 없이 그림)
   const coverSize = post.thumbnail ? imageSize(post.thumbnail) : null;
 
@@ -378,10 +397,10 @@ export default async function BlogPost({
                     <div style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: midParts[0] }} />
                     {/* 컨설팅 성격 글 — 첫 소제목 단락의 첫 문단 뒤 전국 고정 배너(2026-12-22) */}
                     <NationalHouseSlot place="blog-mid" wide />
-                    <div style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: midParts[1] }} />
+                    {tailHtml}
                   </>
                 ) : (
-                  <div style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: bodyParts[1] }} />
+                  tailHtml
                 )}
               </div>
             ) : (

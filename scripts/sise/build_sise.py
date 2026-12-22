@@ -100,7 +100,7 @@ def word(procs, rules):
 
 
 ITEMS = [
-    dict(id='total', label='인테리어 전체', h1='{band} 인테리어 비용', kw='올수리·전체 리모델링', unit='집 전체 공사 견적의 합계(부가세 별도)',
+    dict(id='total', slug='full-remodel', label='인테리어 전체', h1='{band} 인테리어 비용', kw='올수리·전체 리모델링', unit='집 전체 공사 견적의 합계(부가세 별도)',
          lines=None, sample='clean',
          cats=[('철거', lambda i: i['process'] == 'demolition'), ('창호(샷시)', lambda i: i['process'] == 'window'), ('욕실·타일', lambda i: i['process'] == 'bathroom'),
                ('주방·가구', lambda i: i['process'] == 'furniture'), ('목공·방문', lambda i: i['process'] == 'woodwork'), ('도배', lambda i: i['process'] == 'wallpaper'),
@@ -130,7 +130,7 @@ ITEMS = [
                   ('아일랜드·식탁', lambda e: '있음' if has(e, r'아일랜드|식탁', ['furniture']) else '없음'),
                   ('냉장고장', lambda e: '있음' if has(e, r'냉장고', ['furniture'], r'철거') else '없음')]),
     dict(id='window', label='샷시(창호) 교체', h1='{band} 샷시 교체 비용', kw='창호 교체', unit='집 전체 공사 견적 안의 창호 금액 — 전체 교체로 보이는 견적만(평당 20만원 이상)',
-         lines=proc_lines('window'), keep=lambda e, a: a / e['py'] >= 20e4,
+         lines=proc_lines('window'), keep=lambda e, a: a / e['py'] >= 20e4, also_all=True, all_h1='샷시 교체 비용',
          cats=[('거실·발코니 창', r'거실|발코니|베란다|분합'), ('방 창', r'방|침실|안방'), ('주방·다용도실 창', r'주방|다용도|세탁'), ('방충망', r'방충'), ('철거·부자재', r'철거|실리콘|사다리|운반|양중'), ('창호(일식)', r'샷시|샤시|창호|창|KCC|LX|이중')],
          includes=[('방충망', lambda e: has(e, r'방충', ['window'])), ('창호 철거 따로 적힘', lambda e: has(e, r'철거', ['window'])), ('사다리차·양중', lambda e: has(e, r'사다리|양중|스카이', ['window']))],
          factors=[('창호 제품군', word(['window'], [('LX 계열', r'LX|LG|지인|하우시스|뷰프레임'), ('KCC·영림 계열', r'KCC|홈씨씨|영림|한화|휴그린|현대|금호|이건|윈체')]))]),
@@ -171,7 +171,7 @@ ITEMS = [
          cats=[('중문', r'중문|연동|스윙|슬라이딩|도어'), ('가벽·목공', r'가벽|목공|벽체')],
          includes=[('3연동', lambda e: has(e, r'연동', ['middledoor'])), ('여닫이·미닫이(스윙·슬라이딩)', lambda e: has(e, r'스윙|여닫이|슬라이딩|미닫이', ['middledoor'])), ('가벽 따로 적힘', lambda e: has(e, r'가벽', ['middledoor']))],
          factors=[('여는 방식', word(['middledoor'], [('3연동문', r'연동|초슬림|슬림'), ('여닫이·미닫이문', r'스윙|여닫이|슬라이딩|미닫이')]))]),
-    dict(id='aircon', label='시스템 에어컨', h1='시스템 에어컨 설치 비용', kw='천장형 에어컨', unit='집 전체 공사 견적 안의 시스템 에어컨 금액', all_band=True,
+    dict(id='aircon', slug='system-aircon', label='시스템 에어컨', h1='시스템 에어컨 설치 비용', kw='천장형 에어컨', unit='집 전체 공사 견적 안의 시스템 에어컨 금액', all_band=True,
          lines=proc_lines('aircon'),
          cats=[('실내기·실외기', r'에어컨|실내기|실외기|천장형'), ('배관·설치', r'배관|설치|드레인|냉매'), ('단내림·목공', r'단내림|목공')],
          includes=[('배관·설치비 따로 적힘', lambda e: has(e, r'배관|설치|드레인', ['aircon'])), ('단내림 목공', lambda e: has(e, r'단내림|커튼박스', ['woodwork', 'aircon']))],
@@ -209,6 +209,50 @@ def stats(vals):
     return dict(n=len(vals), median=round(med(vals) / MAN), p25=round(q(vals, .25) / MAN), p75=round(q(vals, .75) / MAN), p10=round(q(vals, .1) / MAN), p90=round(q(vals, .9) / MAN))
 
 
+def hist(vals):
+    """금액대별 실제 건수(막대 6~8칸). 10%~90% 범위를 보기 좋은 폭으로 나누고, 그 밖의 견적은 양 끝 칸에 모은다.
+    양 끝 칸은 open=True("이하"/"이상")로 표시한다."""
+    v = sorted(r10(a) for a in vals)
+    lo, hi = round(q(vals, .1) / MAN), round(q(vals, .9) / MAN)
+    steps = [10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000]
+    # 실제로 생기는 칸 수(눈금에 맞춰 내림·올림한 뒤)가 6칸 이하가 되는 가장 작은 폭
+    step = next((s for s in steps if (-(-hi // s) * s - (lo // s) * s) / s <= 6), 2000)
+    start = (lo // step) * step
+    end = -(-hi // step) * step
+    if end <= start:
+        end = start + step
+    edges = list(range(start, end + 1, step))
+    bins = [dict(lo=edges[k], hi=edges[k + 1], n=0) for k in range(len(edges) - 1)]
+    bins = [dict(lo=None, hi=start, n=0)] + bins + [dict(lo=end, hi=None, n=0)]
+    for x in v:
+        if x < start:
+            bins[0]['n'] += 1
+        elif x >= end:
+            bins[-1]['n'] += 1
+        else:
+            bins[1 + int((x - start) // step)]['n'] += 1
+    return [b for b in bins if b['n'] > 0 or (b['lo'] is not None and b['hi'] is not None)]
+
+
+def checks(it, rs):
+    """범위를 크게 벗어난 견적에서 "확인해 볼 것": 같이 적히는 항목이 비싼 쪽(상위 25%)과 싼 쪽(하위 25%)에서
+    얼마나 자주 적혔나. 두 쪽 차이가 10%p 이상인 항목만, 차이 큰 순서로 3개까지"""
+    vals = [a for _, a, _ in rs]
+    p25, p75 = q(vals, .25), q(vals, .75)
+    top = [r for r in rs if r[1] >= p75]
+    bot = [r for r in rs if r[1] <= p25]
+    if not top or not bot:
+        return []
+    rows = []
+    for label, fn in it['includes']:
+        rt = round(sum(1 for r in top if fn(r[0])) / len(top) * 100)
+        rb = round(sum(1 for r in bot if fn(r[0])) / len(bot) * 100)
+        rows.append(dict(label=label, top=rt, bottom=rb))
+    gap = [r for r in rows if r['top'] - r['bottom'] >= 10]
+    gap.sort(key=lambda r: -(r['top'] - r['bottom']))
+    return gap[:3]
+
+
 def cat_of(it, i):
     for label, rule in it['cats']:
         if (rule(i) if callable(rule) else re.search(rule, i['name'], re.I)):
@@ -234,7 +278,7 @@ def build(E):
         band_stat = {k: (stats([a for _, a, _ in v]) if len(v) >= MIN_THIN else dict(n=len(v))) for k, v in band_rows.items()}
         table.append(dict(item=it['id'], label=it['label'], **{k: band_stat[k]['n'] for k in ('20', '30', '40', 'all')}))
         table[-1]['stats'] = band_stat   # 칸마다 건수·가운데 값·범위(건수 10건 미만이면 건수만)
-        for bid in (['all'] if it.get('all_band') else ['20', '30', '40']):
+        for bid in (['all'] if it.get('all_band') else ['20', '30', '40'] + (['all'] if it.get('also_all') else [])):
             rs = band_rows[bid]
             if len(rs) < MIN_PAGE:
                 continue
@@ -283,11 +327,12 @@ def build(E):
                     cases.append(dict(band='%d평대' % (int(e['py']) // 10 * 10), when=quarter(e['date']), amount=r10(a), lines=[dict(label=c, amount=r10(v)) for c, v in top]))
             pys = [e['py'] for e, _, _ in rs]
             pages.append(dict(
-                slug=it['id'] if bid == 'all' else '%s-%spy' % (it['id'], bid), item=it['id'], itemLabel=it['label'], band=bid, bandLabel=bname or '전체 평형',
-                h1=it['h1'].format(band=bname), keyword=it['kw'], unit=it['unit'], pyMedian=round(med(pys)), pyRange=[int(min(pys)), int(max(pys))], pyMid=[round(q(pys, .25)), round(q(pys, .75))],
+                slug=it.get('slug', it['id']) if bid == 'all' else '%s-%spy' % (it.get('slug', it['id']), bid), item=it['id'], itemLabel=it['label'], band=bid, bandLabel=bname or '전체 평형',
+                h1=it['all_h1'] if (bid == 'all' and it.get('all_h1')) else it['h1'].format(band=bname), keyword=it['kw'], unit=it['unit'], pyMedian=round(med(pys)), pyRange=[int(min(pys)), int(max(pys))], pyMid=[round(q(pys, .25)), round(q(pys, .75))],
                 **stats(vals), values=sorted(r10(a) for a in vals),
-                bands=[dict(band=b[0], label=b[1], thin=band_stat[b[0]]['n'] < MIN_PAGE, slug=('%s-%spy' % (it['id'], b[0])) if (band_stat[b[0]]['n'] >= MIN_PAGE and not it.get('all_band')) else None, **band_stat[b[0]])
+                bands=[dict(band=b[0], label=b[1], thin=band_stat[b[0]]['n'] < MIN_PAGE, slug=('%s-%spy' % (it.get('slug', it['id']), b[0])) if (band_stat[b[0]]['n'] >= MIN_PAGE and not it.get('all_band')) else None, **band_stat[b[0]])
                        for b in BANDS if band_stat[b[0]]['n'] >= MIN_THIN],
+                hist=hist(vals), checks=checks(it, rs),
                 includes=sorted(inc, key=lambda x: -x['rate']), factors=fac, cases=cases))
     book = dict(meta=dict(builtAt=datetime.date.today().isoformat(), period=[min(e['date'] for e in E), max(e['date'] for e in E)],
                           counts=dict(estimates=len(E), full=len([e for e in E if e['full']]), clean=len(CLEAN), ask=sum(1 for e in E if e['ask'])),

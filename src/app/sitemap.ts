@@ -1,3 +1,4 @@
+import { publishedPages, sise } from '@/lib/sise/data';
 import type { MetadataRoute } from 'next';
 import { getAllPostMeta } from '@/lib/blog';
 import { BLOG_CATEGORIES } from '@/lib/blog-categories';
@@ -51,6 +52,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE}/calc/tile`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.9 },
     // 2026-10-28 전문가용 타일 물량 계산기
     { url: `${SITE}/calc/tile-pro`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.8 },
+    // 실제 견적 비교(2026-12-22) — 모아 보기 + 공개한 품목 페이지(자료 파일 기준)
+    { url: `${SITE}/sise`, lastModified: new Date(sise.meta.builtAt), changeFrequency: 'weekly', priority: 0.8 },
+    ...publishedPages().map(p => ({ url: `${SITE}/sise/${p.slug}`, lastModified: new Date(sise.meta.builtAt), changeFrequency: 'weekly' as const, priority: 0.8 })),
     // 물어보기 목록 (2026년 10월 03일)
     { url: `${SITE}/ask`, lastModified: new Date(), changeFrequency: 'hourly' as const, priority: 0.8 },
     // 카테고리 허브 8장 — 주제별 모음 페이지 (글 목록 다음으로 중요한 색인 대상)

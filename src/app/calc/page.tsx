@@ -14,6 +14,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import ProcessTiles from './ProcessTiles';
+import SiseIcon from '@/components/sise/SiseIcon';
 import SectionHeader from '@/components/v1/SectionHeader';
 import AdSlot from '@/components/ads/AdSlot';
 import Disclaimer from '@/components/v1/Disclaimer';
@@ -63,6 +64,16 @@ export default function V1HomePage() {
             <span>계산기</span>
           </nav>
           <h1 className="t-page text-ink mt-1">인테리어 공정별 계산기</h1>
+          {/* 실제 견적 비교(/sise) 입구 — 아이콘 칸 하나(2026-12-22). 메뉴는 늘리지 않는다 */}
+          <Link
+            href="/sise"
+            className="mt-3 inline-flex items-center gap-2.5 h-12 pl-3 pr-4 rounded-card border border-line bg-surface text-[15px] font-bold text-ink hover:border-accent transition-colors"
+          >
+            <span className="flex items-center justify-center w-8 h-8 rounded-full bg-bg text-brown">
+              <SiseIcon name="chart" className="w-[18px] h-[18px]" />
+            </span>
+            실제 견적 비교
+          </Link>
         </Container>
 
         {/* ── 모바일: 세로 1단 ── */}

@@ -212,6 +212,24 @@ export function detectPostProcess(
 // ──────────────────────────────────────────────
 
 /**
+ * 첫 소제목 "뒤 덩어리"를 다음 소제목(<h2) 바로 앞에서 [앞, 뒤]로 나눈다(실제 견적 비교 박스 자리, 2026-12-22).
+ *  - 스포일러 상자 안의 소제목은 건너뛴다. 다음 소제목이 없으면 맨 끝에서 나눈다(뒤는 빈 문자열).
+ */
+export function splitBeforeNextH2(html: string): [string, string] {
+  let from = 0;
+  for (;;) {
+    const at = html.indexOf("<h2", from);
+    if (at < 0) return [html, ""];
+    const before = html.slice(0, at);
+    const opened = before.split('<div class="blog-spoiler">').length - 1;
+    const closed = before.split("</label></div>").length - 1;
+    if (opened === closed) return [before, html.slice(at)];
+    from = at + 3;
+  }
+}
+
+
+/**
  * 본문 HTML 을 첫 번째 `</h2>` 바로 뒤에서 [앞, 뒤] 두 덩어리로 나눈다.
  *  - 스포일러 상자(.blog-spoiler) 안에 있는 소제목은 건너뛴다(상자를 반으로 쪼개면 화면이 깨진다).
  *  - 알맞은 소제목이 없으면 null → 나누지 않고 광고 자리도 안 넣는다.
