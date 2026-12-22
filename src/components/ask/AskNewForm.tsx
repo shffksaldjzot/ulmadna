@@ -23,6 +23,7 @@ import { askHref } from '@/lib/ask/format';
 import { showAskToast } from './AskToast';
 import { IcBack } from './icons';
 import { AskQuotaLine, quotaLocked, useAskQuota } from './AskQuota';
+import AskNotifyField, { notifyPayload, notifyProblem, useNotifyAvailability, type NotifyValue } from './AskNotifyField';
 
 /** 고른 사진 한 장의 상태 */
 interface PickedPhoto {
@@ -55,6 +56,10 @@ export default function AskNewForm({ fromSlug, fromTitle }: { fromSlug: string |
   const fileRef = useRef<HTMLInputElement>(null);
   // 오늘 남은 질문 수(하루 3개) — 0개면 올리기 단추를 막고 자정까지 카운트다운
   const quota = useAskQuota();
+  // 답변 알림 받기(기본 꺼짐) — 서버가 available 일 때만 칸이 보인다(2026-12-22)
+  const notifyAvail = useNotifyAvailability(ready);
+  const [notify, setNotify] = useState<NotifyValue>({ on: false, phone: '', accountPhone: null });
+  const notifyNow: NotifyValue = { ...notify, accountPhone: notifyAvail.accountPhone };
   const noQuota = quotaLocked(quota); // 전체 마감이거나 내 몫(하루 1개)을 다 썼으면 잠금
 
   // 이 화면 주소(로그인·닉네임 화면에서 돌아올 곳)
@@ -152,6 +157,7 @@ export default function AskNewForm({ fromSlug, fromTitle }: { fromSlug: string |
     if (title.trim().length < LIMITS.titleMin) return `제목을 ${LIMITS.titleMin}자 이상 적어 주세요`;
     if (trades.length === 0) return '공정을 하나 이상 골라 주세요';
     if (pyeongSel === 'custom' && pyeongCustom && !/^\d{1,3}$/.test(pyeongCustom)) return '평형은 숫자로 적어 주세요';
+    if (notifyAvail.available) return notifyProblem(notifyNow);
     return null;
   }
 
@@ -180,6 +186,7 @@ export default function AskNewForm({ fromSlug, fromTitle }: { fromSlug: string |
           trades,
           photos: photos.filter((x) => x.status === 'done' && x.path).map((x) => x.path),
           from_slug: from,
+          notify: notifyAvail.available ? notifyPayload(notifyNow) : null,
         }),
       });
       const d = (await r.json().catch(() => ({}))) as { slug?: string; error?: string; needNickname?: boolean };
@@ -378,6 +385,9 @@ export default function AskNewForm({ fromSlug, fromTitle }: { fromSlug: string |
             <textarea id="ask-body" value={body} maxLength={LIMITS.bodyMax} onChange={(e) => setBody(e.target.value)} />
             <div className="hint">공사 범위 · 포함 항목 · 현장 상태를 적을수록 비교가 정확해져요</div>
           </div>
+
+          {/* 답변 알림 받기(선택) — 기능이 꺼져 있으면 안 보임 */}
+          {notifyAvail.available && <AskNotifyField value={notifyNow} onChange={setNotify} />}
 
           {error && (
             <div className="err" role="alert">

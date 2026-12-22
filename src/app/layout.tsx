@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   // 이게 없으면 카톡·페북 미리보기에서 이미지 주소가 localhost로 잡혀 안 보임.
   metadataBase: new URL("https://ulmadna.com"),
   title: "얼마드나 — 무료 인테리어 견적 계산기 | 회원가입 없이 바로 사용",
-  description: "평형, 자재 등급, 공정만 선택하면 인테리어 예상 견적이 바로 나옵니다. 회원가입·전화번호 입력 없이 완전 무료.",
+  description: "평형과 공정만 고르면 인테리어 예상 견적이 바로 나옵니다. 회원가입 없이 완전 무료, 전화 영업 없음.",
   keywords: "인테리어 견적, 인테리어 비용, 리모델링 비용, 평당 가격, 인테리어 얼마",
   // RSS 구독 주소를 <head>에 알림 — 구독 앱·크롤러가 자동으로 찾아감
   alternates: {
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "얼마드나 — 무료 인테리어 견적 계산기",
-    description: "회원가입·전화번호 없이 바로 사용. 평형·자재·공정 선택하면 예상 견적이 나와요.",
+    description: "회원가입 없이 바로 사용, 전화 영업 없음. 평형·자재·공정 선택하면 예상 견적이 나와요.",
     url: "https://ulmadna.com",
     siteName: "얼마드나",
     // 이미지는 src/app/opengraph-image.png 파일이 자동으로 붙으므로 여기 따로 안 적음
