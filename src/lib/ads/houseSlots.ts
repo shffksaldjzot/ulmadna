@@ -7,6 +7,13 @@
 //   → 컨설팅 성격 글은 본문 첫 소제목 단락 뒤에도 1개, 그 밖의 글은 본문 끝 바로 뒤로 올리고,
 //     홈·블로그 목록에도 1개씩 넣는다(한 페이지 최대 2개).
 //   자리마다 place 값을 달리 줘서 GA 이벤트와 서버 클릭 집계(contact_clicks_daily 의 kind)에서 구분한다.
+//
+// 2026-12-22(2차): 배너 문구 7종(형아 확정)을 브라우저에서 무작위로 보여 주고, 문구별로 클릭을 나눠 센다.
+//   문구 목록은 아래 HOUSE_VARIANTS 한 곳에만 있다. 여기서 지우면 화면에 안 나오고 클릭 집계도 그 번호를 안 받는다.
+//   더할 때는 목록에 한 줄 넣고 그림을 만든다: node scripts/sponsor-banners/make-style-banners.mjs --house incon
+//   (생성기가 이 파일을 직접 읽어 public/house/incon/trust/<번호>/{320x100,728x90}.png 를 만든다)
+//   집계 종류: house_incon_<자리>-<번호> (예: house_incon_blog-mid-v3). 운영 DB 함수는 house_incon_ 뒤
+//   [a-z0-9-] 1~20자만 받으므로, 가장 긴 자리(calc-wallpaper 14자)+'-v99'(4자)=18자 이내로 번호는 v1~v99 만 쓴다.
 // ─────────────────────────────────────────────────────────────
 
 /** 배너가 붙는 자리 이름 — GA place 값이자 서버 집계 kind 꼬리(house_incon_<자리>) */
@@ -29,9 +36,63 @@ export function parseHousePlace(raw: string | null | undefined): HousePlace | nu
   return raw && (HOUSE_PLACES as readonly string[]).includes(raw) ? (raw as HousePlace) : null;
 }
 
-/** 서버 클릭 집계 종류 — 자리를 알면 house_incon_<자리>, 모르면 house_incon(예전 값 그대로) */
-export function houseClickKind(place: HousePlace | null): 'house_incon' | `house_incon_${HousePlace}` {
-  return place ? `house_incon_${place}` : 'house_incon';
+/** 작은 줄(보조 문구) 2가지 — PC 그림(728×90)에만 보인다. 예전 "시공 없이 컨설팅만"은 2026-12-22 없앰 */
+export const HOUSE_SUB_A = '전국 상담 · 업체 편이 아닌 내 편 전문가';
+export const HOUSE_SUB_B = '전국 상담 · 견적·계약·하자, 내 입장에서 봅니다';
+
+/**
+ * 컨설팅 배너 문구 목록(형아 확정 2026-12-22). hl 안의 *글자* 는 그림에서 강조색으로 칠한다.
+ * [문구 원칙] 컨설팅 업체라 "시공"을 약속하는 말은 쓰지 않는다.
+ * id 는 v + 숫자(v1~v99) — 그림 폴더 이름이자 집계 종류 꼬리.
+ */
+export const HOUSE_VARIANTS = [
+  { id: 'v1', hl: '하자·셀프 인테리어, *혼자 고민 말고* 물어보세요', sub: HOUSE_SUB_B },
+  { id: 'v2', hl: '받은 견적서, *계약 전에* 한 번 같이 봐 드립니다', sub: HOUSE_SUB_A },
+  { id: 'v3', hl: '인테리어 사고 한 번이면 *1~2천만 원*, 시작 전에 물어보세요', sub: HOUSE_SUB_A },
+  { id: 'v4', hl: '공사는 늦어지고 *잔금만 남았다면*', sub: HOUSE_SUB_B },
+  { id: 'v5', hl: '업체와 말이 안 통할 때, *내 편 전문가* 한 명', sub: HOUSE_SUB_B },
+  { id: 'v6', hl: '입주했는데 *하자가 한가득*이라면', sub: HOUSE_SUB_A },
+  { id: 'v7', hl: '견적보다 *먼저 볼 것*, 같이 짚어 드립니다', sub: HOUSE_SUB_A },
+] as const satisfies readonly { id: string; hl: string; sub: string }[];
+
+export type HouseVariant = (typeof HOUSE_VARIANTS)[number];
+export type HouseVariantId = HouseVariant['id'];
+
+/** 쿼리로 들어온 문구 번호가 목록에 있을 때만 그 값, 아니면 null */
+export function parseHouseVariant(raw: string | null | undefined): HouseVariantId | null {
+  return raw && HOUSE_VARIANTS.some((v) => v.id === raw) ? (raw as HouseVariantId) : null;
+}
+
+/** 강조 표시(*)를 뺀 맨 글자 — 그림 대체 글자(alt)용 */
+export function plainHouseText(t: string): string {
+  return t.replace(/\*/g, '');
+}
+
+/** 고른 문구의 그림 대체 글자 — 그림 속 글자와 같게 */
+export function houseVariantAlt(v: HouseVariant): string {
+  return `도토리 인테리어 컨설팅 — ${plainHouseText(v.hl)}. ${v.sub}. 상담 신청`;
+}
+
+/**
+ * 문구 하나 고르기 — 이미 이 화면에 떠 있는 문구(taken)는 빼고 무작위(한 페이지 배너 2개가 서로 다르게).
+ * 전부 떠 있으면 전체에서 고른다. rand 는 시험용으로 바꿔 끼울 수 있다.
+ */
+export function pickHouseVariant(taken: ReadonlySet<string>, rand: () => number = Math.random): HouseVariant {
+  const free = HOUSE_VARIANTS.filter((v) => !taken.has(v.id));
+  const pool = free.length ? free : HOUSE_VARIANTS;
+  return pool[Math.min(pool.length - 1, Math.floor(rand() * pool.length))];
+}
+
+/**
+ * 서버 클릭 집계 종류 — 자리를 알면 house_incon_<자리>, 문구 번호까지 알면 house_incon_<자리>-<번호>,
+ * 자리를 모르면 house_incon(예전 값 그대로). 문구 번호만 있고 자리를 모르면 번호는 버린다.
+ */
+export function houseClickKind(
+  place: HousePlace | null,
+  variant: HouseVariantId | null = null,
+): 'house_incon' | `house_incon_${HousePlace}` | `house_incon_${HousePlace}-${HouseVariantId}` {
+  if (!place) return 'house_incon';
+  return variant ? `house_incon_${place}-${variant}` : `house_incon_${place}`;
 }
 
 /** 컨설팅 성격 글로 보는 태그 낱말(태그 안에 들어 있으면 해당) */

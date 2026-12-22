@@ -124,8 +124,10 @@ export const NATIONAL_HOUSE_ENABLED = true;
 /**
  * 전국 고정 슬롯 배너 그림 스타일 — 'trust'(신뢰 블루) 또는 'wood'(따뜻한 우드). 이 한 줄만 바꾸면 전환된다.
  *  그림: public/house/incon/<스타일>/<규격>.png (만드는 법: node scripts/sponsor-banners/make-style-banners.mjs --house incon)
+ *  2026-12-22: 문구 7종 무작위 노출로 그림이 public/house/incon/trust/<문구번호>/<규격>.png 로 바뀌었고 trust 만 만든다.
+ *   (wood 로 바꾸려면 생성기 HOUSE.incon.styles 에 wood 를 넣고 그림부터 만들 것 — 그래서 타입을 trust 하나로 묶음)
  */
-export const NATIONAL_HOUSE_STYLE: 'trust' | 'wood' = 'trust';
+export const NATIONAL_HOUSE_STYLE: 'trust' = 'trust';
 
 /** 전국 고정 슬롯 배너가 보내는 주소(고정값 — 쿼리로 받지 않아 열린 이동 불가) */
 export const NATIONAL_HOUSE_URL =

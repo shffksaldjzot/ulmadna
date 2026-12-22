@@ -18,7 +18,7 @@
 
 import { bumpContactClick } from './metricsStore';
 import { isBotUA, pageFromReferer, regionFromHeaders } from './requestInfo';
-import { houseClickKind, type HousePlace } from '@/lib/ads/houseSlots';
+import { houseClickKind, type HousePlace, type HouseVariantId } from '@/lib/ads/houseSlots';
 
 /**
  * 문의 버튼 클릭 1건을 기록한다. API 라우트(/api/contact-click)가 요청을 받을 때마다 부른다.
@@ -48,13 +48,14 @@ export function recordContactClick(channel: 'phone' | 'kakao', headers?: Headers
  * 서버가 거절해서 숫자만 빠지고, 이동·화면은 그대로 동작한다.
  *
  * @param place 배너 자리(쿼리 p, 목록 밖이면 null)
+ * @param variant 문구 번호(쿼리 v, 목록 밖이면 null)
  * @param headers 요청 머리글 — 지역·누른 화면(Referer)·봇 판정용
  */
-export function recordHouseClick(place: HousePlace | null, headers?: Headers): void {
+export function recordHouseClick(place: HousePlace | null, variant: HouseVariantId | null, headers?: Headers): void {
   try {
     if (headers && isBotUA(headers.get('user-agent'))) return; // 봇은 세지 않음
     const page = pageFromReferer(headers?.get('referer'), headers?.get('host'));
-    bumpContactClick(houseClickKind(place), page, regionFromHeaders(headers));
+    bumpContactClick(houseClickKind(place, variant), page, regionFromHeaders(headers));
   } catch {
     // 집계 실패가 배너 이동에 영향을 주면 안 되므로 조용히 무시
   }

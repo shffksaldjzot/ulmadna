@@ -11,6 +11,11 @@
 //   --house incon (2026년 11월 04일): 견본 대신 전국 고정 슬롯용 실제 배너(도토리 인테리어 컨설팅)를
 //   같은 스타일 틀로 만들어 public/house/incon/<스타일>/<규격>.png 에 저장한다(trust·wood 2종).
 //   하우스 배너는 전화번호를 절대 넣지 않는다 — 단추는 "상담 신청 →" 글자만.
+//   2026-12-22: 문구 7종 무작위 노출(형아 확정). --house incon 은 이제 문구 목록
+//   (src/lib/ads/houseSlots.ts 의 HOUSE_VARIANTS — 화면과 같은 목록을 직접 읽는다)마다
+//   화면에서 실제로 쓰는 규격 2개(320x100·728x90)만 public/house/incon/trust/<번호>/ 에 만든다.
+//   wood 는 만들지 않는다. 예전 그림(public/house/incon/<스타일>/<규격>.png)은 건드리지 않는다.
+//   큰 문구가 상자를 넘치면 글자를 조금 줄이고, 2줄로 안 되면 3줄로 놓는다(자동 맞춤, 문구는 그대로).
 // [바꾸는 법] STYLES 표의 문구만 고치면 된다. 전화는 반드시 010-0 으로 시작(실제 가입자에게 배정되지 않는 번호).
 //   열쇠·이름은 src/lib/ads/bannerStyles.ts 와 같아야 한다.
 // ──────────────────────────────────────────────
@@ -19,6 +24,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { HOUSE_VARIANTS } from '../../src/lib/ads/houseSlots.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const outRoot = path.resolve(here, '../../public/sponsor/styles');
@@ -52,21 +58,25 @@ const STYLES = [
 /**
  * 전국 고정 슬롯 실제 배너(하우스) — 2026년 11월 04일
  *  - 견본 표와 같은 칸을 쓰되 phone 이 없고 btn(단추 글자)이 있다.
- *  - 컨설팅 업체라 "시공"을 약속하는 말 금지(작은 줄은 오히려 "시공 없이 컨설팅만").
+ *  - 컨설팅 업체라 "시공"을 약속하는 말 금지.
  *  - styles: 만들 스타일 열쇠(위 STYLE_CSS 의 열쇠)
+ *  - 2026-12-22: 큰 문구(hl)·작은 줄(sub)은 variants(=HOUSE_VARIANTS)에서 문구마다 덮어쓴다. sizes 규격만 만든다.
+ *    예전 작은 줄 "시공 없이 컨설팅만"은 없앴다.
  */
 const HOUSE = {
   incon: {
-    styles: ['trust', 'wood'],
+    styles: ['trust'],
+    variants: HOUSE_VARIANTS,
+    sizes: ['320x100', '728x90'],
     tag: '하자·셀프 인테리어 상담',
     hl: '하자·셀프 인테리어, *혼자 고민 말고* 물어보세요',
-    sub: '전국 상담 · 시공 없이 컨설팅만',
+    sub: '전국 상담 · 업체 편이 아닌 내 편 전문가',
     nm: '도토리 인테리어 컨설팅',
     btn: '상담 신청 →',
     // 320x50 한 줄 자리에는 긴 문구가 안 들어가서 짧은 문구를 쓴다
     hlShort: '하자·셀프 상담',
     bdg: '전국 상담',
-    ex: ['하자 상담', '셀프 인테리어 상담', '시공 없이 컨설팅만'],
+    ex: ['하자 상담', '셀프 인테리어 상담', '견적·계약 검토'],
   },
 };
 
@@ -215,6 +225,7 @@ const STYLE_CSS = {
 const HOUSE_CSS = `
 .house .btn { flex-direction:row; }
 .house .hl { word-break:keep-all; letter-spacing:-.03em; }
+.house .hl em { white-space:nowrap; } /* 2026-12-22: 강조 구절(예: 1~2천만 원)이 줄 끝에서 갈라지지 않게 */
 .z-h.house { padding:0 12px; } .z-h.s-wood.house { padding:0 14px; }
 .z-h.house .btn { width:84px; height:36px; font-size:12.5px; }
 .z-h.house .hl { font-size:14px; line-height:18px; }
@@ -248,7 +259,7 @@ function markup(s, sz) {
   else if (sz.z === 'r') inner = `<div class="top">${tag}${nm}</div>${hl}${sub}${ex}${bdg}${btn}`;
   else if (sz.z === 'p') inner = `${nm}${hl}${btn}`;
   else inner = `${tag}<div class="col">${hl}${sub}</div>${nm}${bdg}${btn}`;
-  return `<div class="b z-${sz.z} s-${s.key}${s.btn ? ' house' : ''}" id="${s.key}-${sz.z}">${deco}${inner}</div>`;
+  return `<div class="b z-${sz.z} s-${s.key}${s.btn ? ' house' : ''}" id="${s.id}-${sz.z}">${deco}${inner}</div>`;
 }
 
 // 명령 해석: --house <이름> 이면 하우스 배너, 아니면 견본. 남은 첫 낱말은 스타일 열쇠(한 스타일만 만들 때)
@@ -257,12 +268,16 @@ const hi = argv.indexOf('--house');
 const houseKey = hi >= 0 ? argv[hi + 1] : null;
 if (houseKey && !HOUSE[houseKey]) throw new Error(`하우스 배너 이름 없음: ${houseKey}`);
 const only = argv.filter((_, i) => hi < 0 || (i !== hi && i !== hi + 1))[0];
-// 하우스: 스타일마다 같은 문구 한 벌, 저장 폴더는 public/house/<이름>
-const list = houseKey
-  ? HOUSE[houseKey].styles.filter((k) => !only || k === only).map((key) => ({ ...HOUSE[houseKey], key }))
-  : STYLES.filter((s) => !only || s.key === only);
+// 하우스(2026-12-22): 스타일 × 문구마다 한 벌(id=<스타일>-<번호>), 저장 폴더는 public/house/<이름>/<스타일>/<번호>
+const H = houseKey ? HOUSE[houseKey] : null;
+const list = H
+  ? H.styles
+      .filter((k) => !only || k === only)
+      .flatMap((key) => H.variants.map((v) => ({ ...H, key, hl: v.hl, sub: v.sub, id: `${key}-${v.id}`, dirName: path.join(key, v.id) })))
+  : STYLES.filter((s) => !only || s.key === only).map((s) => ({ ...s, id: s.key, dirName: s.key }));
+const sizesOf = H ? SIZES.filter((sz) => H.sizes.includes(sz.file)) : SIZES;
 const saveRoot = houseKey ? path.resolve(here, '../../public/house', houseKey) : outRoot;
-const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>${BASE_CSS}${Object.values(STYLE_CSS).join('\n')}${HOUSE_CSS}</style></head><body>${list.flatMap((s) => SIZES.map((sz) => markup(s, sz))).join('')}</body></html>`;
+const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>${BASE_CSS}${Object.values(STYLE_CSS).join('\n')}${HOUSE_CSS}</style></head><body>${list.flatMap((s) => sizesOf.map((sz) => markup(s, sz))).join('')}</body></html>`;
 const tmp = path.join(os.tmpdir(), 'ulm-style-banners.html');
 fs.writeFileSync(tmp, html);
 const browser = await chromium.launch();
@@ -271,13 +286,35 @@ await page.goto(pathToFileURL(tmp).href);
 await page.evaluate(() => document.fonts.ready);
 let n = 0;
 for (const s of list) {
-  const dir = path.join(saveRoot, s.key);
+  const dir = path.join(saveRoot, s.dirName);
   fs.mkdirSync(dir, { recursive: true });
-  for (const sz of SIZES) {
-    const W = sz.w * 2, H = sz.h * 2;
-    await page.setViewportSize({ width: W, height: H });
-    await page.evaluate((id) => document.querySelectorAll('.b').forEach((e) => e.classList.toggle('on', e.id === id)), `${s.key}-${sz.z}`);
-    await page.screenshot({ path: path.join(dir, `${sz.file}.png`), clip: { x: 0, y: 0, width: W, height: H }, omitBackground: true });
+  for (const sz of sizesOf) {
+    const W = sz.w * 2, Hpx = sz.h * 2;
+    const id = `${s.id}-${sz.z}`;
+    await page.setViewportSize({ width: W, height: Hpx });
+    await page.evaluate((id) => document.querySelectorAll('.b').forEach((e) => e.classList.toggle('on', e.id === id)), id);
+    // 하우스 자동 맞춤(2026-12-22): 큰 문구가 넘치면(잘림) 글자를 0.5px씩 줄이고(최소: 휴대폰 12.5·PC 15px),
+    //   그래도 2줄에 안 들어가면 3줄 허용. 문구 자체는 바꾸지 않는다. 결과를 찍어 확인용으로 남긴다.
+    if (H) {
+      const fit = await page.evaluate((id) => {
+        const hl = document.getElementById(id)?.querySelector('.hl');
+        if (!hl) return null;
+        // 잘린 줄이 있으면 scrollHeight 가 한 줄 높이만큼 커진다(글자 아래 1~2px 삐침은 잘림이 아님)
+        const over = () => hl.scrollHeight > hl.clientHeight + parseFloat(getComputedStyle(hl).lineHeight) * 0.5 || hl.scrollWidth > hl.clientWidth + 1;
+        const base = parseFloat(getComputedStyle(hl).fontSize);
+        const minFs = Math.min(base, id.endsWith('-w') ? 15 : 12.5);
+        const set = (f, lh) => { hl.style.fontSize = f + 'px'; hl.style.lineHeight = Math.round(f * lh) + 'px'; };
+        let fs = base, lines = 2;
+        while (over() && fs > minFs) set((fs -= 0.5), 1.28);
+        if (over()) {
+          lines = 3; fs = base; hl.style.webkitLineClamp = '3'; set(fs, 1.2);
+          while (over() && fs > minFs) set((fs -= 0.5), 1.2);
+        }
+        return { base, fs, lines, cut: over(), sw: hl.scrollWidth, cw: hl.clientWidth, sh: hl.scrollHeight, ch: hl.clientHeight };
+      }, id);
+      if (fit) console.log(`${s.id} ${sz.file}: 글자 ${fit.base}→${fit.fs}px · ${fit.lines}줄 허용 [${fit.sw}/${fit.cw} ${fit.sh}/${fit.ch}]${fit.cut ? ' · 잘림!' : ''}`);
+    }
+    await page.screenshot({ path: path.join(dir, `${sz.file}.png`), clip: { x: 0, y: 0, width: W, height: Hpx }, omitBackground: true });
     n++;
   }
 }

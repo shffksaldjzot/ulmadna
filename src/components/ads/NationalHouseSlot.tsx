@@ -22,19 +22,29 @@
 //   place 는 정해진 목록(lib/ads/houseSlots.ts HOUSE_PLACES)만 받고, 클릭 주소에도 &p=<자리>를 붙여
 //   서버 집계(kind=house_incon_<자리>)와 GA(house_ad_click.place)에서 자리별로 구분된다.
 //
+// 2026-12-22(2차): 문구 7종(형아 확정)을 페이지를 열 때마다 무작위로 바꿔 보여 주고, 문구별로 클릭을 나눠 센다.
+//   - 글 페이지는 정적으로 만들어져 서버에서 고르면 모두 같은 문구가 되므로 "브라우저에서" 고른다(useEffect).
+//     서버 그림·첫 화면에는 그림 없이 같은 비율의 빈 상자만 그려 하이드레이션 불일치가 없고, 높이도 미리 잡혀 밀림이 없다.
+//   - 한 화면에 배너가 2개(컨설팅 글 중간·끝)면 이미 떠 있는 문구는 빼고 골라 서로 다르게 나온다.
+//   - 그림은 public/house/incon/trust/<번호>/{320x100,728x90}.png, 대체 글자(alt)도 고른 문구로.
+//   - 클릭 주소에 &v=<번호> → 서버 집계 kind=house_incon_<자리>-<번호>, GA house_ad_click.variant.
+//   - 문구 목록은 lib/ads/houseSlots.ts 의 HOUSE_VARIANTS 한 곳. 거기서 지우면 안 나온다.
+//   - 예전 작은 줄 "시공 없이 컨설팅만"은 그림·대체 글자 모두에서 뺐다.
+//
 // [문구 원칙] 컨설팅 업체라 "시공"을 약속하는 말은 절대 쓰지 않는다(상담만).
 // ─────────────────────────────────────────────────────────────
+import { useEffect, useState } from 'react';
 import { NATIONAL_HOUSE_ENABLED, NATIONAL_HOUSE_STYLE } from '@/lib/ads/config';
 import { useAdMapMode } from '@/lib/ads/useServedAd';
 import { track } from '@/lib/analytics';
 import SponsoredLabel from './SponsoredLabel';
-import type { HousePlace } from '@/lib/ads/houseSlots';
+import { houseVariantAlt, pickHouseVariant, type HousePlace, type HouseVariant } from '@/lib/ads/houseSlots';
 
-/** 그림 주소(스타일별) — 휴대폰 320×100, PC 728×90 */
-const IMG_MOBILE = `/house/incon/${NATIONAL_HOUSE_STYLE}/320x100.png`;
-const IMG_PC = `/house/incon/${NATIONAL_HOUSE_STYLE}/728x90.png`;
-/** 그림 대체 글자(화면 읽기 프로그램·그림 못 불러올 때) — 그림 속 문구와 같다 */
-const ALT = '도토리 인테리어 컨설팅 — 하자·셀프 인테리어, 혼자 고민 말고 물어보세요. 전국 상담 · 시공 없이 컨설팅만. 상담 신청';
+/** 그림 주소(문구별) — 휴대폰 320×100, PC 728×90 */
+const imgOf = (v: HouseVariant, size: '320x100' | '728x90') => `/house/incon/${NATIONAL_HOUSE_STYLE}/${v.id}/${size}.png`;
+
+/** 지금 화면에 떠 있는 배너들의 문구 번호(같은 화면 배너끼리 겹치지 않게). 배너가 사라지면 뺀다 */
+const shown = new Set<string>();
 
 interface NationalHouseSlotProps {
   /** 어디에 붙은 자리인지(GA 이벤트·서버 집계 구분용, 예: 'blog-mid', 'home', 'calc-wallpaper') */
@@ -54,6 +64,16 @@ export default function NationalHouseSlot({ place, className = '', wide = false 
   //   높이는 비율로 미리 잡혀 화면 밀림이 없다.
   const box = wide ? 'aspect-[320/100] lg:aspect-[728/90]' : 'aspect-[320/100]';
   const mapMode = useAdMapMode();
+  // 문구는 브라우저에서만 고른다(첫 화면은 null → 빈 상자). 정적 페이지라도 볼 때마다 바뀐다.
+  const [variant, setVariant] = useState<HouseVariant | null>(null);
+  useEffect(() => {
+    const v = pickHouseVariant(shown);
+    shown.add(v.id);
+    setVariant(v);
+    return () => {
+      shown.delete(v.id);
+    };
+  }, []);
 
   // 이 자리 스위치가 꺼져 있으면 자리 자체가 없다(공간 0)
   if (!NATIONAL_HOUSE_ENABLED) return null;
@@ -86,20 +106,39 @@ export default function NationalHouseSlot({ place, className = '', wide = false 
         // 서버 경유 주소: 클릭 수를 센 뒤 고정 주소(dtrs-incon.com + utm)로 보낸다.
         // noreferrer 를 빼야 서버가 "어느 화면에서 눌렀는지"(Referer 경로)를 셀 수 있다.
         // 바깥 사이트로 넘어갈 때는 서버가 Referrer-Policy: no-referrer 로 주소를 지운다.
-        href={`/api/ad-click?h=incon&p=${place}`}
+        href={`/api/ad-click?h=incon&p=${place}${variant ? `&v=${variant.id}` : ''}`}
         target="_blank"
         rel="sponsored noopener"
-        onClick={() => track('house_ad_click', { slot: 'AD-N', brand: 'incon', style: NATIONAL_HOUSE_STYLE, place })}
+        onClick={() =>
+          track('house_ad_click', {
+            slot: 'AD-N',
+            brand: 'incon',
+            style: NATIONAL_HOUSE_STYLE,
+            place,
+            variant: variant?.id ?? 'none',
+          })
+        }
         className="block w-full h-full"
         aria-label="도토리 인테리어 컨설팅 상담 신청(새 창)"
       >
         {/* 화면 폭에 따라 그림을 고른다: wide 자리의 PC(1024px 이상)는 728×90, 그 밖은 320×100 — AdSlot 광고주 배너와 같은 방식.
             그림 비율을 그대로 지켜(h-auto) 글자가 잘리지 않게 한다 */}
-        <picture className="block w-full h-full">
-          {wide && <source media="(min-width: 1024px)" srcSet={IMG_PC} />}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={IMG_MOBILE} alt={ALT} width={320} height={100} className="block w-full h-auto rounded-md" />
-        </picture>
+        {variant ? (
+          <picture className="block w-full h-full">
+            {wide && <source media="(min-width: 1024px)" srcSet={imgOf(variant, '728x90')} />}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={imgOf(variant, '320x100')}
+              alt={houseVariantAlt(variant)}
+              width={320}
+              height={100}
+              className="block w-full h-auto rounded-md"
+            />
+          </picture>
+        ) : (
+          // 문구를 고르기 전(서버 그림·첫 화면): 배너 바탕색 빈 상자 — 같은 비율이라 그림이 들어와도 밀리지 않는다
+          <span className="block w-full h-full rounded-md" style={{ background: 'linear-gradient(135deg,#0a2456,#123a80)' }} />
+        )}
       </a>
     </div>
   );
