@@ -84,6 +84,13 @@ describe('문구 7종(2026-12-22)', () => {
       expect(alt).not.toContain('*');
     }
   });
+  it('휴대폰 딱지: 기본 "내 편 전문가", 큰 문구에 "내 편"이 있으면 "전국 상담"', () => {
+    for (const v of HOUSE_VARIANTS) {
+      expect(v.bdg).toBe(v.hl.includes('내 편') ? '전국 상담' : '내 편 전문가');
+      expect(houseVariantAlt(v, 'mobile')).toContain(v.bdg);
+      expect(houseVariantAlt(v, 'pc')).toContain(v.sub);
+    }
+  });
   it('이미 떠 있는 문구는 빼고 고른다(한 화면 배너 2개가 다르게)', () => {
     const first = pickHouseVariant(new Set(), () => 0);
     for (let i = 0; i < 20; i++) {

@@ -48,22 +48,32 @@ export const HOUSE_SUB_A = '전국 상담 · 업체 편이 아닌 내 편 전문
 export const HOUSE_SUB_B = '전국 상담 · 견적·계약·하자, 내 입장에서 봅니다';
 
 /**
+ * 휴대폰 그림(320×100) 왼쪽 위 딱지 — 휴대폰 그림엔 작은 줄이 없고 이 딱지만 있다(2026-12-22 형아 지시).
+ * 기본은 "내 편 전문가". 큰 문구에 이미 "내 편"이 들어간 문구(v5·v9)는 말이 겹쳐서 "전국 상담".
+ */
+export const HOUSE_BDG_MINE = '내 편 전문가';
+export const HOUSE_BDG_NATIONAL = '전국 상담';
+
+/** 그림 판 번호 — 그림을 새로 만들면 올린다(주소 꼬리 ?r= 로 브라우저·CDN 옛 그림 캐시를 피함) */
+export const HOUSE_IMG_REV = '2';
+
+/**
  * 컨설팅 배너 문구 목록(형아 확정 2026-12-22). hl 안의 *글자* 는 그림에서 강조색으로 칠한다.
  * [문구 원칙] 컨설팅 업체라 "시공"을 약속하는 말은 쓰지 않는다.
  * id 는 v + 숫자(v1~v99) — 그림 폴더 이름이자 집계 종류 꼬리.
  */
 export const HOUSE_VARIANTS = [
-  { id: 'v1', hl: '하자·셀프 인테리어, *혼자 고민 말고* 물어보세요', sub: HOUSE_SUB_B },
-  { id: 'v2', hl: '받은 견적서, *계약 전에* 한 번 같이 봐 드립니다', sub: HOUSE_SUB_A },
-  { id: 'v3', hl: '인테리어 사고 한 번이면 *1~2천만 원*, 시작 전에 물어보세요', sub: HOUSE_SUB_A },
-  { id: 'v4', hl: '공사는 늦어지고 *잔금만 남았다면*', sub: HOUSE_SUB_B },
-  { id: 'v5', hl: '업체와 말이 안 통할 때, *내 편 전문가* 한 명', sub: HOUSE_SUB_B },
-  { id: 'v6', hl: '입주했는데 *하자가 한가득*이라면', sub: HOUSE_SUB_A },
-  { id: 'v7', hl: '견적보다 *먼저 볼 것*, 같이 짚어 드립니다', sub: HOUSE_SUB_A },
+  { id: 'v1', hl: '하자·셀프 인테리어, *혼자 고민 말고* 물어보세요', sub: HOUSE_SUB_B, bdg: HOUSE_BDG_MINE },
+  { id: 'v2', hl: '받은 견적서, *계약 전에* 한 번 같이 봐 드립니다', sub: HOUSE_SUB_A, bdg: HOUSE_BDG_MINE },
+  { id: 'v3', hl: '인테리어 사고 한 번이면 *1~2천만 원*, 시작 전에 물어보세요', sub: HOUSE_SUB_A, bdg: HOUSE_BDG_MINE },
+  { id: 'v4', hl: '공사는 늦어지고 *잔금만 남았다면*', sub: HOUSE_SUB_B, bdg: HOUSE_BDG_MINE },
+  { id: 'v5', hl: '업체와 말이 안 통할 때, *내 편 전문가* 한 명', sub: HOUSE_SUB_B, bdg: HOUSE_BDG_NATIONAL },
+  { id: 'v6', hl: '입주했는데 *하자가 한가득*이라면', sub: HOUSE_SUB_A, bdg: HOUSE_BDG_MINE },
+  { id: 'v7', hl: '견적보다 *먼저 볼 것*, 같이 짚어 드립니다', sub: HOUSE_SUB_A, bdg: HOUSE_BDG_MINE },
   // 2026-12-22(4차): 반셀프 기둥 글과 함께 반셀프 문구 2종 추가(형아 OK)
-  { id: 'v8', hl: '반셀프 공정 순서, *꼬이기 전에* 물어보세요', sub: HOUSE_SUB_A },
-  { id: 'v9', hl: '기술자마다 말이 다를 때, *내 편 한 명*', sub: HOUSE_SUB_B },
-] as const satisfies readonly { id: string; hl: string; sub: string }[];
+  { id: 'v8', hl: '반셀프 공정 순서, *꼬이기 전에* 물어보세요', sub: HOUSE_SUB_A, bdg: HOUSE_BDG_MINE },
+  { id: 'v9', hl: '기술자마다 말이 다를 때, *내 편 한 명*', sub: HOUSE_SUB_B, bdg: HOUSE_BDG_NATIONAL },
+] as const satisfies readonly { id: string; hl: string; sub: string; bdg: string }[];
 
 export type HouseVariant = (typeof HOUSE_VARIANTS)[number];
 export type HouseVariantId = HouseVariant['id'];
@@ -78,9 +88,9 @@ export function plainHouseText(t: string): string {
   return t.replace(/\*/g, '');
 }
 
-/** 고른 문구의 그림 대체 글자 — 그림 속 글자와 같게 */
-export function houseVariantAlt(v: HouseVariant): string {
-  return `도토리 인테리어 컨설팅 — ${plainHouseText(v.hl)}. ${v.sub}. 상담 신청`;
+/** 고른 문구의 그림 대체 글자 — 그림 속 글자와 같게(PC 그림은 작은 줄, 휴대폰 그림은 딱지) */
+export function houseVariantAlt(v: HouseVariant, size: 'pc' | 'mobile' = 'pc'): string {
+  return `도토리 인테리어 컨설팅 — ${plainHouseText(v.hl)}. ${size === 'pc' ? v.sub : v.bdg}. 상담 신청`;
 }
 
 /**

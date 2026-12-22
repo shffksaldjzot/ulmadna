@@ -75,7 +75,7 @@ const HOUSE = {
     btn: '상담 신청 →',
     // 320x50 한 줄 자리에는 긴 문구가 안 들어가서 짧은 문구를 쓴다
     hlShort: '하자·셀프 상담',
-    bdg: '전국 상담',
+    bdg: '전국 상담', // 2026-12-22: 문구마다 v.bdg 로 덮어씀(휴대폰 그림 딱지 — 기본 "내 편 전문가")
     ex: ['하자 상담', '셀프 인테리어 상담', '견적·계약 검토'],
   },
 };
@@ -273,7 +273,7 @@ const H = houseKey ? HOUSE[houseKey] : null;
 const list = H
   ? H.styles
       .filter((k) => !only || k === only)
-      .flatMap((key) => H.variants.map((v) => ({ ...H, key, hl: v.hl, sub: v.sub, id: `${key}-${v.id}`, dirName: path.join(key, v.id) })))
+      .flatMap((key) => H.variants.map((v) => ({ ...H, key, hl: v.hl, sub: v.sub, bdg: v.bdg ?? H.bdg, id: `${key}-${v.id}`, dirName: path.join(key, v.id) })))
   : STYLES.filter((s) => !only || s.key === only).map((s) => ({ ...s, id: s.key, dirName: s.key }));
 const sizesOf = H ? SIZES.filter((sz) => H.sizes.includes(sz.file)) : SIZES;
 const saveRoot = houseKey ? path.resolve(here, '../../public/house', houseKey) : outRoot;

@@ -38,10 +38,11 @@ import { NATIONAL_HOUSE_ENABLED, NATIONAL_HOUSE_STYLE } from '@/lib/ads/config';
 import { useAdMapMode } from '@/lib/ads/useServedAd';
 import { track } from '@/lib/analytics';
 import SponsoredLabel from './SponsoredLabel';
-import { houseVariantAlt, pickHouseVariant, type HousePlace, type HouseVariant } from '@/lib/ads/houseSlots';
+import { HOUSE_IMG_REV, houseVariantAlt, pickHouseVariant, type HousePlace, type HouseVariant } from '@/lib/ads/houseSlots';
 
 /** 그림 주소(문구별) — 휴대폰 320×100, PC 728×90 */
-const imgOf = (v: HouseVariant, size: '320x100' | '728x90') => `/house/incon/${NATIONAL_HOUSE_STYLE}/${v.id}/${size}.png`;
+// 2026-12-22: 꼬리 ?r=<판 번호> — 같은 파일 이름으로 그림을 새로 만들어도 옛 그림 캐시가 안 보이게
+const imgOf = (v: HouseVariant, size: '320x100' | '728x90') => `/house/incon/${NATIONAL_HOUSE_STYLE}/${v.id}/${size}.png?r=${HOUSE_IMG_REV}`;
 
 /** 지금 화면에 떠 있는 배너들의 문구 번호(같은 화면 배너끼리 겹치지 않게). 배너가 사라지면 뺀다 */
 const shown = new Set<string>();
@@ -66,13 +67,17 @@ export default function NationalHouseSlot({ place, className = '', wide = false 
   const mapMode = useAdMapMode();
   // 문구는 브라우저에서만 고른다(첫 화면은 null → 빈 상자). 정적 페이지라도 볼 때마다 바뀐다.
   const [variant, setVariant] = useState<HouseVariant | null>(null);
+  // PC 넓은 그림(728×90)이 보이는지 — 대체 글자를 그 그림 글자(작은 줄)에 맞춘다. 휴대폰 그림은 딱지 글자
+  const [pcImg, setPcImg] = useState(false);
   useEffect(() => {
     const v = pickHouseVariant(shown);
     shown.add(v.id);
     setVariant(v);
+    setPcImg(wide && window.matchMedia('(min-width: 1024px)').matches);
     return () => {
       shown.delete(v.id);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // 이 자리 스위치가 꺼져 있으면 자리 자체가 없다(공간 0)
@@ -129,7 +134,7 @@ export default function NationalHouseSlot({ place, className = '', wide = false 
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={imgOf(variant, '320x100')}
-              alt={houseVariantAlt(variant)}
+              alt={houseVariantAlt(variant, pcImg ? 'pc' : 'mobile')}
               width={320}
               height={100}
               className="block w-full h-auto rounded-md"
