@@ -11,6 +11,8 @@
 // 2026-12-22: AI 답변 바로 아래(댓글·비슷한 질문보다 위)에 도토리 인테리어 컨설팅 배너(place=ask-post) — 형아 지시.
 //   견적 답을 막 읽은 사람이 "사람 전문가에게도 물어볼까" 하는 자리. 답변이 있을 때만 보인다.
 //   좌우·위 여백은 답변 상자(.answer: 12px 20px 0, PC 좌우 0)와 같게 둬 좌우 끝을 맞춘다.
+// 2026-12-22(2차): 첨부 사진을 누르면 새 창 대신 같은 화면 사진 뷰어(확대·넘기기, AskPhotos) — 형아 지시.
+//   견적서 사진은 글씨가 작아 확대가 필요하고, 새 창으로 나가면 글로 돌아오기 번거로웠다.
 // ──────────────────────────────────────────────
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -23,6 +25,7 @@ import AskAuthorHelpful from '@/components/ask/AskAuthorHelpful';
 import { currentUserId } from '@/lib/ask/session';
 import AskCommentForm from '@/components/ask/AskCommentForm';
 import AskViewPing from '@/components/ask/AskViewPing';
+import AskPhotos from '@/components/ask/AskPhotos';
 import NationalHouseSlot from '@/components/ads/NationalHouseSlot';
 import { IcBack } from '@/components/ask/icons';
 import { getComments, getLatestAnswer, getPostById, helpfulCount, markAuthorRead, maskedPhotoUrl, similarPosts } from '@/lib/ask/server';
@@ -200,22 +203,7 @@ export default async function AskPostPage({ params }: { params: Promise<{ slug: 
 
           {/* 사진: 전화번호·동호수·개인 이름을 가린 사본만 보여 준다. 아직 가리기 전이면 자리만 */}
           {post.photos.length > 0 && (
-            <div className="photos" aria-label="올린 견적서 사진">
-              {post.photos.map((p, i) =>
-                p.masked ? (
-                  <a key={i} href={maskedPhotoUrl(p.masked)} target="_blank" rel="noopener noreferrer">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={maskedPhotoUrl(p.masked)} alt={photoAlt(i)} loading="lazy" />
-                  </a>
-                ) : (
-                  <div key={i}>
-                    견적서 {i + 1}장
-                    <br />
-                    <small>전화번호 · 동호수 가리는 중</small>
-                  </div>
-                ),
-              )}
-            </div>
+            <AskPhotos photos={post.photos.map((p, i) => ({ src: p.masked ? maskedPhotoUrl(p.masked) : null, alt: photoAlt(i) }))} />
           )}
 
           <div className="facts">
