@@ -12,6 +12,7 @@
 // 2026-12-22: 빅데이터 숫자 옆 증가 표시를 홈과 같은 값으로 통일 — 늘었을 때만 표시, 줄어든 표시·"어제 대비" 글자는 뺌.
 //   2차: 숫자 뒤 "건+" → "건", 증가 표시 "▲5" → "+5"(형아 지시).
 //   3차: 숫자를 실제 견적서 수 그대로(예: 833건) — "+1,000" 규칙 폐지(운영자 결정).
+//   4차: 큰 숫자를 견적서 수 → 세부 공정 데이터 수(금액 있는 세부 항목 줄, 예: 20,578건)로, 라벨 "오늘 기준 빅데이터 견적서" → "세부 견적 항목"(홈 숫자 이름과 같게).
 // ──────────────────────────────────────────────
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -21,7 +22,7 @@ import AskListActions from '@/components/ask/AskListActions';
 import { titleWithCategory } from '@/lib/ask/constants';
 import { countPosts, getStats, listPosts, popularPosts } from '@/lib/ask/server';
 import CountUp from '@/components/CountUp';
-import { getEstimateCount } from '@/lib/stats/estimateCount';
+import { getItemCount } from '@/lib/stats/estimateCount';
 import { askHref, shortDate } from '@/lib/ask/format';
 
 // [비용 — 2026년 11월 09일] 60초 → 3600초. 답·댓글·새 글 때는 /api/ask/* 가 revalidatePath 로 즉시 다시 그리므로
@@ -44,7 +45,7 @@ export const metadata: Metadata = {
 
 export default async function AskListPage() {
   // 네 가지를 동시에 읽는다(하나가 실패해도 나머지는 그대로 — 각 함수가 빈 값으로 떨어짐)
-  const [{ items, next }, total, stats, popular, estimateCount] = await Promise.all([listPosts(), countPosts(), getStats(), popularPosts(5), getEstimateCount()]);
+  const [{ items, next }, total, stats, popular, itemCount] = await Promise.all([listPosts(), countPosts(), getStats(), popularPosts(5), getItemCount()]);
 
   return (
     <AskShell>
@@ -70,11 +71,11 @@ export default async function AskListPage() {
         {stats && (
           <section className="why" aria-label="오늘 기준 빅데이터">
             <div className="big">
-              <small>오늘 기준 빅데이터 견적서</small>
-              <b><CountUp value={estimateCount.shown} suffix="건" /></b>
-              {/* 2026-12-22: 오늘 증가분은 홈과 같은 값(getEstimateCount.delta, 1시간 캐시)으로 — 늘었을 때만 "+5" */}
-              {estimateCount.delta > 0 && (
-                <span className="tick" aria-label={`오늘 ${estimateCount.delta}건 증가`}>+{estimateCount.delta.toLocaleString()}</span>
+              <small>세부 견적 항목</small>
+              <b><CountUp value={itemCount.items} suffix="건" /></b>
+              {/* 2026-12-22 4차: 홈과 같은 세부 견적 항목 수(getItemCount, 1시간 캐시) — 늘었을 때만 "+5" */}
+              {itemCount.itemsDelta > 0 && (
+                <span className="tick" aria-label={`오늘 ${itemCount.itemsDelta}건 증가`}>+{itemCount.itemsDelta.toLocaleString()}</span>
               )}
             </div>
             <p className="line">
