@@ -1,7 +1,7 @@
 "use client";
 
 // ──────────────────────────────────────────────
-// 블로그 목록 — 검색 + 카테고리 칩 + 더보기
+// 블로그 목록 — 검색 + 카테고리 칩 + 자동 더보기
 //
 // 서버(page.tsx)에서 글 목록을 통째로 받아옵니다(65편, 본문은 없음).
 // 그래서 검색·필터는 서버를 다시 부르지 않고 브라우저 안에서 즉시 끝납니다.
@@ -13,9 +13,12 @@
 //  - 검색/칩을 쓴 순간: 큰 카드 없이 걸린 글 전부 한 번에 표시(더보기 없음)
 //  - 2026-12-22: 격자 6번째 카드 뒤(PC 2줄·태블릿 3줄 뒤)에 도토리 인테리어 컨설팅 배너 1개(가로 한 줄 전체).
 //    형아 지시 "컨설팅 배너·광고 띄워라" — 첫 화면(큰 카드·첫 줄)은 해치지 않게 중간에 둔다. 걸린 글이 6편 미만이면 안 넣음
+//  - 2026-12-22(2차): 스크롤 자동 더보기(형아 "스크롤 내릴 때마다 자동 더보기"). 목록 끝이 화면 아래 600px 안에 오면
+//    12편씩 자동으로 붙는다(글은 이미 다 받아 둬서 기다림·화면 튐 없음). "더보기" 단추는 관찰 기능이 없는 브라우저에서만.
+//    글을 눌러 들어갔다가 뒤로 오면 불러온 개수·스크롤 위치를 되살린다(lib/listAutoMore).
 // ──────────────────────────────────────────────
 
-import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { PostIndexItem } from "@/lib/blog";
 import { BLOG_CATEGORIES } from "@/lib/blog-categories";
@@ -24,12 +27,13 @@ import { PostCard, fmtDate } from "./PostCard";
 // 검색창 돋보기 — 컬러 이모지 대신 단색 선 아이콘(2026년 10월 29일)
 import { SearchIcon } from "./LineIcons";
 import NationalHouseSlot from "@/components/ads/NationalHouseSlot";
+import { restoreScroll, saveListState, takeListState, useAutoMore } from "@/lib/listAutoMore";
 
 /** 첫 화면 격자에 깔리는 글 수(맨 위 큰 카드 1편은 따로라 첫 화면 합계 12편) */
 const FIRST_GRID = 11;
 /** 컨설팅 배너가 들어갈 자리 — 격자에서 이 수만큼 카드가 지난 뒤(2026-12-22) */
 const HOUSE_AFTER = 6;
-/** "더보기" 한 번에 더 나오는 글 수 */
+/** 한 번에 더 붙는 글 수(자동 더보기·예비 단추 같음) */
 const PAGE_SIZE = 12;
 
 export function BlogListClient({ posts }: { posts: PostIndexItem[] }) {
@@ -48,9 +52,18 @@ export function BlogListClient({ posts }: { posts: PostIndexItem[] }) {
 
   useEffect(() => {
     readUrl();
+    // 글에서 뒤로 왔으면 불러온 개수·스크롤 위치를 되살린다
+    const back = takeListState<{ visible: number; y: number }>("blog");
+    if (back && back.visible > FIRST_GRID) setVisible(back.visible);
+    if (back) restoreScroll(back.y);
     setReady(true);
-    window.addEventListener("popstate", readUrl);
-    return () => window.removeEventListener("popstate", readUrl);
+    // 목록 안 뒤로가기(칩 기록) — 거르는 조건이 바뀌니 처음부터 다시 센다
+    const onPop = () => {
+      readUrl();
+      setVisible(FIRST_GRID);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
   }, [readUrl]);
 
   // 검색어가 바뀌면 주소창만 조용히 갱신(replaceState).
@@ -103,6 +116,17 @@ export function BlogListClient({ posts }: { posts: PostIndexItem[] }) {
   const gridPosts = filtering ? filtered : posts.slice(1, 1 + visible);
   const hasMore = !filtering && posts.length > 1 + visible;
 
+  // 자동 더보기 — 목록 끝 표시가 화면 근처에 오면 12편 더. 다 펼치면(hasMore=false) 관찰을 멈춘다
+  const endRef = useRef<HTMLDivElement>(null);
+  const more = useCallback(() => setVisible((v) => Math.min(v + PAGE_SIZE, posts.length - 1)), [posts.length]);
+  const auto = useAutoMore(endRef, ready && hasMore, more, [visible]);
+
+  // 글을 눌러 들어갈 때 지금 상태를 적어 둔다(뒤로 오면 되살림)
+  const remember = (e: React.MouseEvent) => {
+    if (!(e.target as HTMLElement).closest("a")) return;
+    saveListState("blog", { visible, y: window.scrollY });
+  };
+
   return (
     <>
       {/* 검색창 — 안내문 없이 placeholder 한 줄로 */}
@@ -114,12 +138,23 @@ export function BlogListClient({ posts }: { posts: PostIndexItem[] }) {
           type="search"
           className="blog-search-input"
           value={q}
-          onChange={(e) => setQ(e.target.value)}
+          onChange={(e) => {
+            setQ(e.target.value);
+            setVisible(FIRST_GRID); // 검색어가 바뀌면 처음부터 다시 센다
+          }}
           placeholder="어떤 공사가 궁금하세요? (예: 욕실 비용)"
           aria-label="블로그 글 검색"
         />
         {q && (
-          <button type="button" className="blog-search-clear" onClick={() => setQ("")} aria-label="검색어 지우기">
+          <button
+            type="button"
+            className="blog-search-clear"
+            onClick={() => {
+              setQ("");
+              setVisible(FIRST_GRID);
+            }}
+            aria-label="검색어 지우기"
+          >
             ×
           </button>
         )}
@@ -187,7 +222,7 @@ export function BlogListClient({ posts }: { posts: PostIndexItem[] }) {
 
       {/* 피처 카드 — 최신글 크게 (거르는 중엔 숨김) */}
       {!filtering && posts.length > 0 && (
-        <Link href={`/blog/${posts[0].slug}`} className="blog-featured">
+        <Link href={`/blog/${posts[0].slug}`} className="blog-featured" onClick={remember}>
           <div className="blog-featured-thumb">
             {posts[0].thumbnail ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -210,7 +245,7 @@ export function BlogListClient({ posts }: { posts: PostIndexItem[] }) {
       )}
 
       {gridPosts.length > 0 && (
-        <div className={`blog-grid${hasMore ? " has-more" : ""}`}>
+        <div className={`blog-grid${hasMore ? " has-more" : ""}`} onClickCapture={remember}>
           {gridPosts.map((p, i) => (
             <Fragment key={p.slug}>
               <PostCard post={p} />
@@ -224,12 +259,15 @@ export function BlogListClient({ posts }: { posts: PostIndexItem[] }) {
         </div>
       )}
 
-      {/* 더보기 — 12편씩 추가 */}
+      {/* 목록 끝 표시 — 화면 근처에 오면 12편 자동 추가. 자리(아래 여백)는 늘 같아 붙을 때 화면이 튀지 않는다.
+          자동이 안 되는 브라우저에서만 "더보기" 단추(예비) */}
       {hasMore && (
-        <div className="blog-more">
-          <button type="button" className="blog-more-btn" onClick={() => setVisible((v) => v + PAGE_SIZE)}>
-            더보기 <span className="blog-more-left">{posts.length - 1 - visible}편 남음</span>
-          </button>
+        <div className="blog-more" ref={endRef}>
+          {!auto && (
+            <button type="button" className="blog-more-btn" onClick={more}>
+              더보기 <span className="blog-more-left">{posts.length - 1 - visible}편 남음</span>
+            </button>
+          )}
         </div>
       )}
 

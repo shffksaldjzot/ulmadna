@@ -12,10 +12,15 @@
 // 2026-12-22: 5번째 카드 뒤에 도토리 인테리어 컨설팅 배너(place=ask-list) 한 줄 — 형아 지시.
 //   요즘 "견적서 봐 주세요" 글이 많아 견적 검토가 필요한 사람에게 컨설팅을 보이려고. 5건 미만이면 안 넣고,
 //   "더 보기"로 늘어나도 5번째 뒤 한 개뿐. 목록 칸(.list, 간격 12px) 안 한 칸이라 카드와 좌우 끝·간격이 같다.
+// 2026-12-22(2차): 스크롤 자동 더 보기 — 목록 끝이 화면 아래 600px 안에 오면 다음 20개를 받아 붙인다(블로그 목록과 같은 방식).
+//   받는 동안엔 끝 자리에 "불러오는 중…" 한 줄(높이 고정). "더 보기" 단추는 관찰 기능이 없거나 받기가 실패했을 때만.
+//   검색어를 치는 중엔 멈춘다(검색은 불러온 것 안에서만). 칩을 바꾸면 그 조건 첫 쪽부터 다시.
+//   질문을 눌러 들어갔다가 뒤로 오면 불러온 목록·칩·스크롤 위치를 되살린다(lib/listAutoMore).
 // ──────────────────────────────────────────────
 'use client';
 
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { restoreScroll, saveListState, takeListState, useAutoMore } from '@/lib/listAutoMore';
 import { ASK_CATEGORIES, LIST_TRADES, type AskCategory, type AskListItem } from '@/lib/ask/constants';
 import AskCard from './AskCard';
 import { IcSearch } from './icons';
@@ -55,6 +60,11 @@ export default function AskListClient({
   const [q, setQ] = useState('');
   // 지금 칩(말머리·공정)으로 거르는 중인지 — 다시 읽기 응답이 늦게 와도 거른 화면을 덮지 않게
   const filtering = useRef(false);
+  // 자동 더 보기가 실패했으면 true — 그때만 "더 보기" 단추를 보여 다시 누를 수 있게
+  const [moreFailed, setMoreFailed] = useState(false);
+  const endRef = useRef<HTMLDivElement>(null);
+  // 지금 받는 중인지(같은 쪽을 두 번 받지 않게 — state 보다 먼저 바뀐다)
+  const busy = useRef(false);
 
   /** API에서 한 쪽 받아오기 — 실패(서버 오류·연결 끊김)면 null */
   async function fetchPage(c: CatKey, t: string | null, cursor: number | null) {
@@ -73,8 +83,23 @@ export default function AskListClient({
 
   // 서버가 빈 목록을 줬으면 브라우저에서 첫 쪽을 한 번 더 읽는다(빈 캐시 그림 대비).
   // 읽어 온 게 있으면 그걸로 바꾸고, 진짜 0건이거나 실패면 그대로 둔다.
+  // 질문에서 뒤로 왔으면 불러온 목록·칩·스크롤 위치를 되살린다(서버 첫 목록 다시 읽기보다 먼저)
+  const restored = useRef(false);
   useEffect(() => {
-    if (initialItems.length > 0) return;
+    const back = takeListState<{ items: AskListItem[]; next: number | null; cat: CatKey; trade: string | null; y: number }>('ask');
+    if (!back || !Array.isArray(back.items) || back.items.length === 0) return;
+    restored.current = true;
+    setCat(back.cat);
+    setTrade(back.trade);
+    filtering.current = !!(back.cat || back.trade);
+    setItems(back.items);
+    setNext(back.next);
+    setChecking(false);
+    restoreScroll(back.y);
+  }, []);
+
+  useEffect(() => {
+    if (initialItems.length > 0 || restored.current) return;
     let alive = true; // 화면을 떠난 뒤 도착한 응답은 버린다
     fetchPage(null, null, null).then((res) => {
       if (!alive) return;
@@ -101,6 +126,7 @@ export default function AskListClient({
     setCat(c);
     setTrade(t);
     filtering.current = !!(c || t);
+    setMoreFailed(false);
     if (!c && !t) {
       setItems(base.items);
       setNext(base.next);
@@ -118,17 +144,32 @@ export default function AskListClient({
 
   /** 더 보기 */
   async function loadMore() {
-    if (!next || loading) return;
+    if (!next || loading || busy.current) return;
+    busy.current = true;
     setLoading(true);
     try {
       const res = await fetchPage(cat, trade, next);
-      if (!res) return; // 실패면 있던 목록 그대로(더 보기 단추도 그대로 남아 다시 누를 수 있음)
+      if (!res) {
+        setMoreFailed(true); // 실패면 있던 목록 그대로 + "더 보기" 단추로 다시 누를 수 있게(자동은 멈춤)
+        return;
+      }
+      setMoreFailed(false);
       setItems((prev) => [...prev, ...res.items.filter((x) => !prev.some((p) => p.id === x.id))]);
       setNext(res.next);
     } finally {
+      busy.current = false;
       setLoading(false);
     }
   }
+
+  // 자동 더 보기 — 다음 쪽이 있고, 검색 중이 아니고, 실패하지 않았을 때만. 목록이 늘 때마다 다시 관찰
+  const auto = useAutoMore(endRef, !!next && !q && !moreFailed && !loading, loadMore, [items.length, cat, trade]);
+
+  // 질문을 눌러 들어갈 때 지금 상태를 적어 둔다(뒤로 오면 되살림)
+  const remember = (e: React.MouseEvent) => {
+    if (!(e.target as HTMLElement).closest('a')) return;
+    saveListState('ask', { items, next, cat, trade, y: window.scrollY });
+  };
 
   // 검색어로 거르기 — 띄어쓰기 무시하고 제목·답 한 줄·공정에서 찾는다
   const shown = useMemo(() => {
@@ -166,7 +207,7 @@ export default function AskListClient({
       </div>
 
       {shown.length > 0 ? (
-        <div className="list">
+        <div className="list" onClickCapture={remember}>
           {shown.map((it, i) => (
             <Fragment key={it.id}>
               <AskCard item={it} />
@@ -195,7 +236,14 @@ export default function AskListClient({
         </div>
       )}
 
-      {next && !q && (
+      {/* 목록 끝 표시 — 자동으로 받는 동안 "불러오는 중…"(높이 고정이라 화면이 안 튐) */}
+      {next && !q && auto && !moreFailed && (
+        <div ref={endRef} className="more-auto" aria-live="polite">
+          {loading ? '불러오는 중…' : ''}
+        </div>
+      )}
+      {/* 예비 "더 보기" — 자동이 안 되는 브라우저이거나 받기가 실패했을 때만 */}
+      {next && !q && (!auto || moreFailed) && (
         <button type="button" className="more" onClick={loadMore} disabled={loading}>
           {loading ? '불러오는 중…' : '더 보기'}{' '}
           {!cat && !trade && total > 0 && (
