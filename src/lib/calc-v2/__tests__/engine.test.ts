@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   applyArea, applyHousingType, autoQty, calcGroup, calculate, createDefaultInput, currentChoice, currentQty,
-  evalAmount, extraAmount, groupLine, pricebook, ridersOf, setChoice, setExtra, setQty, toggleGroup, validation,
+  evalAmount, extraAmount, groupLine, pricebook, ridersOf, setChoice, setExtra, setQty, tableQty, tableRow, tableUnits, toggleGroup, validation,
 } from '../engine';
 import type { EstimateInput, GroupState } from '../types';
 
@@ -22,11 +22,11 @@ describe('단가표 모양', () => {
     expect(pricebook.groups).toHaveLength(16);
     expect(new Set(pricebook.groups.map(g => g.id)).size).toBe(16);
   });
-  it('묶음마다 주요 선택은 최대 한 가지, 선택지는 2~3개이고 싼 것부터 놓인다', () => {
+  it('묶음마다 주요 선택은 최대 한 가지, 선택지는 2~3개(업체 단가표 묶음은 4개까지)이고 34평 기본 상태에서 싼 것부터 놓인다', () => {
     for (const g of pricebook.groups) {
       if (!g.choice) continue;
       expect(g.choice.options.length).toBeGreaterThanOrEqual(2);
-      expect(g.choice.options.length).toBeLessThanOrEqual(3);
+      expect(g.choice.options.length).toBeLessThanOrEqual(g.table ? 4 : 3);
       expect(g.choice.options.some(o => o.id === g.choice!.default), `${g.label} 기본 선택지`).toBe(true);
       const amounts = g.choice.options.map(o => calcGroup(g, blank(g.id, { choice: o.id }), 34).amount);
       for (let i = 1; i < amounts.length; i++) expect(amounts[i], `${g.label} 선택지 순서`).toBeGreaterThanOrEqual(amounts[i - 1]);
@@ -45,7 +45,8 @@ describe('단가표 모양', () => {
     for (const g of pricebook.groups) {
       expect(g.label).not.toMatch(banned);
       if (g.choice) expect(g.choice.label).not.toMatch(banned);
-      for (const o of g.choice?.options ?? []) expect(`${o.label} ${o.hint ?? ''}`, `${g.label} 선택지`).not.toMatch(banned);
+      // 예외: 업체 단가표 묶음(시스템 에어컨)의 제품군 이름은 단가표에 적힌 제품군 이름 그대로 쓴다(운영자 지시 2026-12-22 — "LG 프리미엄"·"삼성 일반형")
+      for (const o of g.choice?.options ?? []) if (!g.table) expect(`${o.label} ${o.hint ?? ''}`, `${g.label} 선택지`).not.toMatch(banned);
       for (const x of g.extras) expect(`${x.label} ${x.hint ?? ''}`, `${g.label} 항목`).not.toMatch(banned);
     }
   });
@@ -146,7 +147,8 @@ describe('뼈대 금액 + 세부 항목', () => {
       for (const area of [24, 34, 45]) {
         const base = calcGroup(g, blank(g.id), area).amount;
         for (const x of g.extras) {
-          const amt = extraAmount(x, area, g.choice?.default ?? null);
+          const perQ = x.perQty ? g.qty.find(q => q.id === x.perQty) : undefined; // 실내기 대수만큼 곱하는 항목(에어컨 UV)
+          const amt = extraAmount(x, area, g.choice?.default ?? null, perQ ? autoQty(perQ, area) : undefined);
           const flipped = calcGroup(g, blank(g.id, { extras: { [x.id]: !x.defaultOn } }), area).amount;
           expect(Math.abs(flipped - (base + (x.defaultOn ? -amt : amt))), `${g.label} ${x.label} ${area}평`).toBeLessThanOrEqual(2);
           expect(amt, `${g.label} ${x.label} 금액`).toBeGreaterThan(0);
@@ -220,12 +222,48 @@ describe('주요 선택·수량', () => {
     expect(at(2) - at(1)).toBe(q.unitPrice);
     expect(at(autoQty(q, 34))).toBe(calcGroup(g, blank('bathroom'), 34).amount);
   });
-  it('시스템 에어컨: 공통비 + 실내기 대수 × 대당', () => {
+  it('시스템 에어컨: 업체 단가표 한 칸(제품군 × 실내기 대수 × 평형)', () => {
     const g = G('aircon');
-    const q = g.qty[0];
-    const at = (n: number) => calcGroup(g, blank('aircon', { qty: { units: n } }), 34).amount;
-    expect(at(5) - at(4)).toBe(q.unitPrice);
-    expect(at(1)).toBe(evalAmount(g.total, 34) + q.unitPrice);
+    const t = g.table!;
+    expect(t).toBeTruthy();
+    expect(g.choice!.default).toBe('samsung_std');
+    const at = (area: number, choice: string, units: number) => calcGroup(g, blank('aircon', { choice, qty: { units } }), area).amount;
+    // 자료 A·B의 칸 그대로(만원, 부가세 별도)
+    expect(at(34, 'samsung_std', 4)).toBe(585e4);        // 5HP(30~40평) 4대
+    expect(at(34, 'lg_premium', 4)).toBe(650e4);
+    expect(at(34, 'samsung_infinity', 4)).toBe(670e4);
+    expect(at(34, 'samsung_mupung', 4)).toBe(540e4);
+    expect(at(24, 'samsung_std', 2)).toBe(340e4);        // 2.5HP(20평대) 2대
+    expect(at(24, 'samsung_std', 4)).toBe(535e4);        // 4HP(25평형) 4대
+    expect(at(45, 'lg_premium', 6)).toBe(895e4);         // 6HP(40평대) 6대
+    expect(at(45, 'samsung_infinity', 5)).toBe(805e4);   // 6HP(40평대) 5대
+    expect(at(18, 'samsung_mupung', 7)).toBe(880e4);
+    // 평형별 기본 대수
+    const q = g.qty.find(x => x.id === t.qtyId)!;
+    expect([18, 22, 24, 34, 39, 40, 45].map(a => autoQty(q, a))).toEqual([2, 3, 4, 4, 4, 5, 5]);
+    // 기본 상태 = 기본 제품군 + 평형별 기본 대수
+    expect(calcGroup(g, blank('aircon'), 34).amount).toBe(585e4);
+  });
+  it('시스템 에어컨: 표에 없는 대수는 고를 수 없다(7대는 삼성 무풍만). 예전 저장분의 표 밖 대수는 표 안으로', () => {
+    const g = G('aircon');
+    const t = g.table!;
+    expect(tableUnits(t, 'samsung_mupung')).toEqual([2, 3, 4, 5, 6, 7]);
+    for (const c of ['samsung_std', 'lg_premium', 'samsung_infinity']) expect(tableUnits(t, c)).toEqual([2, 3, 4, 5, 6]);
+    // 모든 평형·제품군·대수에서 표 한 칸이 있다
+    for (const area of AREAS) for (const o of g.choice!.options) for (const u of tableUnits(t, o.id)) expect(tableRow(t, o.id, u, area), `${area}평 ${o.label} ${u}대`).toBeTruthy();
+    expect(tableQty(g, blank('aircon', { choice: 'lg_premium', qty: { units: 7 } }), 34)).toBe(6);
+    expect(tableQty(g, blank('aircon', { qty: { units: 1 } }), 34)).toBe(2);
+  });
+  it('시스템 에어컨 세부 항목: 기본 꺼짐, UV는 실내기 대수만큼', () => {
+    const g = G('aircon');
+    expect(g.extras.map(x => x.id)).toEqual(['angle', 'double', 'uv', 'purify']);
+    expect(g.extras.every(x => !x.defaultOn)).toBe(true);
+    const base = calcGroup(g, blank('aircon', { qty: { units: 5 } }), 34).amount;
+    const withUv = calcGroup(g, blank('aircon', { qty: { units: 5 }, extras: { uv: true } }), 34).amount;
+    expect(withUv - base).toBe(5 * 10e4);
+    const all = calcGroup(g, blank('aircon', { qty: { units: 5 }, extras: { angle: true, double: true, uv: true, purify: true } }), 34);
+    expect(all.amount - base).toBe(15e4 + 10e4 + 50e4 + 30e4);
+    expect(all.fieldBreakdown.map(b => b.label)).toContain('UV 기능 5대');
   });
   it('발코니 확장: 거실·방·주방을 따로 켜고 끄고, 방은 곳 수만큼 곱한다', () => {
     const g = G('expansion');

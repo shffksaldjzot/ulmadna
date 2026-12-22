@@ -9,6 +9,7 @@
  *   − 기본으로 켜진 세부 항목 중 끈 것 + 기본으로 꺼진 세부 항목 중 켠 것
  *   즉 뼈대 금액(= 공정 중앙값 − 기본 켜짐 항목 합)에 켠 항목을 더한 값이다.
  *   기본 상태 금액이 없는 묶음(타일·수납가구·마감·청소·확장·배관·설비)은 켠 항목의 합이다.
+ *   업체 단가표 묶음(시스템 에어컨, 2026-12-22)은 표 한 칸(제품군 × 실내기 대수 × 평형) + 켠 세부 항목이다.
  *
  * 예상 금액 = 묶음 금액의 합(공사비) + 공과잡비·이윤 등(공사비 × 단가표의 비율). 부가세는 따로 적는다.
  * 연식 할인·기업 이윤 입력·예비비 합산·등급 단추는 없다(2026년 12월 22일 운영자 결정).
@@ -24,8 +25,10 @@ import type {
   Group,
   GroupState,
   HousingType,
+  PriceTable,
   ProcessLine,
   QtySpec,
+  TableRow,
 } from './types';
 
 /** 금액식 계산: 고정 + 평당 × 평형 */
@@ -67,10 +70,44 @@ export function isExtraOn(x: Extra, state: GroupState | undefined): boolean {
   return typeof manual === 'boolean' ? manual : x.defaultOn;
 }
 
-/** 세부 항목 금액(수량이 있으면 수량 × 한 개당 값). choiceId 에 따라 한 개당 값이 달라지는 항목이 있다(방문) */
+/** 세부 항목 금액(수량이 있으면 수량 × 한 개당 값). choiceId 에 따라 한 개당 값이 달라지는 항목이 있다(방문)
+ *  perQty 항목(에어컨 UV)은 count = 묶음 수량(실내기 대수)을 넘겨야 곱해진다 — 안 넘기면 한 개당 값 */
 export function extraAmount(x: Extra, area: number, choiceId: string | null, count?: number): number {
   const unit = evalAmount(x.amountByChoice?.[choiceId ?? ''] ?? x.amount, area);
-  return x.qty ? unit * (count ?? autoQty(x.qty, area)) : unit;
+  if (x.qty) return unit * (count ?? autoQty(x.qty, area));
+  return x.perQty && typeof count === 'number' ? unit * count : unit;
+}
+
+// ─── 업체 단가표 묶음(시스템 에어컨) ───
+
+/** 이 선택지로 고를 수 있는 수량 목록(작은 것부터). 표에 없는 대수는 고를 수 없다 */
+export function tableUnits(table: PriceTable, choiceId: string | null): number[] {
+  return [...new Set(table.rows.filter(r => r.choice === choiceId).map(r => r.units))].sort((a, b) => a - b);
+}
+
+/** 지금 적용되는 수량 — 직접 고친 값(없으면 평형 자동)이 이 선택지 표에 없으면 표 안의 가장 가까운 값(예전 저장분 대비) */
+export function tableQty(group: Group, state: GroupState | undefined, area: number, choiceId: string | null = currentChoice(group, state)): number {
+  const t = group.table!;
+  const q = group.qty.find(x => x.id === t.qtyId)!;
+  const want = currentQty(q.id, q, state, area);
+  const list = tableUnits(t, choiceId);
+  if (!list.length || list.includes(want)) return want;
+  return list.reduce((best, u) => (Math.abs(u - want) < Math.abs(best - want) ? u : best), list[0]);
+}
+
+/** 표 한 칸: 같은 선택지·수량 안에서 이 평형에 맞는 줄(작은 upTo 부터, upTo 없는 줄은 그 위 전부) */
+export function tableRow(table: PriceTable, choiceId: string | null, units: number, area: number): TableRow | null {
+  const rows = table.rows
+    .filter(r => r.choice === choiceId && r.units === units)
+    .sort((a, b) => (a.upTo ?? Infinity) - (b.upTo ?? Infinity));
+  return rows.find(r => r.upTo === undefined || area <= r.upTo) ?? rows[rows.length - 1] ?? null;
+}
+
+/** 묶음 수량 — 단가표 묶음이면 표에 있는 값으로, 아니면 그대로 */
+function groupQty(group: Group, qId: string, state: GroupState | undefined, area: number): number {
+  if (group.table?.qtyId === qId) return tableQty(group, state, area);
+  const q = group.qty.find(x => x.id === qId)!;
+  return currentQty(q.id, q, state, area);
 }
 
 /** 다른 묶음에 붙어 다니는 항목(예: 배관·설비의 "욕실 방수" → 욕실)의 목록: host 묶음 id → [{ 원래 묶음, 항목 }] */
@@ -109,11 +146,18 @@ export function calcGroup(group: Group, state: GroupState | undefined, area: num
     breakdown.push({ label: opt.label, amount: Math.round(total) });
   }
   let sum = hasTotal ? skeleton : (opt?.amount ? total : 0);
+  // 업체 단가표 묶음: 표 한 칸(제품군 × 실내기 대수 × 평형)
+  if (group.table) {
+    const units = tableQty(group, state, area, choiceId);
+    const row = tableRow(group.table, choiceId, units, area);
+    sum = row?.price ?? 0;
+    if (row) breakdown.push({ label: `${opt?.label ?? ''} ${units}대 · ${row.spec}`.trim(), amount: Math.round(row.price) });
+  }
 
   // 2) 묶음 수량(욕실 수: 자동 수량에서 달라진 만큼만 / 에어컨 실내기: 대수 × 대당)
   for (const q of group.qty) {
-    const count = currentQty(q.id, q, state, area);
-    const amt = q.inBase ? (count - autoQty(q, area)) * q.unitPrice : count * q.unitPrice;
+    const count = groupQty(group, q.id, state, area);
+    const amt = group.table?.qtyId === q.id ? 0 : q.inBase ? (count - autoQty(q, area)) * q.unitPrice : count * q.unitPrice;
     sum += amt;
     if (amt !== 0) breakdown.push({ label: `${q.label} ${count}${q.unit}`, amount: Math.round(amt) });
     picked.push(`${q.label} ${count}${q.unit}`);
@@ -123,11 +167,12 @@ export function calcGroup(group: Group, state: GroupState | undefined, area: num
   for (const x of group.extras) {
     if (x.ridesWith && enabled && !enabled.has(x.ridesWith)) continue; // 붙어 다니는 묶음이 꺼져 있으면 계산하지 않는다
     if (!isExtraOn(x, state)) continue;
-    const count = x.qty ? currentQty(x.id, x.qty, state, area) : undefined;
+    const count = x.qty ? currentQty(x.id, x.qty, state, area) : x.perQty ? groupQty(group, x.perQty, state, area) : undefined;
     const amt = extraAmount(x, area, choiceId, count);
     sum += amt;
     const kind = x.amountByChoice && opt ? `(${opt.label})` : ''; // 방문: 고른 방식(문틀까지 교체 등)을 같이 적는다
-    breakdown.push({ label: x.qty ? `${x.label}${kind} ${count}${x.qty.unit}` : x.label, amount: Math.round(amt) });
+    const per = x.perQty ? group.qty.find(q => q.id === x.perQty) : undefined;
+    breakdown.push({ label: x.qty ? `${x.label}${kind} ${count}${x.qty.unit}` : per ? `${x.label} ${count}${per.unit}` : x.label, amount: Math.round(amt) });
     if (!x.defaultOn) picked.push(x.label);
   }
 

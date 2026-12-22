@@ -96,6 +96,20 @@ describe('예전 저장 견적 → 새 구조', () => {
     const v5 = normalizeInput(cur)!;
     expect(v5.basic).toEqual({ area: 34, housingType: 'ten20' });
   });
+  it('예전 에어컨(삼성 기본형·LG 기본형 + 대수)은 제품군과 대수로 옮겨진다(대수는 2~7대 안으로)', () => {
+    const old = oldInput(34);
+    const ac = old.processes.find(p => p.id === 'aircon')!;
+    ac.enabled = true;
+    ac.itemSelections['__process__'] = 'high';
+    ac.count = 3;
+    let v5 = migrateV4(old);
+    expect(st(v5, 'aircon')).toMatchObject({ enabled: true, choice: 'lg_premium', qty: { units: 3 } });
+    ac.itemSelections['__process__'] = 'mid';
+    ac.count = 1;
+    v5 = migrateV4(old);
+    expect(st(v5, 'aircon')).toMatchObject({ choice: 'samsung_std', qty: { units: 2 } });
+    expect(calculate(v5).processes.find(p => p.id === 'aircon')!.amount).toBe(355e4); // 34평 삼성 일반형 2대(3HP)
+  });
   it('알 수 없는 모양은 null', () => {
     expect(normalizeInput(null)).toBeNull();
     expect(normalizeInput('abc')).toBeNull();

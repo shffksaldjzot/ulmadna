@@ -343,7 +343,9 @@ def build(E):
                 ('전기공사', '다운라이트 2인치 수량(기본 10개)', '세부 항목 "매립등" — 개수는 평형에서 자동, 고칠 수 있음'), ('전기공사', '간접조명 T5 길이(m, 기본 20m)', '세부 항목 "간접조명" 한 줄(길이가 읽힌 견적이 적어 길이 입력은 뺌)'),
                 ('조명', '방등·현관 센서등·주방 일자등 수량(각 10개)', '전기·조명 뼈대 금액에 포함(수량 입력 뺌)'), ('조명', '실링팬 29만 + 실링팬 설치(보강) 15만', '세부 항목 "실링팬" 한 줄')]
 
-    # ── 6. 시스템 에어컨 ── 실내기 대수에 맞춘 직선(공통비 + 대당)
+    # ── 6. 시스템 에어컨 ── 업체 단가표 2종 기준(2026-12-22 운영자 지시 "내가 준 자료를 기준으로")
+    #   제품군(주요 선택) × 실내기 대수 × 평형 → 단가표 한 칸. 단가표 숫자는 AC_TABLE_A·AC_TABLE_B(맨 아래 상수)에 그대로 옮겨 두었다.
+    #   수집 견적은 기본 선택·평형별 기본 대수를 정하고 견주는 데만 쓴다.
     ac = []
     for e in E:
         if e['g']['aircon'] <= 0:
@@ -353,22 +355,42 @@ def build(E):
         if h:
             ac.append((sum(i['qty'] for i in h), e['g']['aircon'], e['py']))
     ac = [x for x in ac if 2 <= x[0] <= 8 and x[1] / x[0] >= 60e4]
-    if len(ac) >= MIN_REAL:
-        aa, ab = theil([x[0] for x in ac], [x[1] for x in ac])
-        ac_base, ac_unit = max(0, r_man(aa)), r_man(ab)
-        ac_src = src('fit', len(ac), '에어컨 합계를 실내기 대수에 맞춘 직선(공통비 + 대당)')
-    else:
-        ac_base, ac_unit = 0, 1375000
-        ac_src = src('kept', len(ac), '기존 단가 유지(대당 137.5만). 대수와 합계가 같이 읽힌 견적 %d건뿐' % len(ac))
-    ac_cnt = int(med([c for c, _, _ in ac]) or 4)
+    ac_den = lambda e: e['g']['aircon'] > 0  # noqa: E731
+    ac_rate = lambda inc: stat(inc, None, ['aircon'], den=ac_den, sample=E)['rate']  # noqa: E731
+    tsrc = lambda note: src('table', None, note)  # noqa: E731
+    rows = []
+    for upTo, pick in AC_PICK:
+        for units, (hp, tag) in sorted(pick.items()):
+            r = next(r for r in AC_TABLE_A if r[0] == hp and r[1] == tag and r[2] == units)
+            for cid, col in (('lg_premium', 3), ('samsung_std', 4), ('samsung_infinity', 5)):
+                row = dict(choice=cid, units=units, price=r[col] * MAN, spec='실외기 %s' % hp)
+                if upTo is not None:
+                    row['upTo'] = upTo
+                rows.append(row)
+    for units, (hp, price) in sorted(AC_TABLE_B.items()):
+        rows.append(dict(choice='samsung_mupung', units=units, price=price * MAN, spec='실외기 %s' % hp))
+    opts = [dict(id=cid, label=lab, **({'hint': hint} if hint else {}), source=tsrc(note)) for cid, lab, hint, note in AC_OPTIONS]
     groups.append(dict(
         id='aircon', label='시스템 에어컨', icon='snow', adGroup='에어컨', defaultOn=dict(under10=False, ten20=False, over20=False),
-        total=amount(ac_base), totalSource=ac_src, choice=None,
-        qty=[dict(id='units', label='실내기', unit='대', auto=dict(steps=[dict(value=ac_cnt)]), min=1, max=8, step=1, unitPrice=ac_unit, inBase=False,
-                  source=src(ac_src['kind'], len(ac), '실내기 대수 = 견적서에 적힌 대수의 중앙값(%d대)' % ac_cnt))],
-        extras=[], n=len(ac), _ac=ac))
-    REMOVED += [('시스템 에어컨', '삼성 기본형 137.5만 / LG 기본형 160만', '브랜드 선택 뺌(브랜드별 근거 없음). 공통비 + 실내기 대수'), ('시스템 에어컨', '에어컨 단내림 목공 35만/실', '방문·목공의 세부 항목 "에어컨 단내림"'),
-                ('시스템 에어컨', '에어컨 전기작업 50만', '뺌 — 따로 적힌 견적이 거의 없음')]
+        total=None, totalSource=tsrc(AC_SOURCE_NOTE),
+        choice=dict(label='제품군', default='samsung_std', options=opts),
+        qty=[dict(id='units', label='실내기', unit='대', auto=dict(steps=AC_DEFAULT_UNITS), min=2, max=7, step=1, unitPrice=0, inBase=False,
+                  source=tsrc('평형별 기본 대수 = 단가표의 평형 표시 + 수집 견적의 대수 분포(새분류표.md)'))],
+        table=dict(qtyId='units', basis='업체 단가표 2종 기준 · 부가세·실외기 전원선 별도', rows=rows),
+        extras=[
+            dict(id='angle', label='실외기 난간 앵글 작업', amount=amount(15 * MAN), defaultOn=False, rate=ac_rate(r'앵글'),
+                 source=tsrc('자료 A 10만(외부 앵글·작업비) · 자료 B 15만(난간 앵글) → 15만(예산을 모자라지 않게 높은 쪽)')),
+            dict(id='double', label='실외기 2단 설치', amount=amount(10 * MAN), defaultOn=False, rate=ac_rate(r'2단|이단'),
+                 source=tsrc('자료 A: 빈 창 실외기 2단 올림 설치대 10만')),
+            dict(id='uv', label='UV 기능', hint='대당 10만', amount=amount(10 * MAN), perQty='units', defaultOn=False, rate=ac_rate(r'UV|유브이'),
+                 source=tsrc('자료 B(삼성 무풍): UV 기능 대당 10만')),
+            dict(id='purify', label='공기청정 기능', amount=amount(30 * MAN), defaultOn=False, rate=ac_rate(r'공기\s*청정'),
+                 source=tsrc('자료 B(삼성 무풍): 공기청정 기능 추가 30만')),
+        ],
+        n=len(ac), _ac=ac))
+    REMOVED += [('시스템 에어컨', '삼성 기본형 137.5만 / LG 기본형 160만(대당)', '제품군 선택(삼성 무풍·삼성 일반형·LG 프리미엄·삼성 인피니티) × 실내기 대수 — 업체 단가표 2종 기준'),
+                ('시스템 에어컨', '에어컨 단내림 목공 35만/실', '방문·목공의 세부 항목 "에어컨 단내림"'),
+                ('시스템 에어컨', '에어컨 전기작업 50만', '뺌 — 따로 적힌 견적이 거의 없음(실외기 전원선은 단가표에서도 별도)')]
 
     # ── 7. 방문·목공 ── 공정 합계 직선. 확장부 단열·에어컨 단내림·터닝도어는 목공 세부 항목(운영자 결정). 중문 줄은 현관 중문으로 옮겨 센다
     dq = {}
@@ -603,7 +625,7 @@ def build(E):
         groups=groups, removed=[dict(old=a, option=b, to=c) for a, b, c in REMOVED], _patterns=PATTERNS)
 
     # ════════════ 사람이 읽는 표 ════════════
-    KIND = dict(real='실제 견적 중앙값', fit='공정 합계에 맞춤', ratio='실제 견적 선택지 비율', kept='기존 단가 유지')
+    KIND = dict(real='실제 견적 중앙값', fit='공정 합계에 맞춤', ratio='실제 견적 선택지 비율', kept='기존 단가 유지', table='업체 단가표')
 
     def fa(a):
         if a is None:
@@ -637,12 +659,12 @@ def build(E):
             line('뼈대 금액', '공정 중앙값 − 기본 켜짐 항목', '24평 %d만 · 34평 %d만 · 45평 %d만' % tuple(round(sk[p] / MAN) for p in (24, 34, 45)), '', '', '', '공정 합계에 맞춤')
         if g.get('choice'):
             for o in g['choice']['options']:
-                val = fa(o['amount']) if 'amount' in o else (('기본 상태 금액 × %.3f' % o['factor']) if 'factor' in o else ('기본 상태 금액 + ' + fa(o['add']) if (o.get('add') and (o['add']['fixed'] or o['add']['perPyeong'])) else '기본 상태 금액'))
+                val = '단가표(아래)' if g.get('table') else fa(o['amount']) if 'amount' in o else (('기본 상태 금액 × %.3f' % o['factor']) if 'factor' in o else ('기본 상태 금액 + ' + fa(o['add']) if (o.get('add') and (o['add']['fixed'] or o['add']['perPyeong'])) else '기본 상태 금액'))
                 line('주요 선택: ' + g['choice']['label'], o['label'] + (' ★' if o['id'] == g['choice']['default'] else ''), val, '', '', '', fs(o.get('source')))
         for qd in g.get('qty', []):
             au = qd['auto']
             rule = ' / '.join((('%d평 이하 %s' % (s['upTo'], s['value'])) if 'upTo' in s else ('%s' % s['value'])) for s in au['steps'])
-            line('수량: ' + qd['label'], rule + qd['unit'], '한 %s당 %.0f만' % (qd['unit'], qd['unitPrice'] / MAN), '', '', '', fs(qd.get('source')))
+            line('수량: ' + qd['label'], rule + qd['unit'], '단가표(아래)' if g.get('table') else '한 %s당 %.0f만' % (qd['unit'], qd['unitPrice'] / MAN), '', '', '', fs(qd.get('source')))
         for x in g.get('extras', []):
             val = fa(x['amount'])
             if x.get('qty'):
@@ -653,6 +675,20 @@ def build(E):
                 val = '한 %s당 %s · 수량 %s' % (x['qty']['unit'], val if x.get('amountByChoice') else ('%.1f만' % (x['amount']['fixed'] / MAN)), rule)
             rng = ('%d~%d만' % (x['p25'] / MAN, x['p75'] / MAN)) if x.get('p25') is not None else ''
             line('세부 항목', x['label'], val, '켜짐' if x['defaultOn'] else '꺼짐', '%d%%' % x['rate'], rng, fs(x.get('source')))
+        if g.get('table'):
+            L.append('')
+            L.append('단가표(만원, 부가세 별도): ' + g['table']['basis'])
+            L.append('')
+            ops = [o['id'] for o in g['choice']['options']]
+            head('평형', '실내기', *[o['label'] for o in g['choice']['options']])
+            for band in sorted({r.get('upTo', 999) for r in g['table']['rows']}):
+                for u in range(2, 8):
+                    cells = []
+                    for oid in ops:
+                        r = [r for r in g['table']['rows'] if r['choice'] == oid and r['units'] == u and r.get('upTo', 999) in (band, 999) and (r.get('upTo') is None or r['upTo'] == band)]
+                        cells.append(('%d (%s)' % (r[0]['price'] / MAN, r[0]['spec'].replace('실외기 ', ''))) if r else '—')
+                    if any(c != '—' for c in cells):
+                        line('%s' % ('%d평 이하' % band if band != 999 else '그 위'), '%d대' % u, *cells)
     L.append('\n## 방식을 조정한 곳\n')
     for nline in (NOTES or ['없음']):
         L.append('- ' + nline)
@@ -664,6 +700,47 @@ def build(E):
         line(a, b, c)
     book['_aircon_rows'] = ac_rows
     return book, L
+
+
+# ════════════ 시스템 에어컨 — 업체 단가표 2종(운영자가 준 자료, 2026-12-22) ════════════
+# 원본 그림: docs/견적계산기_재설계_20261222/구현/에어컨_기준자료/ (업체 이름·전화번호는 옮기지 않는다)
+# 금액 단위 만원, 부가세 별도. 기준 시점은 파일 날짜뿐(자료 A 2026-06-24, 자료 B 모름).
+# 자료 A: (실외기 마력, 평형 표시, 실내기 대수, LG 프리미엄, 삼성 일반형, 삼성 인피니티)
+AC_TABLE_A = [
+    ('2.5HP', '20평대', 2, 365, 340, 385),
+    ('2.5HP', '', 3, 455, 410, 476),
+    ('3HP', '', 2, 390, 355, 400),
+    ('4HP', '', 2, 410, 370, 415),
+    ('3HP', '', 3, 485, 415, 481),
+    ('3HP', '', 4, 565, 500, 588),
+    ('4HP', '', 3, 505, 440, 510),
+    ('4HP', '', 4, 585, 525, 613),
+    ('4HP', '25평형', 4, 595, 535, 623),
+    ('5HP', '30~40평', 4, 650, 585, 670),
+    ('5HP', '30~40평', 5, 725, 635, 745),
+    ('6HP', '40평대', 5, 790, 695, 805),
+    ('6HP', '40평대', 6, 895, 795, 925),
+]
+# 자료 B(삼성 무풍, 와이파이 내장형): 실내기 대수 → (실외기 마력, 금액)
+AC_TABLE_B = {2: ('2.5HP', 350), 3: ('3HP', 440), 4: ('4HP', 540), 5: ('5HP', 680), 6: ('6HP', 820), 7: ('6HP', 880)}
+# 같은 대수에 줄이 여러 개인 자료 A: 평형대별로 쓸 줄(실외기 마력, 평형 표시). upTo 평 이하, 마지막(None)은 그 위 전부.
+#   거실 실내기 크기가 평형 따라 커진다(20평대 13평형 → 30평대 15~18평형 → 40평대 18평형)는 자료 A의 실내기 구성을 따랐다.
+#   안 쓰는 줄: 2.5HP 3대(실내기 6·6·6), 3HP 4대(6·6·6·6), 4HP 4대(8·8·6·6) — 거실 실내기가 작은 구성이라 아파트 기본값으로 쓰지 않는다.
+AC_PICK = [
+    (29, {2: ('2.5HP', '20평대'), 3: ('3HP', ''), 4: ('4HP', '25평형'), 5: ('5HP', '30~40평'), 6: ('6HP', '40평대')}),
+    (39, {2: ('3HP', ''), 3: ('4HP', ''), 4: ('5HP', '30~40평'), 5: ('5HP', '30~40평'), 6: ('6HP', '40평대')}),
+    (None, {2: ('4HP', ''), 3: ('4HP', ''), 4: ('5HP', '30~40평'), 5: ('6HP', '40평대'), 6: ('6HP', '40평대')}),
+]
+# 평형별 기본 대수: 19평 이하 2대 / 20~23평 3대 / 24~39평 4대(자료 A "25평형"·"30~40평" 4대 줄, 수집 견적 30평대 4대가 11/14) / 40평 이상 5대(자료 A "40평대" 5·6대 줄)
+AC_DEFAULT_UNITS = [dict(upTo=19, value=2), dict(upTo=23, value=3), dict(upTo=39, value=4), dict(value=5)]
+# 제품군: 30평대 4대(가장 흔한 경우) 금액이 싼 것부터. 기본 = 삼성 일반형(34평 4대 585만 — 수집 견적 30평대 중앙 591만과 가장 가깝다)
+AC_OPTIONS = [
+    ('samsung_mupung', '삼성 무풍', '와이파이 내장형', '자료 B(삼성 무풍) 대수별 금액'),
+    ('samsung_std', '삼성 일반형', None, '자료 A 삼성 일반형 열'),
+    ('lg_premium', 'LG 프리미엄', None, '자료 A LG 프리미엄 열'),
+    ('samsung_infinity', '삼성 인피니티', None, '자료 A 삼성 인피니티 열'),
+]
+AC_SOURCE_NOTE = '업체 단가표 2종(자료 A: LG 프리미엄·삼성 일반형·삼성 인피니티, 2026-06-24 파일 / 자료 B: 삼성 무풍, 날짜 모름). 제품과 기본 설치 가격, 부가세·실외기 전원선 별도'
 
 
 def main():

@@ -607,17 +607,60 @@
     "ten20": false,
     "over20": false
    },
-   "total": {
-    "fixed": 2520000,
-    "perPyeong": 0
-   },
+   "total": null,
    "totalSource": {
-    "kind": "fit",
-    "n": 41,
+    "kind": "table",
+    "n": null,
     "thin": false,
-    "note": "에어컨 합계를 실내기 대수에 맞춘 직선(공통비 + 대당)"
+    "note": "업체 단가표 2종(자료 A: LG 프리미엄·삼성 일반형·삼성 인피니티, 2026-06-24 파일 / 자료 B: 삼성 무풍, 날짜 모름). 제품과 기본 설치 가격, 부가세·실외기 전원선 별도"
    },
-   "choice": null,
+   "choice": {
+    "label": "제품군",
+    "default": "samsung_std",
+    "options": [
+     {
+      "id": "samsung_mupung",
+      "label": "삼성 무풍",
+      "hint": "와이파이 내장형",
+      "source": {
+       "kind": "table",
+       "n": null,
+       "thin": false,
+       "note": "자료 B(삼성 무풍) 대수별 금액"
+      }
+     },
+     {
+      "id": "samsung_std",
+      "label": "삼성 일반형",
+      "source": {
+       "kind": "table",
+       "n": null,
+       "thin": false,
+       "note": "자료 A 삼성 일반형 열"
+      }
+     },
+     {
+      "id": "lg_premium",
+      "label": "LG 프리미엄",
+      "source": {
+       "kind": "table",
+       "n": null,
+       "thin": false,
+       "note": "자료 A LG 프리미엄 열"
+      }
+     },
+     {
+      "id": "samsung_infinity",
+      "label": "삼성 인피니티",
+      "source": {
+       "kind": "table",
+       "n": null,
+       "thin": false,
+       "note": "자료 A 삼성 인피니티 열"
+      }
+     }
+    ]
+   },
    "qty": [
     {
      "id": "units",
@@ -626,24 +669,445 @@
      "auto": {
       "steps": [
        {
+        "upTo": 19,
+        "value": 2
+       },
+       {
+        "upTo": 23,
+        "value": 3
+       },
+       {
+        "upTo": 39,
         "value": 4
+       },
+       {
+        "value": 5
        }
       ]
      },
-     "min": 1,
-     "max": 8,
+     "min": 2,
+     "max": 7,
      "step": 1,
-     "unitPrice": 850000,
+     "unitPrice": 0,
      "inBase": false,
      "source": {
-      "kind": "fit",
-      "n": 41,
+      "kind": "table",
+      "n": null,
       "thin": false,
-      "note": "실내기 대수 = 견적서에 적힌 대수의 중앙값(4대)"
+      "note": "평형별 기본 대수 = 단가표의 평형 표시 + 수집 견적의 대수 분포(새분류표.md)"
      }
     }
    ],
-   "extras": [],
+   "table": {
+    "qtyId": "units",
+    "basis": "업체 단가표 2종 기준 · 부가세·실외기 전원선 별도",
+    "rows": [
+     {
+      "choice": "lg_premium",
+      "units": 2,
+      "price": 3650000,
+      "spec": "실외기 2.5HP",
+      "upTo": 29
+     },
+     {
+      "choice": "samsung_std",
+      "units": 2,
+      "price": 3400000,
+      "spec": "실외기 2.5HP",
+      "upTo": 29
+     },
+     {
+      "choice": "samsung_infinity",
+      "units": 2,
+      "price": 3850000,
+      "spec": "실외기 2.5HP",
+      "upTo": 29
+     },
+     {
+      "choice": "lg_premium",
+      "units": 3,
+      "price": 4850000,
+      "spec": "실외기 3HP",
+      "upTo": 29
+     },
+     {
+      "choice": "samsung_std",
+      "units": 3,
+      "price": 4150000,
+      "spec": "실외기 3HP",
+      "upTo": 29
+     },
+     {
+      "choice": "samsung_infinity",
+      "units": 3,
+      "price": 4810000,
+      "spec": "실외기 3HP",
+      "upTo": 29
+     },
+     {
+      "choice": "lg_premium",
+      "units": 4,
+      "price": 5950000,
+      "spec": "실외기 4HP",
+      "upTo": 29
+     },
+     {
+      "choice": "samsung_std",
+      "units": 4,
+      "price": 5350000,
+      "spec": "실외기 4HP",
+      "upTo": 29
+     },
+     {
+      "choice": "samsung_infinity",
+      "units": 4,
+      "price": 6230000,
+      "spec": "실외기 4HP",
+      "upTo": 29
+     },
+     {
+      "choice": "lg_premium",
+      "units": 5,
+      "price": 7250000,
+      "spec": "실외기 5HP",
+      "upTo": 29
+     },
+     {
+      "choice": "samsung_std",
+      "units": 5,
+      "price": 6350000,
+      "spec": "실외기 5HP",
+      "upTo": 29
+     },
+     {
+      "choice": "samsung_infinity",
+      "units": 5,
+      "price": 7450000,
+      "spec": "실외기 5HP",
+      "upTo": 29
+     },
+     {
+      "choice": "lg_premium",
+      "units": 6,
+      "price": 8950000,
+      "spec": "실외기 6HP",
+      "upTo": 29
+     },
+     {
+      "choice": "samsung_std",
+      "units": 6,
+      "price": 7950000,
+      "spec": "실외기 6HP",
+      "upTo": 29
+     },
+     {
+      "choice": "samsung_infinity",
+      "units": 6,
+      "price": 9250000,
+      "spec": "실외기 6HP",
+      "upTo": 29
+     },
+     {
+      "choice": "lg_premium",
+      "units": 2,
+      "price": 3900000,
+      "spec": "실외기 3HP",
+      "upTo": 39
+     },
+     {
+      "choice": "samsung_std",
+      "units": 2,
+      "price": 3550000,
+      "spec": "실외기 3HP",
+      "upTo": 39
+     },
+     {
+      "choice": "samsung_infinity",
+      "units": 2,
+      "price": 4000000,
+      "spec": "실외기 3HP",
+      "upTo": 39
+     },
+     {
+      "choice": "lg_premium",
+      "units": 3,
+      "price": 5050000,
+      "spec": "실외기 4HP",
+      "upTo": 39
+     },
+     {
+      "choice": "samsung_std",
+      "units": 3,
+      "price": 4400000,
+      "spec": "실외기 4HP",
+      "upTo": 39
+     },
+     {
+      "choice": "samsung_infinity",
+      "units": 3,
+      "price": 5100000,
+      "spec": "실외기 4HP",
+      "upTo": 39
+     },
+     {
+      "choice": "lg_premium",
+      "units": 4,
+      "price": 6500000,
+      "spec": "실외기 5HP",
+      "upTo": 39
+     },
+     {
+      "choice": "samsung_std",
+      "units": 4,
+      "price": 5850000,
+      "spec": "실외기 5HP",
+      "upTo": 39
+     },
+     {
+      "choice": "samsung_infinity",
+      "units": 4,
+      "price": 6700000,
+      "spec": "실외기 5HP",
+      "upTo": 39
+     },
+     {
+      "choice": "lg_premium",
+      "units": 5,
+      "price": 7250000,
+      "spec": "실외기 5HP",
+      "upTo": 39
+     },
+     {
+      "choice": "samsung_std",
+      "units": 5,
+      "price": 6350000,
+      "spec": "실외기 5HP",
+      "upTo": 39
+     },
+     {
+      "choice": "samsung_infinity",
+      "units": 5,
+      "price": 7450000,
+      "spec": "실외기 5HP",
+      "upTo": 39
+     },
+     {
+      "choice": "lg_premium",
+      "units": 6,
+      "price": 8950000,
+      "spec": "실외기 6HP",
+      "upTo": 39
+     },
+     {
+      "choice": "samsung_std",
+      "units": 6,
+      "price": 7950000,
+      "spec": "실외기 6HP",
+      "upTo": 39
+     },
+     {
+      "choice": "samsung_infinity",
+      "units": 6,
+      "price": 9250000,
+      "spec": "실외기 6HP",
+      "upTo": 39
+     },
+     {
+      "choice": "lg_premium",
+      "units": 2,
+      "price": 4100000,
+      "spec": "실외기 4HP"
+     },
+     {
+      "choice": "samsung_std",
+      "units": 2,
+      "price": 3700000,
+      "spec": "실외기 4HP"
+     },
+     {
+      "choice": "samsung_infinity",
+      "units": 2,
+      "price": 4150000,
+      "spec": "실외기 4HP"
+     },
+     {
+      "choice": "lg_premium",
+      "units": 3,
+      "price": 5050000,
+      "spec": "실외기 4HP"
+     },
+     {
+      "choice": "samsung_std",
+      "units": 3,
+      "price": 4400000,
+      "spec": "실외기 4HP"
+     },
+     {
+      "choice": "samsung_infinity",
+      "units": 3,
+      "price": 5100000,
+      "spec": "실외기 4HP"
+     },
+     {
+      "choice": "lg_premium",
+      "units": 4,
+      "price": 6500000,
+      "spec": "실외기 5HP"
+     },
+     {
+      "choice": "samsung_std",
+      "units": 4,
+      "price": 5850000,
+      "spec": "실외기 5HP"
+     },
+     {
+      "choice": "samsung_infinity",
+      "units": 4,
+      "price": 6700000,
+      "spec": "실외기 5HP"
+     },
+     {
+      "choice": "lg_premium",
+      "units": 5,
+      "price": 7900000,
+      "spec": "실외기 6HP"
+     },
+     {
+      "choice": "samsung_std",
+      "units": 5,
+      "price": 6950000,
+      "spec": "실외기 6HP"
+     },
+     {
+      "choice": "samsung_infinity",
+      "units": 5,
+      "price": 8050000,
+      "spec": "실외기 6HP"
+     },
+     {
+      "choice": "lg_premium",
+      "units": 6,
+      "price": 8950000,
+      "spec": "실외기 6HP"
+     },
+     {
+      "choice": "samsung_std",
+      "units": 6,
+      "price": 7950000,
+      "spec": "실외기 6HP"
+     },
+     {
+      "choice": "samsung_infinity",
+      "units": 6,
+      "price": 9250000,
+      "spec": "실외기 6HP"
+     },
+     {
+      "choice": "samsung_mupung",
+      "units": 2,
+      "price": 3500000,
+      "spec": "실외기 2.5HP"
+     },
+     {
+      "choice": "samsung_mupung",
+      "units": 3,
+      "price": 4400000,
+      "spec": "실외기 3HP"
+     },
+     {
+      "choice": "samsung_mupung",
+      "units": 4,
+      "price": 5400000,
+      "spec": "실외기 4HP"
+     },
+     {
+      "choice": "samsung_mupung",
+      "units": 5,
+      "price": 6800000,
+      "spec": "실외기 5HP"
+     },
+     {
+      "choice": "samsung_mupung",
+      "units": 6,
+      "price": 8200000,
+      "spec": "실외기 6HP"
+     },
+     {
+      "choice": "samsung_mupung",
+      "units": 7,
+      "price": 8800000,
+      "spec": "실외기 6HP"
+     }
+    ]
+   },
+   "extras": [
+    {
+     "id": "angle",
+     "label": "실외기 난간 앵글 작업",
+     "amount": {
+      "fixed": 150000,
+      "perPyeong": 0
+     },
+     "defaultOn": false,
+     "rate": 4,
+     "source": {
+      "kind": "table",
+      "n": null,
+      "thin": false,
+      "note": "자료 A 10만(외부 앵글·작업비) · 자료 B 15만(난간 앵글) → 15만(예산을 모자라지 않게 높은 쪽)"
+     }
+    },
+    {
+     "id": "double",
+     "label": "실외기 2단 설치",
+     "amount": {
+      "fixed": 100000,
+      "perPyeong": 0
+     },
+     "defaultOn": false,
+     "rate": 0,
+     "source": {
+      "kind": "table",
+      "n": null,
+      "thin": false,
+      "note": "자료 A: 빈 창 실외기 2단 올림 설치대 10만"
+     }
+    },
+    {
+     "id": "uv",
+     "label": "UV 기능",
+     "hint": "대당 10만",
+     "amount": {
+      "fixed": 100000,
+      "perPyeong": 0
+     },
+     "perQty": "units",
+     "defaultOn": false,
+     "rate": 5,
+     "source": {
+      "kind": "table",
+      "n": null,
+      "thin": false,
+      "note": "자료 B(삼성 무풍): UV 기능 대당 10만"
+     }
+    },
+    {
+     "id": "purify",
+     "label": "공기청정 기능",
+     "amount": {
+      "fixed": 300000,
+      "perPyeong": 0
+     },
+     "defaultOn": false,
+     "rate": 0,
+     "source": {
+      "kind": "table",
+      "n": null,
+      "thin": false,
+      "note": "자료 B(삼성 무풍): 공기청정 기능 추가 30만"
+     }
+    }
+   ],
    "n": 41
   },
   {
@@ -1841,8 +2305,8 @@
   },
   {
    "old": "시스템 에어컨",
-   "option": "삼성 기본형 137.5만 / LG 기본형 160만",
-   "to": "브랜드 선택 뺌(브랜드별 근거 없음). 공통비 + 실내기 대수"
+   "option": "삼성 기본형 137.5만 / LG 기본형 160만(대당)",
+   "to": "제품군 선택(삼성 무풍·삼성 일반형·LG 프리미엄·삼성 인피니티) × 실내기 대수 — 업체 단가표 2종 기준"
   },
   {
    "old": "시스템 에어컨",
@@ -1852,7 +2316,7 @@
   {
    "old": "시스템 에어컨",
    "option": "에어컨 전기작업 50만",
-   "to": "뺌 — 따로 적힌 견적이 거의 없음"
+   "to": "뺌 — 따로 적힌 견적이 거의 없음(실외기 전원선은 단가표에서도 별도)"
   },
   {
    "old": "방문 교체",

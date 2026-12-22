@@ -9,6 +9,7 @@ import CalcIcon from '../icons';
 
 /** 묶음의 값이 어디서 왔는지 꼬리표 */
 function tagOf(group: Group): { text: string; cls: string } {
+  if (group.table) return { text: '업체 단가표', cls: 'bg-amber/10 text-amber' }; // 시스템 에어컨(2026-12-22)
   const kinds = [group.totalSource, ...(group.choice?.options.map(o => o.source) ?? []), ...group.extras.map(x => x.source), ...group.qty.map(q => q.source)]
     .filter(Boolean)
     .map(s => s!.kind);
@@ -51,7 +52,7 @@ export default function BasisSheet({ onClose }: { onClose: () => void }) {
                 <li key={g.id} className="grid grid-cols-[24px_1fr_56px_64px] items-center gap-2 h-10 border-t border-gray-50 first:border-t-0">
                   <CalcIcon name={g.icon} size={18} className="text-brown" />
                   <span className="text-[13px] font-medium text-gray-700 truncate">{g.label}</span>
-                  <span className="text-[11px] text-gray-400 text-right tabular-nums">{g.n.toLocaleString('ko-KR')}건</span>
+                  <span className="text-[11px] text-gray-400 text-right tabular-nums">{g.table ? '2종' : `${g.n.toLocaleString('ko-KR')}건`}</span>
                   <span className={`text-[10px] font-bold text-center rounded-full py-1 ${t.cls}`}>{t.text}</span>
                 </li>
               );

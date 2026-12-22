@@ -3,10 +3,10 @@
  "known": {
   "n": 259,
   "homes": 249,
-  "medianError": 15.7,
-  "bias": -0.0,
+  "medianError": 15.8,
+  "bias": 0.0,
   "under20": 17.2,
-  "over20": 23.9
+  "over20": 24.1
  },
  "before": {
   "medianError": 17.7,
@@ -22,10 +22,10 @@
  "asWritten": {
   "addOnly": {
    "medianError": 18.9,
-   "bias": 12.3
+   "bias": 12.0
   },
   "both": {
-   "medianError": 17.4,
+   "medianError": 17.5,
    "bias": 1.2
   }
  },

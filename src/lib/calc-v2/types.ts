@@ -22,9 +22,10 @@ export interface Amount {
  *  fit   = 공정 합계에 맞춤
  *  ratio = 실제 견적에서 선택지 낱말이 적힌 묶음끼리의 중앙값 비율
  *  kept  = 기존 단가 유지(근거 부족)
+ *  table = 업체 단가표(시스템 에어컨 — 2026-12-22 운영자가 준 자료)
  */
 export interface PriceSource {
-  kind: 'real' | 'fit' | 'ratio' | 'kept';
+  kind: 'real' | 'fit' | 'ratio' | 'kept' | 'table';
   n: number | null;
   thin: boolean | null;
   note: string;
@@ -103,9 +104,32 @@ export interface Extra {
   p75?: number | null;
   /** 수량이 있는 항목(평형에서 자동, 고칠 수 있음) */
   qty?: QtySpec;
+  /** 묶음 수량(id)만큼 곱하는 항목(에어컨 UV 기능: 실내기 대수 × 대당 값) */
+  perQty?: string;
   /** 이 묶음이 켜져 있을 때만 의미가 있는 항목(예: 욕실 방수 → 욕실). 그 묶음이 꺼지면 계산하지 않고, 이 항목의 묶음이 꺼져 있으면 그 묶음 금액에 얹는다 */
   ridesWith?: string;
   source?: PriceSource;
+}
+
+/** 단가표 한 칸: 선택지 × 수량 × 평형 → 금액 */
+export interface TableRow {
+  choice: string;
+  units: number;
+  /** 이 평형 이하에서 쓰는 줄(없으면 그 위 전부). 같은 선택지·수량 안에서 작은 upTo 부터 찾는다 */
+  upTo?: number;
+  /** 원(부가세 별도) */
+  price: number;
+  /** 내역에 같이 적는 사양(예: "실외기 5HP") */
+  spec: string;
+}
+
+/** 업체 단가표로 금액을 찾는 묶음(시스템 에어컨). 묶음 금액 = 표 한 칸 + 켠 세부 항목 */
+export interface PriceTable {
+  /** 표를 찾을 때 쓰는 묶음 수량 id(실내기 대수) */
+  qtyId: string;
+  /** 묶음 맨 아래 근거 한 줄 */
+  basis: string;
+  rows: TableRow[];
 }
 
 export interface Group {
@@ -121,6 +145,8 @@ export interface Group {
   choice: Choice | null;
   qty: Qty[];
   extras: Extra[];
+  /** 업체 단가표 묶음이면 있다 */
+  table?: PriceTable;
   /** 근거 견적 수 */
   n: number;
 }
