@@ -5,9 +5,14 @@
 //   집컴이 Supabase에 답을 써 넣은 뒤 이 주소를 부르면, 목록·질문 화면·사이트맵을
 //   60초 기다리지 않고 바로 새로 그린다. 비밀값이 맞지 않으면 401.
 // 작성일: 2026년 10월 03일
+// 2026-12-22: 본문 {postId} 를 읽어, 답변 알림을 신청한 질문이면 알림톡을 한 번 보낸다
+//   (집컴 답변기는 이미 답 저장 → status=answered → 이 주소 순서로 부르므로 답변기는 고치지 않는다.
+//    신청이 없는 글·이미 보낸 글·기능 꺼짐이면 아무 일도 안 한다. 실패해도 응답은 그대로 ok.)
 // ──────────────────────────────────────────────
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
+import { adminOrNull } from '@/lib/ask/server';
+import { notifyAnswered, supabaseNotifyStore } from '@/server/notify/askNotify';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,5 +26,18 @@ export async function POST(req: Request) {
   revalidatePath('/ask');
   revalidatePath('/ask/[slug]', 'page');
   revalidatePath('/sitemap.xml');
-  return NextResponse.json({ ok: true, at: new Date().toISOString() });
+
+  // 답변 알림(질문자가 신청했을 때만, 한 번만)
+  let notify: string | undefined;
+  try {
+    const input = (await req.json().catch(() => null)) as { postId?: unknown } | null;
+    const postId = Number(input?.postId);
+    if (Number.isSafeInteger(postId) && postId > 0) {
+      const sb = adminOrNull();
+      notify = await notifyAnswered(sb ? supabaseNotifyStore(sb) : null, postId, 'ai_answer');
+    }
+  } catch {
+    /* 알림 실패는 재검증 응답에 영향 없음 */
+  }
+  return NextResponse.json({ ok: true, at: new Date().toISOString(), ...(notify ? { notify } : {}) });
 }

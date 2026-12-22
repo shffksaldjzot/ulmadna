@@ -11,6 +11,8 @@ import { normalizeEmail, normalizeUsername } from './account/validate';
 // 회원 명부(members 표) — 로그인 성공 때 한 번 기록 (2026년 10월 27일 추가)
 import { memberIdFromToken, onJwt } from './members/callbacks';
 import { recordLogin } from './members/server';
+// 답변 알림 번호 기본값(추가 안, ASK_KAKAO_PHONE=1 일 때만 동작 — 기본 꺼짐) 2026-12-22
+import { rememberKakaoPhone } from '@/server/notify/askNotify';
 
 // 로그인 실패 제한: 같은 아이디(또는 이메일)로 10분 동안 5번 틀리면 잠시 막는다
 const LOGIN_FAIL_LIMIT = 5;
@@ -95,6 +97,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       // 바뀌지 않는 카카오 회원 번호(providerAccountId)로 고정한다. 아이디 회원은 원래대로.
       if (params.account?.provider === 'kakao' && params.account.providerAccountId) {
         params.token.sub = `kakao:${params.account.providerAccountId}`;
+        await rememberKakaoPhone(adminOrNull(), params.token.sub, params.profile);
       }
       return (await onJwt(params, recordLogin)) as typeof params.token;
     },

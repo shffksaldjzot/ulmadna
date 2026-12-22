@@ -31,6 +31,8 @@
 //   주면 "일시정지됐을 가능성이 크다"고 보고 텔레그램으로 즉시 알린다.
 // ─────────────────────────────────────────────────────────────
 import { NextResponse } from 'next/server';
+import { adminOrNull } from '@/lib/ask/server';
+import { purgeExpired, supabaseNotifyStore } from '@/server/notify/askNotify';
 
 // 크론은 캐시되면 안 되고 호출할 때마다 새로 실행돼야 함
 export const dynamic = 'force-dynamic';
@@ -127,6 +129,10 @@ export async function GET(req: Request) {
 
     // 성공 — Supabase가 정상 응답(활동 발생 → 일시정지 방지됨)
     await recordKeepaliveResult(true, 'OK');
+    // 덤: 기한 지난 답변 알림 번호 지우기(알림 뒤 30일·미답 60일, 2026-12-22). 표가 없으면 0
+    const sb = adminOrNull();
+    const purged = await purgeExpired(sb ? supabaseNotifyStore(sb) : null);
+    if (purged) console.info(`[cron/supabase-keepalive] 답변 알림 번호 ${purged}건 지움`);
     return NextResponse.json({ ok: true, at: new Date().toISOString() });
   } catch (e) {
     // fetch 자체가 실패(DNS 실패, 타임아웃 등) — Supabase가 완전히 응답 불가한 상태
