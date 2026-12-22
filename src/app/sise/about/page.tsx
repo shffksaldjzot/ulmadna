@@ -50,30 +50,29 @@ export default function SiseAbout() {
             <p className="mt-1 text-[13px] text-ink-2">기준일 {d(m.builtAt)} · 부가세 별도</p>
           </div>
 
-          {/* 1) 무엇을 모았나 */}
-          <Card title="무엇을 모았나" icon="doc">
-            <ul className="mt-4 grid grid-cols-3 gap-2 text-center">
+          {/* 1) 무엇을 모았나 — 주인공 숫자 두 개(휴대폰은 세로로 쌓고, sm 이상은 두 칸) */}
+          <section aria-label="모은 자료" className="bg-surface rounded-card border border-line px-5 py-8 lg:py-10">
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-7 sm:gap-4 text-center">
               {[
-                [n(m.counts.estimates), '실제 견적서', '장'],
-                [n(m.counts.lines), '금액 적힌 항목', '줄'],
-                [n(m.counts.full), '집 전체 공사', '장'],
-              ].map(([v, l, u]) => (
-                <li key={l} className="rounded-xl bg-bg py-3 px-1">
-                  <span className="block text-[22px] font-extrabold leading-none text-brown tabular-nums">
-                    {v}<span className="text-[13px] font-bold ml-0.5">{u}</span>
+                [n(m.counts.estimates), '장', '실제 견적서'],
+                [n(m.counts.lines), '줄', '금액 적힌 견적 항목'],
+              ].map(([v, u, l]) => (
+                <li key={l} className="min-w-0">
+                  <span className="inline-flex items-baseline gap-1 text-[44px] sm:text-[48px] lg:text-[56px] font-extrabold leading-none tracking-tight text-brown tabular-nums whitespace-nowrap">
+                    {v}
+                    <span className="text-[20px] sm:text-[22px] font-bold tracking-normal">{u}</span>
                   </span>
-                  <span className="block mt-1.5 text-[12px] text-ink-2">{l}</span>
+                  <span className="block mt-2.5 text-[14px] text-ink-2">{l}</span>
                 </li>
               ))}
             </ul>
-            <ul className="mt-3 flex flex-col gap-1.5 text-[14px] text-ink">
-              <li className="flex items-center gap-2"><SiseIcon name="chart" className="w-4 h-4 text-ink-2" />수집 기간 {d(m.period[0])} ~ {d(m.period[1])}</li>
-              <li className="flex items-center gap-2"><SiseIcon name="lock" className="w-4 h-4 text-ink-2" />이름·주소·단지명·업체명은 지우고 숫자만 씀</li>
-              <li className="flex items-center gap-2"><SiseIcon name="doc" className="w-4 h-4 text-ink-2" />같은 견적서가 두 번 올라오면 한 번만 셈</li>
-            </ul>
-          </Card>
+            <p className="mt-7 flex items-center justify-center gap-1.5 text-[13px] text-ink-2">
+              <SiseIcon name="chart" className="w-4 h-4" />
+              수집 기간 {d(m.period[0])} ~ {d(m.period[1])}
+            </p>
+          </section>
 
-          {/* 2) 품목 × 평형대 건수 */}
+          {/* 2) 품목 × 평형대 건수 — 100건 넘는 칸만 한 단계 굵게 */}
           <Card title="품목·평형대별 견적 수" icon="window">
             <div className="mt-3 -mx-1 overflow-x-auto">
               <table className="w-full text-[13px] tabular-nums">
@@ -90,7 +89,7 @@ export default function SiseAbout() {
                       {cols.map(([c]) => {
                         const v = t.cells[c].n;
                         return (
-                          <td key={c} className={`py-2 px-1 text-right ${v < 30 ? 'text-ink-2/50' : 'text-ink'}`}>{v}</td>
+                          <td key={c} className={`py-2 px-1 text-right text-ink ${v > 100 ? 'font-semibold' : ''}`}>{v}</td>
                         );
                       })}
                     </tr>
@@ -98,67 +97,34 @@ export default function SiseAbout() {
                 </tbody>
               </table>
             </div>
-            <p className="mt-2 text-[12px] text-ink-2">흐린 칸 = 30건 미만 · 비교 페이지는 30건 이상인 칸만 만듦</p>
           </Card>
 
-          {/* 3) 계산기를 실제 견적과 맞대 본 결과 */}
+          {/* 3) 계산기를 실제 견적과 맞대 본 결과 — 결과 먼저 */}
           <Card title="계산기를 실제 견적과 맞대 보기" icon="calc">
-            {/* 그림: 5묶음 → 4묶음으로 단가, 1묶음과 맞대 봄 → 차이를 줄 세운 가운데 */}
-            <ol className="mt-4 flex flex-col gap-4">
-              <li>
-                <div className="flex items-center gap-1.5" aria-hidden="true">
-                  {[0, 1, 2, 3, 4].map(i => (
-                    <span key={i} className={`flex-1 h-9 rounded-lg flex items-center justify-center text-[12px] font-bold ${i < 4 ? 'bg-gold/40 text-brown' : 'bg-accent text-white'}`}>
-                      {i < 4 ? '단가' : '맞대 봄'}
-                    </span>
-                  ))}
-                </div>
-                <p className="mt-2 text-[14px] text-ink">
-                  <b>1</b> 집 전체 공사 견적 {A.sample.estimates}장을 다섯 묶음으로 나눠, 네 묶음으로 단가를 맞추고 남은 한 묶음과 맞대 봄
-                  <span className="block text-[12px] text-ink-2">묶음을 바꿔 {A.folds}번 · {A.repeats}회 반복 평균</span>
-                </p>
-              </li>
-              <li>
-                <div className="flex items-center gap-2 text-[13px] tabular-nums" aria-hidden="true">
-                  <span className="h-8 px-3 rounded-lg bg-bg flex items-center">계산기 값</span>
-                  <span className="text-ink-2">↔</span>
-                  <span className="h-8 px-3 rounded-lg bg-bg flex items-center">견적서 합계</span>
-                  <span className="text-ink-2">=</span>
-                  <span className="h-8 px-3 rounded-lg bg-bg flex items-center font-bold">차이 %</span>
-                </div>
-                <p className="mt-2 text-[14px] text-ink"><b>2</b> 견적서마다 계산기 값이 실제 합계와 몇 % 다른지 구함</p>
-              </li>
-              <li>
-                <div aria-hidden="true">
-                  <div className="flex h-9 rounded-lg overflow-hidden text-[12px] font-bold">
-                    <span className="flex-1 bg-gold flex items-center justify-center text-brown">차이 {pct(k.median)} 이하</span>
-                    <span className="flex-1 bg-gold/25 flex items-center justify-center text-ink-2">그보다 큼</span>
-                  </div>
-                  <div className="relative h-5 text-[12px] text-ink-2">
-                    <span className="absolute left-0 top-1">작은 차이</span>
-                    <span className="absolute left-1/2 -translate-x-1/2 top-1 font-bold text-accent">가운데 {pct(k.median)}</span>
-                    <span className="absolute right-0 top-1">큰 차이</span>
-                  </div>
-                </div>
-                <p className="mt-2 text-[14px] text-ink">
-                  <b>3</b> 차이를 작은 순으로 줄 세운 가운데가 <b className="text-accent">{pct(k.median)}</b> — 견적 절반은 차이 {pct(k.median)} 안, 나머지 절반은 그보다 큼
-                </p>
-              </li>
-            </ol>
+            <p className="mt-5 text-[44px] lg:text-[52px] font-extrabold leading-none tracking-tight text-brown tabular-nums">
+              {pct(k.median)}
+            </p>
+            <p className="mt-3 text-[14px] leading-relaxed text-ink">
+              실제 견적 절반은 계산기 값과 이 안에서 차이 났어요. 나머지 절반은 그보다 컸어요.
+            </p>
 
-            {/* 낮게 / 20% 안 / 높게 */}
-            <div className="mt-5">
-              <div className="flex h-3 rounded-full overflow-hidden" aria-hidden="true">
+            {/* 세 구간 비율 그림(누르는 것 아님) — 얇은 띠 + 아래 숫자 */}
+            <figure className="mt-6" aria-label={`20% 넘게 낮게 ${pct(k.low20)}, ±20% 안 ${pct(k.within20)}, 20% 넘게 높게 ${pct(k.high20)}`}>
+              <div className="flex h-2 gap-[2px]" aria-hidden="true">
                 <span className="bg-gold/50" style={{ width: `${k.low20}%` }} />
                 <span className="bg-gold" style={{ width: `${k.within20}%` }} />
-                <span className="bg-accent/70" style={{ width: `${k.high20}%` }} />
+                <span className="bg-gold/50" style={{ width: `${k.high20}%` }} />
               </div>
-              <ul className="mt-2 grid grid-cols-3 text-[12px] text-ink-2 tabular-nums">
-                <li>20% 넘게 낮게 <b className="block text-[16px] text-ink">{pct(k.low20)}</b></li>
-                <li className="text-center">±20% 안 <b className="block text-[16px] text-ink">{pct(k.within20)}</b></li>
-                <li className="text-right">20% 넘게 높게 <b className="block text-[16px] text-ink">{pct(k.high20)}</b></li>
-              </ul>
-            </div>
+              <figcaption className="mt-2 grid grid-cols-3 text-[12px] text-ink-2 tabular-nums">
+                <span>20% 넘게 낮게<b className="block mt-0.5 text-[16px] text-ink">{pct(k.low20)}</b></span>
+                <span className="text-center">±20% 안<b className="block mt-0.5 text-[16px] text-ink">{pct(k.within20)}</b></span>
+                <span className="text-right">20% 넘게 높게<b className="block mt-0.5 text-[16px] text-ink">{pct(k.high20)}</b></span>
+              </figcaption>
+            </figure>
+
+            <p className="mt-4 text-[12px] leading-relaxed text-ink-2">
+              집 전체 공사 견적 {A.sample.estimates}장으로 확인. 단가를 맞출 때 쓰지 않은 견적과 맞대 봄.
+            </p>
 
             <table className="mt-5 w-full text-[14px] tabular-nums">
               <thead>
@@ -180,8 +146,8 @@ export default function SiseAbout() {
                   <td className="py-2.5 text-right font-bold text-ink">{pct(A.first.median)}</td>
                 </tr>
                 {A.bands.map(b => (
-                  <tr key={b.label} className={`border-t border-line ${b.n < 30 ? 'opacity-50' : ''}`}>
-                    <td className="py-2.5 text-ink">{b.label}{b.n < 30 ? ' · 적음' : ''}</td>
+                  <tr key={b.label} className="border-t border-line">
+                    <td className="py-2.5 text-ink">{b.label}</td>
                     <td className="py-2.5 text-right text-ink-2">{b.n}장</td>
                     <td className="py-2.5 text-right font-bold text-ink">{pct(b.median)}</td>
                   </tr>
@@ -200,7 +166,7 @@ export default function SiseAbout() {
                 '공사 전 견적 금액 — 공사 중 추가 비용은 들어 있지 않음',
               ].map(t => (
                 <li key={t} className="flex items-start gap-2">
-                  <SiseIcon name="check" className="w-4 h-4 mt-[3px] text-accent" />
+                  <SiseIcon name="info" className="w-4 h-4 mt-[3px] text-ink-2" />
                   {t}
                 </li>
               ))}
