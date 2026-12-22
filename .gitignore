@@ -50,3 +50,7 @@ output/playwright/
 _captures/
 check-live-result.json
 v2 data/
+
+# 시세 자료 생성기의 중간 산출물(사람이 확인한 뒤 src/data/sise 로 반영한다)
+/scripts/sise/out/
+__pycache__/

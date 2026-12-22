@@ -33,6 +33,7 @@ export const HOUSE_PLACES = [
   'calc-mortar',
   'calc-tile',
   'calc-tile-pro',
+  'sise', // 인테리어 시세 페이지: 맨 끝(2026-12-22)
 ] as const;
 
 export type HousePlace = (typeof HOUSE_PLACES)[number];
