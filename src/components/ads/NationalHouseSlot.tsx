@@ -49,8 +49,10 @@ interface NationalHouseSlotProps {
 }
 
 export default function NationalHouseSlot({ place, className = '', wide = false }: NationalHouseSlotProps) {
-  // 상자 크기: 휴대폰 320×100, wide 이면 PC 에서 728×90 (AD-H 와 같은 숫자)
-  const box = wide ? 'max-w-[320px] min-h-[100px] lg:max-w-[728px] lg:min-h-[90px]' : 'max-w-[320px] min-h-[100px]';
+  // [2026-12-22 형아 지적: 배너 폭이 다른 본문 상자와 안 맞음] 고정 폭(320·728) 상한을 없애고 놓인 칸 폭에 꽉 채운다.
+  //   그림 비율만 지킨다(휴대폰 그림 320:100, wide 자리 PC 그림 728:90). 그림은 2배 밀도(640·1456px)라 넓혀도 선명하다.
+  //   높이는 비율로 미리 잡혀 화면 밀림이 없다.
+  const box = wide ? 'aspect-[320/100] lg:aspect-[728/90]' : 'aspect-[320/100]';
   const mapMode = useAdMapMode();
 
   // 이 자리 스위치가 꺼져 있으면 자리 자체가 없다(공간 0)
