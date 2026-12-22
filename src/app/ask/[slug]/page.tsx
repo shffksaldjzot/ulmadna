@@ -220,7 +220,7 @@ export default async function AskPostPage({ params }: { params: Promise<{ slug: 
           </div>
           {post.body && <div className="body">{post.body}</div>}
 
-          {/* 사진: 전화번호·동호수·개인 이름을 가린 사본만 보여 준다. 아직 가리기 전이면 자리만 */}
+          {/* 사진: 개인정보와 업체 이름·로고를 가린 사본만 보여 준다(2026-12-23 문구 정리). 아직 가리기 전이면 자리만 */}
           {post.photos.length > 0 && (
             <AskPhotos photos={post.photos.map((p, i) => ({ src: p.masked ? maskedPhotoUrl(p.masked) : null, alt: photoAlt(i) }))} />
           )}

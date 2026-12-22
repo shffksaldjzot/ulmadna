@@ -15,7 +15,8 @@
 import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { getSupabaseAdmin } from '@/lib/supabase';
-import { scrubVendor } from './answerText';
+import { scrubVendor, summaryWithoutPosition } from './answerText';
+import { reportFor } from './report';
 import { commentCountWithAi, LIMITS, normalizeCategory, type AskBasis, type AskCategory, type AskKind, type AskListItem, type AskPhoto, type AskStats } from './constants';
 
 /** 서비스 역할 클라이언트를 안전하게 — 환경변수가 없으면 null */
@@ -81,7 +82,8 @@ export interface AskComment {
 }
 
 // 목록 카드에 필요한 칸만 고른다(본문·user_id 제외 — 가볍게, 그리고 회원 번호가 새지 않게)
-const LIST_COLS = 'id,slug,nickname,kind,title,trades,status,comment_count,view_count,created_at,photos';
+// pyeong: 목록 요약에서 리포트가 붙는 글인지 판단할 때 씀(2026-12-23)
+const LIST_COLS = 'id,slug,nickname,kind,title,trades,status,comment_count,view_count,created_at,photos,pyeong';
 
 // ── 말머리(category) 칸 방어 ──
 // 20261003_ask_category.sql 을 사장님이 실행하기 전에는 ask_posts.category 칸이 없다.
@@ -150,13 +152,16 @@ function toListItem(r: Record<string, unknown>, summary: string | null): AskList
   };
 }
 
-/** 여러 질문의 "가장 최근 답변 요약"을 한 번에 가져와 id → 요약 표로 */
-async function summariesFor(sb: SupabaseClient, ids: number[]): Promise<Map<number, string>> {
+/** 여러 질문의 "가장 최근 답변 요약"을 한 번에 가져와 id → 요약 표로
+ *  2026-12-23: 리포트가 붙는 견적서 글은 요약에서도 순위·범위 숫자를 뺀다(글 화면과 같은 규칙 — 숫자는 하나만) */
+async function summariesFor(sb: SupabaseClient, posts: Record<string, unknown>[]): Promise<Map<number, string>> {
   const map = new Map<number, string>();
+  const ids = posts.map((r) => Number(r.id));
   if (ids.length === 0) return map;
+  const byId = new Map(posts.map((r) => [Number(r.id), r]));
   const { data, error } = await sb
     .from('ask_answers')
-    .select('post_id,version,summary')
+    .select('post_id,version,summary,basis')
     .in('post_id', ids)
     .order('version', { ascending: false });
   if (error) {
@@ -166,7 +171,18 @@ async function summariesFor(sb: SupabaseClient, ids: number[]): Promise<Map<numb
   for (const a of data ?? []) {
     // version 큰 것부터 오므로 처음 본 것만 담는다
     // 2026-12-22: 업체 상호 거름(답변 화면과 같은 규칙)
-    if (!map.has(a.post_id)) map.set(a.post_id, scrubVendor(a.summary ?? ''));
+    if (map.has(a.post_id)) continue;
+    const r = byId.get(Number(a.post_id));
+    const withReport =
+      !!r &&
+      r.kind === 'estimate' &&
+      !!reportFor((a.basis ?? null) as Record<string, unknown> | null, {
+        id: Number(r.id),
+        pyeong: typeof r.pyeong === 'number' ? r.pyeong : null,
+        trades: Array.isArray(r.trades) ? (r.trades as string[]) : [],
+      });
+    const sum = scrubVendor(a.summary ?? '');
+    map.set(a.post_id, withReport ? summaryWithoutPosition(sum) : sum);
   }
   return map;
 }
@@ -212,7 +228,7 @@ export async function listPosts(q: ListQuery = {}): Promise<{ items: AskListItem
     }
     const rows = (data ?? []) as Record<string, unknown>[];
     const page = rows.slice(0, limit);
-    const sums = await summariesFor(sb, page.map((r) => Number(r.id)));
+    const sums = await summariesFor(sb, page);
     const items = page.map((r) => toListItem(r, sums.get(Number(r.id)) ?? null));
     const next = rows.length > limit ? items[items.length - 1]?.id ?? null : null;
     return { items, next };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { answerWithoutPosition, scrubVendor } from './answerText';
+import { answerWithoutPosition, scrubVendor, summaryWithoutPosition } from './answerText';
 
 // 운영 글 48의 답변 꼴(2026-12-22) — 리포트가 붙으면 순위·범위 숫자가 빠지고 설명·물어볼 것만 남아야 한다
 const MD = `최근 6개월·전체 지역·25~30평 조건의 올수리(턴키) 견적서 26건과 견주면, 받으신 전체 금액 4,778만원은 통상범위 3,258만~5,098만원 안에 들면서도 중간값 4,083만원보다 위쪽이에요.
@@ -44,5 +44,12 @@ describe('scrubVendor', () => {
   });
   it('자재 브랜드·"업체에 물어볼 것"은 건드리지 않는다', () => {
     expect(scrubVendor('KCC 창호 · LX 벽지 · 업체에 물어볼 것')).toBe('KCC 창호 · LX 벽지 · 업체에 물어볼 것');
+  });
+});
+
+describe('summaryWithoutPosition', () => {
+  it('목록 요약에서 순위·범위 조각만 뺀다', () => {
+    expect(summaryWithoutPosition('4,778만원 · 비슷한 견적 26건 중 상위 33% · 통상 범위 3,258만~5,098만원')).toBe('4,778만원');
+    expect(summaryWithoutPosition('6,454만원 · 항목 10줄을 견줬고 8줄이 범위 밖이에요')).toBe('6,454만원');
   });
 });

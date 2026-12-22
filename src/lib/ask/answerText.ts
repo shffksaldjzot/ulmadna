@@ -24,6 +24,14 @@ export function scrubVendor(text: string): string {
 const POSITION_RE =
   /(?:상위|하위)\s*\d|\d+(?:\.\d+)?\s*%|\d+\s*건\s*(?:중|과|와|을|를|기준|가운데)|견적서?\s*\d+\s*건|중간값|통상\s*범위|범위\s*(?:안|밖|위|아래|보다|에|를|의|끝|와는|\()|\d[\d,.]*\s*만\s*(?:원\s*)?~\s*[\d,.]+\s*만|이\s*범위는|위쪽\s*끝|아래쪽\s*끝|\d+\s*줄\s*(?:가운데|중)/;
 
+/** 목록 요약 한 줄("4,778만원 · 비슷한 견적 26건 중 상위 33% · 통상 범위 …")에서 위치·범위 조각만 뺀다(같은 POSITION_RE) */
+export function summaryWithoutPosition(summary: string): string {
+  return String(summary ?? '')
+    .split(/\s*·\s*/)
+    .filter(part => part && !POSITION_RE.test(part))
+    .join(' · ');
+}
+
 /** 한국어 문장 나누기: 마침표·물음표·느낌표 뒤 빈칸 */
 const sentences = (p: string) => p.split(/(?<=[.!?])\s+/).filter(Boolean);
 
