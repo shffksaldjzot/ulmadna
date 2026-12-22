@@ -80,7 +80,7 @@ export default function AskPhotos({ photos }: { photos: AskPhoto[] }) {
             <div key={i}>
               견적서 {i + 1}장
               <br />
-              <small>전화번호 · 동호수 가리는 중</small>
+              <small>가리는 중</small>
             </div>
           ),
         )}
