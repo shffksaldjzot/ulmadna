@@ -133,7 +133,7 @@ export default function ResultPanel({ input, output }: ResultPanelProps) {
         </div>
       </div>}
 
-      {showBasis && <BasisSheet onClose={() => setShowBasis(false)} />}
+      {showBasis && <BasisSheet onClose={() => setShowBasis(false)} area={input.basic.area} />}
 
       {/* AD-T: 토탈 인테리어 스폰서(2026-10-29) — 견적 결과 카드 바로 아래.
           빈자리면 접혀서(광고 스위치 꺼짐 포함) 화면 변화 없음 */}

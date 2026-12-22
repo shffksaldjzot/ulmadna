@@ -3,6 +3,7 @@
 // 계산 근거 화면 — 결과의 "올수리 견적 N장 기준" 알약을 누르면 뜬다.
 // 무엇으로 계산했는지(견적 수·수집 기간·검증 오차)와 묶음마다 실제 견적을 반영했는지/기존 단가인지를 보여 준다.
 // 숫자는 전부 단가표(pricebook.json)와 검증 파일(validation.json)에서 읽는다 — 화면에 숫자를 직접 적지 않는다.
+import Link from 'next/link';
 import { pricebook, validation } from '@/lib/calc-v2/pricebook';
 import type { Group } from '@/lib/calc-v2/types';
 import CalcIcon from '../icons';
@@ -19,7 +20,11 @@ function tagOf(group: Group): { text: string; cls: string } {
 
 const ym = (d: string) => `${d.slice(0, 4)}.${Number(d.slice(5, 7))}`;
 
-export default function BasisSheet({ onClose }: { onClose: () => void }) {
+/** 평형 → 같은 평형대 올수리 실제 견적 비교 페이지(20·30평대만 있음, 그 밖은 모아 보기) — 2026-12-22 */
+const siseHref = (area?: number) =>
+  area && area >= 20 && area < 30 ? '/sise/full-remodel-20py' : area && area >= 30 && area < 40 ? '/sise/full-remodel-30py' : '/sise';
+
+export default function BasisSheet({ onClose, area }: { onClose: () => void; area?: number }) {
   const c = pricebook.meta.counts;
   const row = 'flex items-center justify-between h-9 text-[13px]';
   return (
@@ -41,6 +46,15 @@ export default function BasisSheet({ onClose }: { onClose: () => void }) {
           <div className={`${row} border-t border-gray-100`}><span className="text-gray-600">공정을 알 때 중앙 오차율</span><b className="text-brown">{validation.known.medianError.toFixed(1)}%</b></div>
           <div className={row}><span className="text-gray-600">평형·창호만 알 때 중앙 오차율</span><b className="text-brown">{validation.first.medianError.toFixed(1)}%</b></div>
           <p className="text-[10px] text-gray-400">공정 확인 검증 {validation.known.n}장 · 평형·창호만 쓴 검증 {validation.first.n}장</p>
+          {/* 실제 견적 비교로 이어지는 두 줄(2026-12-22): 오차를 잰 방법 / 같은 평형대 올수리 실제 견적 */}
+          <Link href="/sise/about" className={`${row} border-t border-gray-100 text-gray-600 hover:text-brown`}>
+            <span>오차는 어떻게 쟀나</span>
+            <CalcIcon name="chev" size={12} />
+          </Link>
+          <Link href={siseHref(area)} className={`${row} text-gray-600 hover:text-brown`}>
+            <span>실제 견적 비교{siseHref(area) !== '/sise' ? ` · ${siseHref(area).includes('20py') ? '20' : '30'}평대 올수리` : ''}</span>
+            <CalcIcon name="chev" size={12} />
+          </Link>
         </div>
 
         <div>

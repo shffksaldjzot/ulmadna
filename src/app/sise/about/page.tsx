@@ -8,16 +8,33 @@ import SiseIcon from '@/components/sise/SiseIcon';
 import { JsonLd, breadcrumbLd, SITE_URL } from '@/lib/seo/jsonld';
 import { sise } from '@/lib/sise/data';
 import { ACCURACY as A } from '@/lib/sise/accuracy';
+import { getItemCount } from '@/lib/stats/estimateCount';
+
+// 맨 위 두 숫자는 홈·물어보기와 같은 값(ask_stats, 매일 09:10 갱신)을 읽는다 — 1시간마다 다시 그림
+export const revalidate = 3600;
+
+/** 견적서 장수·세부 견적 항목 수: 홈과 같은 값, 못 읽으면 자료 파일 값 */
+async function headline() {
+  const c = await getItemCount();
+  const fromDb = c.sheets != null;
+  return {
+    sheets: c.sheets ?? sise.meta.counts.estimates,
+    items: fromDb ? c.items : sise.meta.counts.lines,
+  };
+}
 
 const n = (v: number) => v.toLocaleString('ko-KR');
 const d = (s: string) => `${s.slice(0, 4)}.${s.slice(5, 7)}.${s.slice(8, 10)}`;
 const pct = (v: number) => `${v.toFixed(1)}%`;
 
-export const metadata: Metadata = {
-  title: `얼마드나 견적 계산기는 어떻게 만들었나 — 실제 견적서 ${n(sise.meta.counts.estimates)}장, 오차 공개`,
-  description: `실제 견적서 ${n(sise.meta.counts.estimates)}장·금액 항목 ${n(sise.meta.counts.lines)}줄로 만들었습니다. 집 전체 공사 견적 ${A.sample.estimates}장과 맞대 보면 견적 절반은 차이 ${pct(A.known.median)} 안, 나머지 절반은 그보다 큽니다.`,
+export async function generateMetadata(): Promise<Metadata> {
+  const h = await headline();
+  return {
+  title: `얼마드나 견적 계산기는 어떻게 만들었나 — 실제 견적서 ${n(h.sheets)}장, 오차 공개`,
+  description: `실제 견적서 ${n(h.sheets)}장·세부 견적 항목 ${n(h.items)}건으로 만들었습니다. 집 전체 공사 견적 ${A.sample.estimates}장과 맞대 보면 견적 절반은 차이 ${pct(A.known.median)} 안, 나머지 절반은 그보다 큽니다.`,
   alternates: { canonical: `${SITE_URL}/sise/about` },
-};
+  };
+}
 
 function Card({ title, icon, children }: { title: string; icon: Parameters<typeof SiseIcon>[0]['name']; children: React.ReactNode }) {
   return (
@@ -31,8 +48,9 @@ function Card({ title, icon, children }: { title: string; icon: Parameters<typeo
   );
 }
 
-export default function SiseAbout() {
+export default async function SiseAbout() {
   const m = sise.meta;
+  const h = await headline();
   const cols = [['20', '20평대'], ['30', '30평대'], ['40', '40평대'], ['all', '전체']] as const;
   const k = A.known;
   return (
@@ -54,8 +72,8 @@ export default function SiseAbout() {
           <section aria-label="모은 자료" className="bg-surface rounded-card border border-line px-5 py-8 lg:py-10">
             <ul className="grid grid-cols-1 sm:grid-cols-2 gap-7 sm:gap-4 text-center">
               {[
-                [n(m.counts.estimates), '장', '실제 견적서'],
-                [n(m.counts.lines), '줄', '금액 적힌 견적 항목'],
+                [n(h.sheets), '장', '실제 견적서'],
+                [n(h.items), '건', '세부 견적 항목'],
               ].map(([v, u, l]) => (
                 <li key={l} className="min-w-0">
                   <span className="inline-flex items-baseline gap-1 text-[44px] sm:text-[48px] lg:text-[56px] font-extrabold leading-none tracking-tight text-brown tabular-nums whitespace-nowrap">
@@ -126,7 +144,8 @@ export default function SiseAbout() {
               집 전체 공사 견적 {A.sample.estimates}장으로 확인. 단가를 맞출 때 쓰지 않은 견적과 맞대 봄.
             </p>
 
-            <table className="mt-5 w-full text-[14px] tabular-nums">
+            <p className="mt-5 text-[13px] text-ink-2">어떤 공사를 하는지 알려 줄수록 실제와 가까워져요</p>
+            <table className="mt-1 w-full text-[14px] tabular-nums">
               <thead>
                 <tr className="text-[12px] text-ink-2">
                   <th className="text-left font-semibold py-2">경우</th>
@@ -136,12 +155,12 @@ export default function SiseAbout() {
               </thead>
               <tbody>
                 <tr className="border-t border-line">
-                  <td className="py-2.5 text-ink">공정을 고른 뒤</td>
+                  <td className="py-2.5 text-ink">공사 범위까지 맞췄을 때</td>
                   <td className="py-2.5 text-right text-ink-2">{A.sample.estimates}장</td>
                   <td className="py-2.5 text-right font-bold text-ink">{pct(k.median)}</td>
                 </tr>
                 <tr className="border-t border-line">
-                  <td className="py-2.5 text-ink">평형만 고른 첫 화면</td>
+                  <td className="py-2.5 text-ink">평형만 넣었을 때</td>
                   <td className="py-2.5 text-right text-ink-2">{A.first.estimates}장</td>
                   <td className="py-2.5 text-right font-bold text-ink">{pct(A.first.median)}</td>
                 </tr>

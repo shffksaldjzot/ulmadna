@@ -10,6 +10,9 @@
 //        (이전 경과: 12-22 1차 매일 갱신·증가 표시 / 2차 세부 항목 수 추가 / 3차 "+1,000" 규칙 폐지)
 //        2026-12-22 실행 결과: items 20,578 / itemsDelta +2.
 //        같은 날 "만든 이유" 구역 리디자인: 숫자 옆 갱신일 조각("12.22 갱신")용으로 updated 도 돌려준다.
+// [2026-12-22 5차] 숫자 통일(운영자 지시): build-stats.mjs 가 items 를 "중복 뺀" 기준(사이트 시세 생성기와 같은 규칙)으로 바꾸고
+//        sheets(실제 견적서 장수)를 더했다. 홈·물어보기·/sise/about 이 모두 이 값을 읽는다. 캐시 열쇠 v7.
+//        2026-12-22 실행 결과: sheets 935 / items 20,318(전 기준 20,578).
 // [캐시] unstable_cache 1시간(3600초) — 방문마다 DB를 치지 않는다.
 // [폴백] 표/키가 없거나 연결 실패면 마지막 알려진 값(FALLBACK)을 돌려준다(증가분은 0 = 표시 안 함).
 // ──────────────────────────────────────────────
@@ -22,12 +25,14 @@ export type ItemCount = {
   items: number;
   /** 어제 대비 증가분(0 이하면 0 — 화면에서 안 보임) */
   itemsDelta: number;
+  /** 실제 견적서 장수(중복 뺀 기준). 값이 없으면 null — 쓰는 화면이 자기 자료 값으로 대신한다 */
+  sheets: number | null;
   /** 마지막 갱신일 "2026.12.22"(없으면 null — 화면에서 날짜 조각 숨김) */
   updated: string | null;
 };
 
 /** DB 실패 시 쓰는 마지막 알려진 값(2026-12-22 기준) */
-export const FALLBACK: ItemCount = { items: 20578, itemsDelta: 0, updated: null };
+export const FALLBACK: ItemCount = { items: 20318, itemsDelta: 0, sheets: null, updated: null };
 
 /** 실제 DB 조회(캐시 안쪽). 실패하면 throw 하지 않고 폴백 값을 돌려준다 */
 async function fetchCount(): Promise<ItemCount> {
@@ -42,11 +47,11 @@ async function fetchCount(): Promise<ItemCount> {
     // 0 이하·비정상 값이면 폴백(화면에 0건이 뜨는 사고 방지)
     if (!items) return FALLBACK;
     const updated = typeof d.updated === 'string' && /^\d{4}[.-]\d{2}[.-]\d{2}/.test(d.updated) ? d.updated : null;
-    return { items, itemsDelta: pos(d.itemsDelta), updated };
+    return { items, itemsDelta: pos(d.itemsDelta), sheets: pos(d.sheets) || null, updated };
   } catch {
     return FALLBACK;
   }
 }
 
 /** 1시간 캐시된 세부 공정 데이터 수 + 오늘 증가분 */
-export const getItemCount = unstable_cache(fetchCount, ['item-count-v6'], { revalidate: 3600 });
+export const getItemCount = unstable_cache(fetchCount, ['item-count-v7'], { revalidate: 3600 });
