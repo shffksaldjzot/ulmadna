@@ -47,6 +47,7 @@ import {
 import { CONTACT_PHONE_DISPLAY, CONTACT_PHONE_TEL } from '@/lib/contact';
 import EstimateReport from '@/components/ask/report/EstimateReport';
 import { reportFor } from '@/lib/ask/report';
+import { answerWithoutPosition, scrubVendor } from '@/lib/ask/answerText';
 
 // 2026-10-03 운영 500 수리: ISR(정적 + 60초 보관)로 두면 Vercel에서 세션 확인(auth) 같은
 // 동적 호출과 충돌해 상세가 500으로 떨어졌다(집컴에서는 재현 안 됨). 요청마다 서버에서
@@ -74,6 +75,17 @@ function waitedOver30Min(createdAt: string): boolean {
 
 const loadAnswer = cache(async (postId: number) => getLatestAnswer(postId));
 
+// 2026-12-22(2차) 형아 결정 — 숫자는 하나만: 리포트가 붙는 글은 답변에서 순위·범위 숫자를 빼고(화면에서만, DB 본문은 그대로)
+// 리포트 숫자만 보인다. 업체 상호 거름은 모든 글에. 메타 설명·구조화 데이터·본문이 같은 글을 쓰게 여기서 한 번에 만든다.
+type PostOf = NonNullable<Awaited<ReturnType<typeof getPostById>>>;
+type AnswerOf = NonNullable<Awaited<ReturnType<typeof getLatestAnswer>>>;
+function reportOf(post: PostOf, answer: AnswerOf | null) {
+  return answer && post.kind === 'estimate' ? reportFor(answer.basis as Record<string, unknown>, post) : null;
+}
+function shownAnswerMd(answer: AnswerOf, withReport: boolean): string {
+  return scrubVendor(withReport ? answerWithoutPosition(answer.body_md) : answer.body_md);
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug: raw } = await params;
   const { post } = await loadPost(raw);
@@ -83,7 +95,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   // <title>·OG 는 "[말머리] 제목" 형식(네이버 카페식)
   const title = `${titleWithCategory(post.category, post.title)}${cond ? ` (${cond})` : ''} — 얼마드나 물어보기`;
   // 설명문: 답변 한 줄 요약 → 없으면 질문 본문 앞부분
-  const description = (answer?.summary || stripMarkdown(post.body) || post.title).slice(0, 150);
+  const report = reportOf(post, answer);
+  const answerSummary = answer ? (report ? stripMarkdown(shownAnswerMd(answer, true)) : scrubVendor(answer.summary || '')) : '';
+  const description = (answerSummary || stripMarkdown(post.body) || post.title).slice(0, 150);
   const url = `${SITE}${askHref(post.slug)}`;
   const firstPhoto = post.photos.find((p) => p.masked);
   return {
@@ -120,11 +134,14 @@ export default async function AskPostPage({ params }: { params: Promise<{ slug: 
   const uid = await currentUserId().catch(() => null);
   const isAuthor = !!uid && uid === post.user_id;
   if (isAuthor && answer && !answer.author_read_at) await markAuthorRead(answer.id);
+  // 내 견적서 비교 리포트(2026-12-22): 견적서 글 + 답이 있을 때만. 숫자는 판독 결과와 시세 자료로만 계산
+  const report = reportOf(post, answer);
+  const answerMd = answer ? shownAnswerMd(answer, !!report) : '';
   const [comments, similar, helpful, answerHtml] = await Promise.all([
     getComments(post.id),
     similarPosts(post, 5),
     answer ? helpfulCount(answer.id) : Promise.resolve(0),
-    answer ? renderAnswerMarkdown(answer.body_md) : Promise.resolve(''),
+    answer ? renderAnswerMarkdown(answerMd) : Promise.resolve(''),
   ]);
 
   const kindLabel = categoryLabel(post.category); // 말머리 이름(옛 종류 자리)
@@ -140,8 +157,6 @@ export default async function AskPostPage({ params }: { params: Promise<{ slug: 
   const photoAlt = (i: number) => `${cond || '인테리어'} 견적서 ${i + 1}`;
   // 오래 기다렸는데 아직 답이 없으면(30분+) 솔직하게 "늦어지고 있어요"
   const late = !answer && waitedOver30Min(post.created_at);
-  // 내 견적서 비교 리포트(2026-12-22): 견적서 글 + 답이 있을 때만. 숫자는 판독 결과와 시세 자료로만 계산
-  const report = answer && post.kind === 'estimate' ? reportFor(answer.basis as Record<string, unknown>, post) : null;
 
   // ── 검색엔진용 구조화 데이터(QAPage): 질문 + 채택 답변(=AI 답변) ──
   const qaLd = answer
@@ -157,7 +172,7 @@ export default async function AskPostPage({ params }: { params: Promise<{ slug: 
           author: { '@type': 'Person', name: post.nickname },
           acceptedAnswer: {
             '@type': 'Answer',
-            text: stripMarkdown(answer.body_md).slice(0, 3000),
+            text: stripMarkdown(answerMd).slice(0, 3000),
             dateCreated: answer.created_at,
             url: `${SITE}${askHref(post.slug)}#answer`,
             author: { '@type': 'Organization', name: '얼마드나 AI', url: SITE },
@@ -242,13 +257,14 @@ export default async function AskPostPage({ params }: { params: Promise<{ slug: 
                   {answer.version > 1 ? ` · ${shortDate(answer.created_at.slice(0, 10))} 수정됨` : ''}
                 </small>
               </div>
-              {answer.basis.n ? <span className="badge">비슷한 견적서 {answer.basis.n.toLocaleString()}건 기준</span> : null}
+              {answer.basis.n && !report ? <span className="badge">비슷한 견적서 {answer.basis.n.toLocaleString()}건 기준</span> : null}
             </div>
             <div className="body">
               <div dangerouslySetInnerHTML={{ __html: answerHtml }} />
-              {(answer.basis.n || calcs.length > 0 || (answer.basis.posts?.length ?? 0) > 0) && (
+              {((answer.basis.n && !report) || calcs.length > 0 || (answer.basis.posts?.length ?? 0) > 0) && (
                 <div className="ref">
-                  {answer.basis.n ? (
+                  {/* 리포트가 붙으면 답변 쪽 표본 수(근거 N건)는 숨긴다 — 리포트의 N건과 두 숫자가 되지 않게 */}
+                  {answer.basis.n && !report ? (
                     <span>
                       근거 · {[answer.basis.period, answer.basis.region].filter(Boolean).join(' ')} 견적서 {answer.basis.n.toLocaleString()}건
                     </span>
@@ -314,7 +330,7 @@ export default async function AskPostPage({ params }: { params: Promise<{ slug: 
                   <b>{c.is_ai ? '얼마드나 AI' : c.nickname}</b>
                   <span>{fmtTime(c.created_at)}</span>
                 </div>
-                <p>{c.body}</p>
+                <p>{c.is_ai ? scrubVendor(c.body) : c.body}</p>
               </div>
             ))}
           </section>

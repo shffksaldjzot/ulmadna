@@ -64,6 +64,8 @@ export default function AskNewForm({
   const kind = category ? kindFromCategory(category) : null;
   const [from, setFrom] = useState<string | null>(fromSlug);
   const [photos, setPhotos] = useState<PickedPhoto[]>([]);
+  // 통계 동의 칸: 견적서 비교·견적서 말머리이거나 사진을 한 장이라도 고르면 보인다(사이트 스위치 켜짐일 때)
+  const showConsent = consent && (report || kind === 'estimate' || photos.length > 0);
   const [title, setTitle] = useState('');
   const [pyeongSel, setPyeongSel] = useState(''); // '' | 'custom' | PYEONG_OPTIONS 번호
   const [pyeongCustom, setPyeongCustom] = useState('');
@@ -222,7 +224,7 @@ export default function AskNewForm({
           type_code: opt ? opt.type : null,
           region: region || null,
           trades: sendTrades(),
-          ...(report && consent ? { stats_consent: statsOk } : {}),
+          ...(showConsent ? { stats_consent: statsOk } : {}),
           photos: photos.filter((x) => x.status === 'done' && x.path).map((x) => x.path),
           from_slug: from,
           notify: notifyAvail.available ? notifyPayload(notifyNow) : null,
@@ -449,8 +451,9 @@ export default function AskNewForm({
             {!report && <div className="hint">공사 범위 · 포함 항목 · 현장 상태를 적을수록 비교가 정확해져요</div>}
           </div>
 
-          {/* 견적서 비교: 통계 동의(스위치 켜짐일 때만) */}
-          {report && consent && (
+          {/* 통계 동의(스위치 켜짐일 때) — 2026-12-22 형아 결정: 견적서 비교뿐 아니라 사진을 올리는 모든 질문에 보인다
+              (작업자는 사진이 있으면 말머리와 상관없이 판독하므로). 처음 값은 켜 둠, 끄면 그 견적은 통계에 저장하지 않는다. */}
+          {showConsent && (
             <div className={`f ask-notify${statsOk ? ' on' : ''}`}>
               <button type="button" role="switch" aria-checked={statsOk} className="an-row" onClick={() => setStatsOk(!statsOk)}>
                 <SiseIcon name="chart" className="i" />
@@ -459,7 +462,7 @@ export default function AskNewForm({
               </button>
               <p className="an-note" style={{ marginTop: 8 }}>
                 <SiseIcon name="lock" className="i" />
-                이름 · 주소 · 단지명 · 업체명 · 전화번호는 빼요
+                이름 · 주소 · 연락처는 통계에 쓰지 않아요
               </p>
             </div>
           )}

@@ -32,7 +32,7 @@ export default async function AskNewPage({ searchParams }: { searchParams: Promi
   const blog = blogPostRef(safe);
   return (
     <AskShell>
-      <AskNewForm fromSlug={blog?.slug ?? null} fromTitle={blog?.title ?? null} />
+      <AskNewForm fromSlug={blog?.slug ?? null} fromTitle={blog?.title ?? null} consent={statsConsentOn()} />
     </AskShell>
   );
 }
