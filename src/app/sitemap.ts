@@ -54,6 +54,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE}/calc/tile-pro`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.8 },
     // 실제 견적 비교(2026-12-22) — 모아 보기 + 공개한 품목 페이지(자료 파일 기준)
     { url: `${SITE}/sise`, lastModified: new Date(sise.meta.builtAt), changeFrequency: 'weekly', priority: 0.8 },
+    { url: `${SITE}/sise/about`, lastModified: new Date(sise.meta.builtAt), changeFrequency: 'monthly', priority: 0.6 },
     ...publishedPages().map(p => ({ url: `${SITE}/sise/${p.slug}`, lastModified: new Date(sise.meta.builtAt), changeFrequency: 'weekly' as const, priority: 0.8 })),
     // 물어보기 목록 (2026년 10월 03일)
     { url: `${SITE}/ask`, lastModified: new Date(), changeFrequency: 'hourly' as const, priority: 0.8 },

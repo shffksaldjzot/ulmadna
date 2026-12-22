@@ -6,6 +6,7 @@
 //     집계(GA)에는 "넣어 봤다"는 사실과 페이지 이름만 보낸다(금액은 보내지 않는다).
 //  3) 금액대별 실제 건수 막대
 import { useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import RangeBar from './RangeBar';
 import SiseIcon from './SiseIcon';
 import { position, won } from '@/lib/sise/data';
@@ -58,7 +59,7 @@ export default function SiseHero(p: HeroProps) {
       {/* 1) 큰 숫자 */}
       <section className="bg-surface rounded-card border border-line p-5 lg:p-6">
         <nav aria-label="현재 위치" className="text-[12px] text-ink-2 flex items-center gap-1">
-          <a href="/sise" className="hover:text-accent">실제 견적 비교</a>
+          <Link href="/sise" className="hover:text-accent">실제 견적 비교</Link>
           <span aria-hidden="true">›</span>
           <span>{p.crumb}</span>
         </nav>
@@ -76,10 +77,14 @@ export default function SiseHero(p: HeroProps) {
           <span className="text-[13px] font-semibold text-ink-2">가운데 값 · 부가세 별도</span>
         </div>
 
-        <p className="mt-3 inline-flex items-center gap-2 h-9 px-3.5 rounded-chip bg-bg text-[13px] font-semibold text-ink">
+        <Link
+          href="/sise/about"
+          className="mt-3 inline-flex items-center gap-2 h-9 px-3.5 rounded-chip bg-bg text-[13px] font-semibold text-ink hover:text-accent"
+        >
           <SiseIcon name="doc" className="w-4 h-4 text-brown" />
           실제 견적서 {n(p.n)}건 기준 · {p.updated} 갱신
-        </p>
+          <SiseIcon name="arrow" className="w-3.5 h-3.5 text-ink-2" />
+        </Link>
 
         <div className="mt-5">
           <RangeBar p10={p.p10} p25={p.p25} median={p.median} p75={p.p75} p90={p.p90} mine={valid ? amount : null} />

@@ -75,10 +75,13 @@ export interface SiseBook {
   meta: {
     builtAt: string;
     period: [string, string];
-    counts: { estimates: number; full: number; clean: number; ask: number };
+    /** lines = 금액이 적힌 견적 항목 줄 수(자료 파일을 만든 날 기준) */
+    counts: { estimates: number; full: number; clean: number; ask: number; lines: number };
     rules: { minPage: number; minThin: number; minFactor: number };
   };
   pages: SisePage[];
+  /** 품목 × 평형대 건수 표(10건 미만 칸은 median 없음) */
+  table: { item: string; label: string; cells: Record<'20' | '30' | '40' | 'all', { n: number; median?: number | null }> }[];
 }
 
 export const sise = raw as unknown as SiseBook;

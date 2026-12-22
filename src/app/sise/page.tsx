@@ -26,10 +26,11 @@ export default function SiseIndex() {
       <main className="pb-10">
         <Container as="div" className="pt-4 max-w-[720px]! break-keep">
           <h1 className="t-page text-ink">실제 견적 비교</h1>
-          <p className="mt-1.5 inline-flex items-center gap-1.5 text-[13px] text-ink-2">
+          <Link href="/sise/about" className="mt-1.5 inline-flex items-center gap-1.5 text-[13px] text-ink-2 hover:text-accent">
             <SiseIcon name="doc" className="w-4 h-4 text-brown" />
             집 전체 공사 실제 견적서 · {ym(sise.meta.period[1])} 갱신 · 부가세 별도
-          </p>
+            <SiseIcon name="arrow" className="w-3.5 h-3.5" />
+          </Link>
           <ul className="mt-4 grid grid-cols-2 lg:grid-cols-3 gap-3">
             {pages.map(p => (
               <li key={p.slug}>

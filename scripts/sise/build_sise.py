@@ -335,9 +335,12 @@ def build(E):
                 hist=hist(vals), checks=checks(it, rs),
                 includes=sorted(inc, key=lambda x: -x['rate']), factors=fac, cases=cases))
     book = dict(meta=dict(builtAt=datetime.date.today().isoformat(), period=[min(e['date'] for e in E), max(e['date'] for e in E)],
-                          counts=dict(estimates=len(E), full=len([e for e in E if e['full']]), clean=len(CLEAN), ask=sum(1 for e in E if e['ask'])),
+                          counts=dict(estimates=len(E), full=len([e for e in E if e['full']]), clean=len(CLEAN), ask=sum(1 for e in E if e['ask']),
+                                      lines=sum(1 for e in E for i in e['items'] if (i['amt'] or 0) > 0)),
                           rules=dict(minPage=MIN_PAGE, minThin=MIN_THIN, minFactor=MIN_FACTOR)),
-                pages=pages)
+                pages=pages,
+                # 품목 × 평형대 건수 표("이 숫자는 어떻게 만들었나" 페이지). 칸마다 건수와, 10건 이상이면 가운데 값
+                table=[dict(item=t['item'], label=t['label'], cells={k: dict(n=t['stats'][k]['n'], median=t['stats'][k].get('median')) for k in ('20', '30', '40', 'all')}) for t in table])
     return book, table
 
 
