@@ -74,6 +74,12 @@ export const NEXT_STEPS: Record<string, NextPlacement[]> = {
     { at: "<!--next:budget-->", part: { kind: "budget" } },
     { at: "end", part: { kind: "path", path: "banself" } },
   ],
+  "interior-estimate-baseline": [
+    // 평형대별 범위 표 바로 아래: 실제 견적 비교 카드(올수리 30평대·20평대, 욕실 30평대)
+    { at: "<!--next:sise-->", part: { kind: "sise", slugs: ["full-remodel-30py", "full-remodel-20py", "bathroom-30py"] } },
+    // 홈 계산기 안내 문단 아래: 공정별 예산 칸
+    { at: "<!--next:budget-->", part: { kind: "budget" } },
+  ],
 };
 
 export function nextStepsOf(slug: string): NextPlacement[] {
