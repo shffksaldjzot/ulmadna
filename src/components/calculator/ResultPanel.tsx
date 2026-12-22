@@ -1,32 +1,47 @@
 'use client';
 
+// 홈 견적 계산기 결과 패널
+// 2026년 12월 22일(실제 견적 기준 단가표로 교체하면서 바뀐 것)
+//  - 큰 숫자 = 공사비 + 공과잡비·이윤 등(부가세 별도). 예비비는 더하지 않는다. 부가세 포함액을 같이 적는다.
+//  - "합리적인 수준이에요" 배지와 예비비 선택을 없앴다(근거를 댈 수 없는 판정·숫자).
+//  - 근거 표시: "올수리 견적 N장 기준" 알약 → 계산 근거 화면
+//  - 범위 띠: 집 전체 공사 상태일 때 검증 견적 약 절반이 든 범위
+
 import { useState, useRef } from 'react';
-import type { CalculatorInput, CalculatorOutput, CalculatorAction } from '@/types/calculator';
+import type { EstimateAction, EstimateInput, EstimateOutput } from '@/lib/calc-v2/types';
+import { pricebook, validation } from '@/lib/calc-v2/pricebook';
 import { formatPerPyeong, formatWonExact, formatPercent } from '@/lib/format';
 import type { HistorySnapshot } from '@/hooks/useCalculator';
 import PdfDownload from './actions/PdfDownload';
 import ExcelDownload from './actions/ExcelDownload';
 import KakaoShare from './actions/KakaoShare';
 import SaveEstimate from './actions/SaveEstimate';
-import ContingencySelector from './results/ContingencySelector';
-import RealRangeBar from './results/RealRangeBar';
+import RangeBand from './results/RangeBand';
+import BasisSheet from './results/BasisSheet';
 import MissingChecklist from './results/MissingChecklist';
 import AdSlot from '@/components/ads/AdSlot';
+import CalcIcon from './icons';
 
 interface ResultPanelProps {
-  input: CalculatorInput;
-  output: CalculatorOutput;
-  dispatch: React.Dispatch<CalculatorAction>;
+  input: EstimateInput;
+  output: EstimateOutput;
+  dispatch: React.Dispatch<EstimateAction>;
 }
 
-const GRADE_LABELS: Record<string, string> = {
-  basic: '기본(가성비)', mid: '중급(대중적)', premium: '고급(프리미엄)',
-};
 const HOUSING_LABELS: Record<string, string> = {
   under10: '10년 미만', ten20: '10~20년', over20: '20년 이상',
 };
 
-export default function ResultPanel({ input, output, dispatch }: ResultPanelProps) {
+/** 평형대 이름(근거 견적 수를 찾는 열쇠) */
+function bandOf(area: number): string {
+  if (area < 20) return '10평대';
+  if (area < 30) return '20평대';
+  if (area < 40) return '30평대';
+  if (area < 50) return '40평대';
+  return '50평대+';
+}
+
+export default function ResultPanel({ input, output }: ResultPanelProps) {
   const [showAll, setShowAll] = useState(false);
   const [title, setTitle] = useState('');
   // SaveEstimate에서 "제목 입력 필요" alert 뜬 직후 자동 focus 이동을 위해 ref 보유
@@ -34,8 +49,11 @@ export default function ResultPanel({ input, output, dispatch }: ResultPanelProp
   const [showCompare, setShowCompare] = useState(false);
   const [history, setHistory] = useState<HistorySnapshot[]>([]);
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
-  const rColor = output.rationality.level === 'good' ? 'text-safe' : output.rationality.level === 'normal' ? 'text-amber' : 'text-danger';
-  const rBg = output.rationality.level === 'good' ? 'bg-safe/10' : output.rationality.level === 'normal' ? 'bg-amber/10' : 'bg-danger/10';
+  const [showBasis, setShowBasis] = useState(false);
+  // 이 평형대의 올수리 견적 수 — 40건 미만이면 "참고" 표시를 단다(40평대 24장, 10평대 12장 등)
+  const bandN = validation.bands[bandOf(input.basic.area)] ?? 0;
+  const thinBand = input.basic.area > 0 && bandN < 40;
+  const man = (v: number) => Math.round(v / 10000).toLocaleString('ko-KR');
 
   const isEmpty = output.total === 0;
 
@@ -51,7 +69,7 @@ export default function ResultPanel({ input, output, dispatch }: ResultPanelProp
           </div>
           <h3 className="text-lg font-bold text-brown mb-2">견적을 시작해보세요</h3>
           <p className="text-sm text-gray-400 leading-relaxed">
-            평형과 등급을 선택하고,<br />
+            평형과 연식을 선택하고,<br />
             필요한 공정을 켜면<br />
             예상 견적이 바로 나와요.
           </p>
@@ -75,35 +93,47 @@ export default function ResultPanel({ input, output, dispatch }: ResultPanelProp
       {/* 견적 카드
           * id="result-card": 하단 고정바 숨김 판정용 IntersectionObserver 타겟 (v2 명세 §7.2) */}
       {!isEmpty && <div id="result-card" className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-        <p className="text-[10px] text-gold tracking-widest mb-1">실시간 견적 결과</p>
-        <p className="text-xs text-gray-400 mb-4">
-          {input.basic.area}평 · {HOUSING_LABELS[input.basic.housingType]} · {GRADE_LABELS[input.basic.grade]}
+        <p className="text-xs text-gray-400 mb-3">
+          {input.basic.area}평 · {HOUSING_LABELS[input.basic.housingType]}
         </p>
 
         <p className="text-3xl lg:text-4xl font-bold text-brown tracking-tight">
-          {Math.round(output.total / 10000).toLocaleString()}만원
+          {man(output.total)}만원
+          <span className="text-xs font-medium text-gray-400 tracking-normal ml-2">부가세 별도</span>
         </p>
-        <p className="text-sm text-gray-400 mt-1">
-          평당 {formatPerPyeong(output.perPyeong)}
-        </p>
+        <p className="text-sm text-gray-400 mt-1">평당 {formatPerPyeong(output.perPyeong)}</p>
 
-        {/* 실제 견적 범위 속 내 위치 (20·30평대 올수리일 때만) */}
-        <RealRangeBar input={input} total={output.total} />
+        {/* 근거 표시 — 누르면 계산 근거 화면 */}
+        <button
+          type="button"
+          onClick={() => setShowBasis(true)}
+          className="mt-3 inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-gold/15 text-brown text-xs font-semibold hover:bg-gold/25 transition-colors"
+        >
+          <CalcIcon name="doc" size={14} />
+          올수리 견적 {pricebook.meta.counts.clean.toLocaleString('ko-KR')}장 기준
+          <CalcIcon name="chev" size={12} />
+        </button>
 
-        {/* 예비비 조정 */}
-        <div className="mt-3">
-          <ContingencySelector
-            value={output.contingencyRate}
-            onChange={rate => dispatch({ type: 'SET_CONTINGENCY_RATE', payload: rate })}
-          />
-        </div>
+        {/* 범위 띠(집 전체 공사 상태) / 부분 공사 안내 / 근거가 적은 평형 안내 */}
+        {output.range ? (
+          <RangeBand total={output.total} range={output.range} />
+        ) : (
+          <p className="mt-3 text-xs text-gray-400">고른 공정만 계산 · 금액은 올수리 견적 기준</p>
+        )}
+        {thinBand && (
+          <p className="mt-2 text-[11px] text-gray-400">{bandOf(input.basic.area)} 견적 {bandN}건 · 참고용</p>
+        )}
 
-        {/* 합리성 배지 */}
-        <div className={`inline-flex items-center gap-1.5 mt-3 px-3 py-1.5 rounded-full ${rBg}`}>
-          <span className={`w-2 h-2 rounded-full ${rColor.replace('text-', 'bg-')}`} />
-          <span className={`text-xs font-medium ${rColor}`}>{output.rationality.comment}</span>
+        {/* 금액 구성 */}
+        <div className="mt-4 pt-3 border-t border-gray-100 space-y-1.5 text-sm">
+          <div className="flex justify-between"><span className="text-gray-500">공사비</span><span className="font-semibold text-brown tabular-nums">{man(output.subtotal)}만원</span></div>
+          <div className="flex justify-between"><span className="text-gray-500">공과잡비·이윤 등 {(output.overheadRate * 100).toFixed(1)}%</span><span className="font-semibold text-brown tabular-nums">{man(output.overhead)}만원</span></div>
+          <div className="flex justify-between pt-1.5 border-t border-gray-50"><span className="text-gray-500">부가세 10% 가정</span><span className="font-semibold text-brown tabular-nums">{man(output.vat)}만원</span></div>
+          <div className="flex justify-between"><span className="font-bold text-brown">부가세 포함 예상액</span><span className="font-bold text-brown text-base tabular-nums">{man(output.totalWithVat)}만원</span></div>
         </div>
       </div>}
+
+      {showBasis && <BasisSheet onClose={() => setShowBasis(false)} />}
 
       {/* AD-T: 토탈 인테리어 스폰서(2026-10-29) — 견적 결과 카드 바로 아래.
           빈자리면 접혀서(광고 스위치 꺼짐 포함) 화면 변화 없음 */}
@@ -207,6 +237,8 @@ export default function ResultPanel({ input, output, dispatch }: ResultPanelProp
                     >
                       <span className="font-medium">{h.area}평 · {Math.round(h.total / 10000).toLocaleString()}만원</span>
                       <span className="text-gray-300 ml-2">{new Date(h.timestamp).toLocaleString('ko-KR', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
+                      {/* 계산 기준이 바뀌기 전 기록(이윤·예비비가 더해진 금액)은 따로 표시한다 */}
+                      {h.basis !== 2 && <span className="ml-2 text-[10px] text-gray-400 border border-gray-200 rounded px-1">예전 기준</span>}
                     </button>
                   ))}
                 </div>
@@ -235,6 +267,11 @@ export default function ResultPanel({ input, output, dispatch }: ResultPanelProp
 
                   return (
                     <div className="space-y-3 border-t border-gray-100 pt-3">
+                      {sel.basis !== 2 && (
+                        <p className="text-[11px] text-gray-400 bg-cream rounded-lg px-3 py-2">
+                          이 기록은 계산 기준이 바뀌기 전 것이라(이윤·예비비 포함, 예전 단가) 금액과 공정 이름이 지금과 다르게 보일 수 있어요.
+                        </p>
+                      )}
                       {/* Total comparison */}
                       <div className="grid grid-cols-2 gap-3">
                         <div className="bg-cream/50 rounded-xl p-3 text-center">
@@ -292,14 +329,14 @@ export default function ResultPanel({ input, output, dispatch }: ResultPanelProp
       {/* 면책 + 출처 */}
       <div className="bg-cream rounded-2xl p-4 space-y-1.5">
         <p className="text-xs text-gray-500 text-center">
-          본 견적은 시장 평균 기반의 <strong>참고용 예상 금액</strong>입니다.
+          실제 견적서로 계산한 <strong>참고용 예상 금액</strong>입니다.
         </p>
         <p className="text-xs text-gray-400 text-center leading-relaxed">
-          실제 비용은 현장 상황 · 자재 수급 · 지역에 따라 달라질 수 있습니다.
-          반드시 인테리어 전문 업체와 상의하세요.
+          계약 전 견적 기준 · 공사 중 추가 비용 별도.
+          현장 상황 · 공사 범위 · 자재 · 업체에 따라 달라집니다.
         </p>
         <p className="text-[11px] text-gray-300 text-center">
-          2025~2026 시장 평균 기반
+          {pricebook.meta.period[0].slice(0, 4)}년 {Number(pricebook.meta.period[0].slice(5, 7))}~{Number(pricebook.meta.period[1].slice(5, 7))}월 견적 기준
         </p>
       </div>
     </div>

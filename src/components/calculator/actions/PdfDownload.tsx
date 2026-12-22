@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import type { CalculatorInput, CalculatorOutput } from '@/types/calculator';
+import type { EstimateInput as CalculatorInput, EstimateOutput as CalculatorOutput } from '@/lib/calc-v2/types';
 import { fetchServedAd, useAdMapMode } from '@/lib/ads/useServedAd';
 
 interface PdfDownloadProps {

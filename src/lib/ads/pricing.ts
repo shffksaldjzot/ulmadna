@@ -97,7 +97,7 @@ export function fromDbSlot(slotKind: string, process: string | null | undefined)
   return slotKind as SlotKind;
 }
 
-/** 공정 스폰서(AD-P) 공정 이름 — ProcessToggles.tsx 의 PROCESS_GROUPS 라벨과 같아야 한다(맞춰서 수정) */
+/** 공정 스폰서(AD-P) 공정 이름 — 홈 계산기 단가표(src/data/calc-v2/pricebook.json)의 adGroup 이름과 같아야 한다(맞춰서 수정) */
 export const AD_PROCESS_GROUPS = [
   '철거', '확장·설비', '전기·조명', '에어컨', '목공', '창호', '도배·바닥', '도장·필름', '타일', '욕실', '주방', '가구', '부대비용',
   // 미장: 홈 공정 목록엔 없는 공정 — 미장 계산기와 그 공정 블로그 글 2곳에만 나온다(2026-10-29)
@@ -106,7 +106,7 @@ export const AD_PROCESS_GROUPS = [
 
 /**
  * 공정 계산기 → 공정 스폰서(AD-P) 공정 이름 (2026-10-29)
- *  - 홈 공정 목록(ProcessToggles)과 같은 글자를 써야 같은 광고주가 잡힌다.
+ *  - 홈 공정 목록(단가표의 adGroup)과 같은 글자를 써야 같은 광고주가 잡힌다.
  *    홈은 도배와 바닥재를 '도배·바닥' 한 묶음으로 쓰므로 두 계산기 모두 '도배·바닥'.
  *  - 미장은 홈 목록에 없어 '미장' 을 따로 둔다.
  */

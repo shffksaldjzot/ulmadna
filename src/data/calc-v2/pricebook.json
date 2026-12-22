@@ -1,0 +1,1968 @@
+{
+ "meta": {
+  "version": "3",
+  "builtAt": "2026-12-22",
+  "period": [
+   "2026-03-14",
+   "2026-12-21"
+  ],
+  "counts": {
+   "posts": 827,
+   "estimates": 935,
+   "full": 345,
+   "clean": 259,
+   "cleanHomes": 249,
+   "ask": 16,
+   "askFull": 7
+  },
+  "overheadRate": 0.03,
+  "overheadNote": "간접비 줄이 있는 견적 194건(75%)의 가운데 값은 5.8%, 줄이 없으면 0으로 본 전체 가운데 값 3.0%",
+  "rules": {
+   "minReal": 30,
+   "minThin": 10,
+   "defaultOnRate": 40,
+   "minSkeleton": 0.15
+  },
+  "notes": [
+   "배관·설비: \"수도·배수 배관\"(따로 적힌 비율 41%)을 기본 꺼짐으로 돌림 — 켜 두면 기본 켜짐 합이 설비 합계 중앙 140만을 넘음"
+  ],
+  "separateLines": [
+   {
+    "label": "철거 폐기물 처리",
+    "rate": 75,
+    "median": 1000000,
+    "n": 252
+   },
+   {
+    "label": "보양",
+    "rate": 56,
+    "median": 340000,
+    "n": 184
+   },
+   {
+    "label": "입주청소",
+    "rate": 46,
+    "median": 510000,
+    "n": 137
+   },
+   {
+    "label": "실리콘 마감",
+    "rate": 36,
+    "median": 400000,
+    "n": 119
+   },
+   {
+    "label": "가스 배관",
+    "rate": 32,
+    "median": 150000,
+    "n": 100
+   },
+   {
+    "label": "동의서·허가 대행",
+    "rate": 34,
+    "median": 400000,
+    "n": 107
+   }
+  ]
+ },
+ "groups": [
+  {
+   "id": "demolition",
+   "label": "철거",
+   "icon": "demo",
+   "adGroup": "철거",
+   "defaultOn": {
+    "under10": false,
+    "ten20": true,
+    "over20": true
+   },
+   "total": null,
+   "choice": {
+    "label": "철거 범위",
+    "default": "full",
+    "options": [
+     {
+      "id": "partial",
+      "label": "욕실·주방 위주",
+      "hint": "욕실·싱크대·가구",
+      "amount": {
+       "fixed": 500000,
+       "perPyeong": 30000
+      },
+      "source": {
+       "kind": "kept",
+       "n": null,
+       "thin": false,
+       "note": "기존 단가 유지(평당 3만 + 폐기물 50만)"
+      }
+     },
+     {
+      "id": "full",
+      "label": "집 전체",
+      "hint": "바닥 마감재·천장·몰딩 포함",
+      "amount": {
+       "fixed": 1000000,
+       "perPyeong": 65000
+      },
+      "source": {
+       "kind": "kept",
+       "n": 294,
+       "thin": false,
+       "note": "기존 단가 유지(평당 6.5만 + 폐기물 100만). 실제 294건 평당 중앙 10.4만, 폐기물 줄 249건 중앙 105만, 마루 철거·샌딩 줄 129건(43%) 중앙 75만은 이 안에 든 것으로 봄"
+      }
+     }
+    ]
+   },
+   "qty": [],
+   "extras": [],
+   "n": 294
+  },
+  {
+   "id": "window",
+   "label": "창호(샷시)",
+   "icon": "window",
+   "adGroup": "창호",
+   "defaultOn": {
+    "under10": false,
+    "ten20": true,
+    "over20": true
+   },
+   "total": null,
+   "choice": {
+    "label": "창호 제품군",
+    "default": "kcc",
+    "options": [
+     {
+      "id": "kcc",
+      "label": "KCC·영림 계열",
+      "hint": "",
+      "amount": {
+       "fixed": 0,
+       "perPyeong": 334000
+      },
+      "source": {
+       "kind": "real",
+       "n": 78,
+       "thin": false,
+       "note": "전체 교체로 보이는 견적 중 KCC·영림·한화 등 낱말이 있는 견적의 평당 중앙값"
+      }
+     },
+     {
+      "id": "lx",
+      "label": "LX 계열",
+      "hint": "",
+      "amount": {
+       "fixed": 0,
+       "perPyeong": 368000
+      },
+      "source": {
+       "kind": "real",
+       "n": 28,
+       "thin": true,
+       "note": "전체 교체로 보이는 견적 중 LX(지인·하우시스) 낱말이 있는 견적의 평당 중앙값"
+      }
+     }
+    ]
+   },
+   "qty": [],
+   "extras": [
+    {
+     "id": "screen",
+     "label": "방충망 교체",
+     "amount": {
+      "fixed": 380000,
+      "perPyeong": 0
+     },
+     "defaultOn": false,
+     "rate": 12,
+     "p25": 250000,
+     "p75": 2780000,
+     "source": {
+      "kind": "real",
+      "n": 23,
+      "thin": true,
+      "note": "방충망 줄 금액 중앙값"
+     }
+    }
+   ],
+   "n": 127
+  },
+  {
+   "id": "expansion",
+   "label": "발코니 확장",
+   "icon": "expand",
+   "adGroup": "확장·설비",
+   "defaultOn": {
+    "under10": false,
+    "ten20": false,
+    "over20": false
+   },
+   "total": null,
+   "choice": null,
+   "qty": [],
+   "extras": [
+    {
+     "id": "living",
+     "label": "거실 확장",
+     "amount": {
+      "fixed": 2500000,
+      "perPyeong": 0
+     },
+     "defaultOn": true,
+     "rate": 54,
+     "p25": 1500000,
+     "p75": 3500000,
+     "source": {
+      "kind": "real",
+      "n": 53,
+      "thin": false,
+      "note": "확장 줄에 \"거실\"이 적힌 견적의 금액 중앙값. 확장 합계 중앙 235만(99건)과 가장 가까워 기본 켜짐"
+     }
+    },
+    {
+     "id": "room",
+     "label": "방 확장",
+     "amount": {
+      "fixed": 1600000,
+      "perPyeong": 0
+     },
+     "defaultOn": false,
+     "rate": 57,
+     "p25": 1100000,
+     "p75": 2500000,
+     "qty": {
+      "unit": "곳",
+      "auto": {
+       "steps": [
+        {
+         "value": 1
+        }
+       ]
+      },
+      "min": 1,
+      "max": 4,
+      "step": 1
+     },
+     "source": {
+      "kind": "real",
+      "n": 31,
+      "thin": false,
+      "note": "확장 줄에 방만 적힌 줄(거실·주방 낱말 없음) 한 줄의 금액 중앙값 — 31줄·견적 28건. 한 곳 값으로 봄"
+     }
+    },
+    {
+     "id": "kitchen",
+     "label": "주방 확장",
+     "amount": {
+      "fixed": 1630000,
+      "perPyeong": 0
+     },
+     "defaultOn": false,
+     "rate": 19,
+     "p25": 1040000,
+     "p75": 2690000,
+     "source": {
+      "kind": "real",
+      "n": 18,
+      "thin": true,
+      "note": "확장 줄에 \"주방\"이 적힌 견적의 금액 중앙값"
+     }
+    }
+   ],
+   "n": 99
+  },
+  {
+   "id": "plumbing",
+   "label": "배관·설비",
+   "icon": "pipe",
+   "adGroup": "확장·설비",
+   "defaultOn": {
+    "under10": false,
+    "ten20": true,
+    "over20": true
+   },
+   "total": null,
+   "choice": null,
+   "qty": [],
+   "extras": [
+    {
+     "id": "waterproof",
+     "label": "욕실 방수",
+     "amount": {
+      "fixed": 1000000,
+      "perPyeong": 0
+     },
+     "defaultOn": true,
+     "rate": 54,
+     "p25": 600000,
+     "p75": 2000000,
+     "source": {
+      "kind": "real",
+      "n": 174,
+      "thin": false,
+      "note": "방수 줄 금액 중앙값(욕실·설비 어느 칸에 적혔든)"
+     },
+     "ridesWith": "bathroom"
+    },
+    {
+     "id": "zendai",
+     "label": "조적 젠다이",
+     "amount": {
+      "fixed": 600000,
+      "perPyeong": 0
+     },
+     "defaultOn": true,
+     "rate": 43,
+     "p25": 310000,
+     "p75": 1300000,
+     "source": {
+      "kind": "real",
+      "n": 139,
+      "thin": false,
+      "note": "젠다이·조적 줄 금액 중앙값"
+     }
+    },
+    {
+     "id": "pipe",
+     "label": "수도·배수 배관",
+     "amount": {
+      "fixed": 500000,
+      "perPyeong": 0
+     },
+     "defaultOn": false,
+     "rate": 41,
+     "p25": 250000,
+     "p75": 2150000,
+     "source": {
+      "kind": "real",
+      "n": 98,
+      "thin": false,
+      "note": "설비 줄 가운데 수도·배수 배관 이설 줄 금액 중앙값"
+     }
+    },
+    {
+     "id": "gas",
+     "label": "가스 배관 철거·이동",
+     "amount": {
+      "fixed": 150000,
+      "perPyeong": 0
+     },
+     "defaultOn": false,
+     "rate": 32,
+     "p25": 100000,
+     "p75": 280000,
+     "source": {
+      "kind": "real",
+      "n": 100,
+      "thin": false,
+      "note": "가스 줄 금액 중앙값"
+     }
+    },
+    {
+     "id": "distributor",
+     "label": "분배기 교체",
+     "amount": {
+      "fixed": 1000000,
+      "perPyeong": 0
+     },
+     "defaultOn": false,
+     "rate": 11,
+     "p25": 650000,
+     "p75": 1400000,
+     "source": {
+      "kind": "real",
+      "n": 25,
+      "thin": true,
+      "note": "분배기 줄 금액 중앙값"
+     }
+    },
+    {
+     "id": "heating",
+     "label": "난방 배관 교체",
+     "hint": "20~30년 넘은 집·누수 이력",
+     "amount": {
+      "fixed": 0,
+      "perPyeong": 260000
+     },
+     "defaultOn": false,
+     "rate": 3,
+     "p25": 4250000,
+     "p75": 11950000,
+     "source": {
+      "kind": "real",
+      "n": 9,
+      "thin": true,
+      "note": "난방 배관 줄 가운데 전체·교체·신설 낱말이 있고 확장부·부분 낱말이 없는 줄의 평당 중앙값(평당 12.5~35.2만). 바닥 전체 철거·배관·미장. 난방·방통·미장 줄 전체는 48건 중앙 177만(대부분 확장부 배관 연장)"
+     }
+    }
+   ],
+   "n": 256
+  },
+  {
+   "id": "electrical",
+   "label": "전기·조명",
+   "icon": "bolt",
+   "adGroup": "전기·조명",
+   "defaultOn": {
+    "under10": true,
+    "ten20": true,
+    "over20": true
+   },
+   "total": {
+    "fixed": 2790000,
+    "perPyeong": 0
+   },
+   "totalSource": {
+    "kind": "fit",
+    "n": 257,
+    "thin": false,
+    "note": "전기·조명 합계 중앙값(평형과 거의 무관)"
+   },
+   "choice": null,
+   "qty": [],
+   "extras": [
+    {
+     "id": "switch",
+     "label": "스위치·콘센트 교체",
+     "amount": {
+      "fixed": 540000,
+      "perPyeong": 0
+     },
+     "defaultOn": true,
+     "rate": 66,
+     "p25": 310000,
+     "p75": 1400000,
+     "source": {
+      "kind": "real",
+      "n": 208,
+      "thin": false,
+      "note": "스위치·콘센트 줄 금액 중앙값"
+     }
+    },
+    {
+     "id": "downlight",
+     "label": "매립등",
+     "hint": "다운라이트",
+     "amount": {
+      "fixed": 8000,
+      "perPyeong": 0
+     },
+     "defaultOn": true,
+     "rate": 45,
+     "p25": 350000,
+     "p75": 1820000,
+     "qty": {
+      "unit": "개",
+      "auto": {
+       "fixed": 23.4,
+       "perPyeong": 0.38
+      },
+      "min": 2,
+      "max": 120,
+      "step": 2
+     },
+     "source": {
+      "kind": "real",
+      "n": 101,
+      "thin": false,
+      "note": "매립등 줄의 개당 값 중앙값(101줄, 등기구 값). 개수는 견적서에 적힌 개수를 평형에 맞춘 직선(76건). 매립등 줄 전체 금액은 중앙 85만(140건)"
+     }
+    },
+    {
+     "id": "induction",
+     "label": "인덕션 전용 배선",
+     "amount": {
+      "fixed": 300000,
+      "perPyeong": 0
+     },
+     "defaultOn": false,
+     "rate": 37,
+     "p25": 200000,
+     "p75": 700000,
+     "source": {
+      "kind": "real",
+      "n": 108,
+      "thin": false,
+      "note": "인덕션·전용선 줄 금액 중앙값"
+     }
+    },
+    {
+     "id": "indirect",
+     "label": "간접조명",
+     "amount": {
+      "fixed": 560000,
+      "perPyeong": 0
+     },
+     "defaultOn": false,
+     "rate": 38,
+     "p25": 200000,
+     "p75": 1340000,
+     "source": {
+      "kind": "real",
+      "n": 122,
+      "thin": false,
+      "note": "간접조명·라인조명 줄 금액 중앙값"
+     }
+    },
+    {
+     "id": "fan",
+     "label": "실링팬",
+     "amount": {
+      "fixed": 360000,
+      "perPyeong": 0
+     },
+     "defaultOn": false,
+     "rate": 31,
+     "p25": 200000,
+     "p75": 880000,
+     "source": {
+      "kind": "real",
+      "n": 83,
+      "thin": false,
+      "note": "실링팬(기기·설치) 줄 금액 중앙값"
+     }
+    },
+    {
+     "id": "detector",
+     "label": "화재감지기 교체",
+     "amount": {
+      "fixed": 330000,
+      "perPyeong": 0
+     },
+     "defaultOn": false,
+     "rate": 29,
+     "p25": 180000,
+     "p75": 680000,
+     "source": {
+      "kind": "real",
+      "n": 88,
+      "thin": false,
+      "note": "감지기 줄 금액 중앙값"
+     }
+    },
+    {
+     "id": "intercom",
+     "label": "인터폰·비디오폰",
+     "amount": {
+      "fixed": 350000,
+      "perPyeong": 0
+     },
+     "defaultOn": false,
+     "rate": 27,
+     "p25": 250000,
+     "p75": 550000,
+     "source": {
+      "kind": "real",
+      "n": 62,
+      "thin": false,
+      "note": "인터폰·비디오폰 줄 금액 중앙값"
+     }
+    },
+    {
+     "id": "rewire",
+     "label": "전체 배선 교체",
+     "amount": {
+      "fixed": 1040000,
+      "perPyeong": 0
+     },
+     "defaultOn": false,
+     "rate": 27,
+     "p25": 500000,
+     "p75": 1720000,
+     "source": {
+      "kind": "real",
+      "n": 86,
+      "thin": false,
+      "note": "배선 교체 줄 금액 중앙값"
+     }
+    },
+    {
+     "id": "panel",
+     "label": "분전함·차단기 교체",
+     "amount": {
+      "fixed": 300000,
+      "perPyeong": 0
+     },
+     "defaultOn": false,
+     "rate": 22,
+     "p25": 200000,
+     "p75": 420000,
+     "source": {
+      "kind": "real",
+      "n": 67,
+      "thin": false,
+      "note": "분전함·차단기 줄 금액 중앙값"
+     }
+    }
+   ],
+   "n": 257
+  },
+  {
+   "id": "aircon",
+   "label": "시스템 에어컨",
+   "icon": "snow",
+   "adGroup": "에어컨",
+   "defaultOn": {
+    "under10": false,
+    "ten20": false,
+    "over20": false
+   },
+   "total": {
+    "fixed": 2520000,
+    "perPyeong": 0
+   },
+   "totalSource": {
+    "kind": "fit",
+    "n": 41,
+    "thin": false,
+    "note": "에어컨 합계를 실내기 대수에 맞춘 직선(공통비 + 대당)"
+   },
+   "choice": null,
+   "qty": [
+    {
+     "id": "units",
+     "label": "실내기",
+     "unit": "대",
+     "auto": {
+      "steps": [
+       {
+        "value": 4
+       }
+      ]
+     },
+     "min": 1,
+     "max": 8,
+     "step": 1,
+     "unitPrice": 850000,
+     "inBase": false,
+     "source": {
+      "kind": "fit",
+      "n": 41,
+      "thin": false,
+      "note": "실내기 대수 = 견적서에 적힌 대수의 중앙값(4대)"
+     }
+    }
+   ],
+   "extras": [],
+   "n": 41
+  },
+  {
+   "id": "woodwork",
+   "label": "방문·목공",
+   "icon": "door",
+   "adGroup": "목공",
+   "defaultOn": {
+    "under10": true,
+    "ten20": true,
+    "over20": true
+   },
+   "total": {
+    "fixed": 2420000,
+    "perPyeong": 79000
+   },
+   "totalSource": {
+    "kind": "fit",
+    "n": 253,
+    "thin": false,
+    "note": "목공 합계를 평형에 맞춘 직선(방문·몰딩·걸레받이·보수 목공·단열·단내림·터닝도어 줄 포함, 중문 줄 제외)"
+   },
+   "choice": {
+    "label": "방문",
+    "default": "frame",
+    "options": [
+     {
+      "id": "leaf",
+      "label": "방문만 교체",
+      "hint": "문짝",
+      "source": {
+       "kind": "real",
+       "n": 60,
+       "thin": false,
+       "note": "문틀 낱말이 없는 방문 줄의 한 조 값 중앙값"
+      }
+     },
+     {
+      "id": "frame",
+      "label": "문틀까지 교체",
+      "hint": "문짝+문틀",
+      "source": {
+       "kind": "real",
+       "n": 46,
+       "thin": false,
+       "note": "문틀·세트 낱말이 있는 방문 줄의 한 조 값 중앙값"
+      }
+     }
+    ]
+   },
+   "qty": [],
+   "extras": [
+    {
+     "id": "doors",
+     "label": "방문",
+     "amount": {
+      "fixed": 440000,
+      "perPyeong": 0
+     },
+     "amountByChoice": {
+      "leaf": {
+       "fixed": 250000,
+       "perPyeong": 0
+      },
+      "frame": {
+       "fixed": 440000,
+       "perPyeong": 0
+      }
+     },
+     "defaultOn": true,
+     "rate": 61,
+     "p25": 1100000,
+     "p75": 2520000,
+     "qty": {
+      "unit": "개",
+      "auto": {
+       "steps": [
+        {
+         "upTo": 29,
+         "value": 4
+        },
+        {
+         "upTo": 39,
+         "value": 5
+        },
+        {
+         "value": 6
+        }
+       ]
+      },
+      "min": 1,
+      "max": 12,
+      "step": 1
+     },
+     "source": {
+      "kind": "real",
+      "n": 106,
+      "thin": false,
+      "note": "방문 줄의 한 조 값 중앙값(문틀 낱말 없는 줄 60줄 25만 / 문틀·세트 낱말 있는 줄 46줄 44만). 문 수는 견적서에 적힌 수의 중앙값(20평대 4.0·30평대 5.0·40평대 6.0, 134건). 방문 줄 전체 금액은 중앙 186만(192건)"
+     }
+    },
+    {
+     "id": "molding",
+     "label": "몰딩·걸레받이",
+     "amount": {
+      "fixed": 1000000,
+      "perPyeong": 0
+     },
+     "defaultOn": true,
+     "rate": 70,
+     "p25": 490000,
+     "p75": 1600000,
+     "source": {
+      "kind": "real",
+      "n": 221,
+      "thin": false,
+      "note": "몰딩·걸레받이 줄 금액 중앙값"
+     }
+    },
+    {
+     "id": "hardware",
+     "label": "문 손잡이·경첩",
+     "amount": {
+      "fixed": 280000,
+      "perPyeong": 0
+     },
+     "defaultOn": false,
+     "rate": 23,
+     "p25": 150000,
+     "p75": 720000,
+     "source": {
+      "kind": "real",
+      "n": 70,
+      "thin": false,
+      "note": "문 손잡이·경첩 줄 금액 중앙값"
+     }
+    },
+    {
+     "id": "ceiling",
+     "label": "천장 정리",
+     "amount": {
+      "fixed": 620000,
+      "perPyeong": 0
+     },
+     "defaultOn": false,
+     "rate": 31,
+     "p25": 340000,
+     "p75": 1450000,
+     "source": {
+      "kind": "real",
+      "n": 91,
+      "thin": false,
+      "note": "천장(등박스 철거·평탄화) 줄 금액 중앙값"
+     }
+    },
+    {
+     "id": "turning",
+     "label": "터닝도어",
+     "amount": {
+      "fixed": 800000,
+      "perPyeong": 0
+     },
+     "defaultOn": false,
+     "rate": 23,
+     "p25": 650000,
+     "p75": 1440000,
+     "source": {
+      "kind": "real",
+      "n": 70,
+      "thin": false,
+      "note": "터닝도어 줄 금액 중앙값"
+     },
+     "hint": "발코니 출입문"
+    },
+    {
+     "id": "insulation",
+     "label": "확장부 단열",
+     "amount": {
+      "fixed": 810000,
+      "perPyeong": 0
+     },
+     "defaultOn": false,
+     "rate": 29,
+     "p25": 500000,
+     "p75": 1880000,
+     "source": {
+      "kind": "real",
+      "n": 79,
+      "thin": false,
+      "note": "단열 줄 금액 중앙값(확장 칸에 적힌 단열 줄 포함)"
+     }
+    },
+    {
+     "id": "partition",
+     "label": "가벽·파티션",
+     "amount": {
+      "fixed": 820000,
+      "perPyeong": 0
+     },
+     "defaultOn": false,
+     "rate": 21,
+     "p25": 420000,
+     "p75": 1630000,
+     "source": {
+      "kind": "real",
+      "n": 60,
+      "thin": false,
+      "note": "가벽·파티션 줄 금액 중앙값"
+     }
+    },
+    {
+     "id": "artwall",
+     "label": "아트월·TV 벽",
+     "amount": {
+      "fixed": 640000,
+      "perPyeong": 0
+     },
+     "defaultOn": false,
+     "rate": 14,
+     "p25": 480000,
+     "p75": 1640000,
+     "source": {
+      "kind": "real",
+      "n": 40,
+      "thin": false,
+      "note": "아트월·TV 벽 줄 금액 중앙값"
+     }
+    },
+    {
+     "id": "aircon_ceiling",
+     "label": "에어컨 단내림",
+     "amount": {
+      "fixed": 1600000,
+      "perPyeong": 0
+     },
+     "defaultOn": false,
+     "rate": 12,
+     "p25": 760000,
+     "p75": 3320000,
+     "source": {
+      "kind": "real",
+      "n": 30,
+      "thin": false,
+      "note": "단내림 줄 금액 중앙값"
+     }
+    }
+   ],
+   "n": 253
+  },
+  {
+   "id": "middledoor",
+   "label": "현관 중문",
+   "icon": "gate",
+   "adGroup": "목공",
+   "defaultOn": {
+    "under10": true,
+    "ten20": true,
+    "over20": true
+   },
+   "total": null,
+   "choice": {
+    "label": "여는 방식",
+    "default": "sliding3",
+    "options": [
+     {
+      "id": "sliding3",
+      "label": "3연동문",
+      "hint": "",
+      "amount": {
+       "fixed": 1160000,
+       "perPyeong": 0
+      },
+      "source": {
+       "kind": "real",
+       "n": 82,
+       "thin": false,
+       "note": "\"연동\" 낱말이 있는 중문 견적 금액 중앙값"
+      }
+     },
+     {
+      "id": "swing",
+      "label": "여닫이·미닫이문",
+      "hint": "스윙·원슬라이딩",
+      "amount": {
+       "fixed": 1350000,
+       "perPyeong": 0
+      },
+      "source": {
+       "kind": "real",
+       "n": 62,
+       "thin": false,
+       "note": "스윙·여닫이·슬라이딩 낱말이 있는 중문 견적 금액 중앙값"
+      }
+     }
+    ]
+   },
+   "qty": [],
+   "extras": [],
+   "n": 144
+  },
+  {
+   "id": "bathroom",
+   "label": "욕실",
+   "icon": "bath",
+   "adGroup": "욕실",
+   "defaultOn": {
+    "under10": true,
+    "ten20": true,
+    "over20": true
+   },
+   "total": {
+    "fixed": -1980000,
+    "perPyeong": 257000
+   },
+   "totalSource": {
+    "kind": "fit",
+    "n": 254,
+    "thin": false,
+    "note": "욕실·타일 합계(방수·조적 줄을 뺀 평당 25.7만)에서 타일 묶음 198만을 뺀 나머지"
+   },
+   "choice": {
+    "label": "도기",
+    "default": "domestic",
+    "options": [
+     {
+      "id": "domestic",
+      "label": "국산 도기",
+      "hint": "대림·이누스 등",
+      "factor": 1.0,
+      "source": {
+       "kind": "fit",
+       "n": 68,
+       "thin": false,
+       "note": "기준 선택지(공정 합계 중앙값)"
+      }
+     },
+     {
+      "id": "import",
+      "label": "수입 도기",
+      "hint": "아메리칸스탠다드 등",
+      "factor": 1.125,
+      "source": {
+       "kind": "ratio",
+       "n": 29,
+       "thin": true,
+       "note": "수입 도기 낱말 견적 평당 30.0만 ÷ 국산 도기 낱말 견적 평당 26.6만(도기 말고 같이 달라진 타일·수전 차이도 들어 있음)"
+      }
+     }
+    ]
+   },
+   "qty": [
+    {
+     "id": "baths",
+     "label": "욕실",
+     "unit": "곳",
+     "auto": {
+      "steps": [
+       {
+        "upTo": 22,
+        "value": 1
+       },
+       {
+        "value": 2
+       }
+      ]
+     },
+     "min": 1,
+     "max": 3,
+     "step": 1,
+     "unitPrice": 970000,
+     "inBase": true,
+     "source": {
+      "kind": "real",
+      "n": 29,
+      "thin": true,
+      "note": "평형을 맞춘 뒤 욕실 두 곳 견적(111건)과 한 곳 견적(29건)의 금액 차이(방수·조적 포함 기준). 한 곳을 더하거나 뺄 때 이 값만큼 움직임"
+     }
+    }
+   ],
+   "extras": [
+    {
+     "id": "tub",
+     "label": "욕조",
+     "amount": {
+      "fixed": 350000,
+      "perPyeong": 0
+     },
+     "defaultOn": false,
+     "rate": 23,
+     "p25": 250000,
+     "p75": 670000,
+     "source": {
+      "kind": "real",
+      "n": 71,
+      "thin": false,
+      "note": "욕조 줄 금액 중앙값"
+     }
+    },
+    {
+     "id": "grout",
+     "label": "줄눈 시공",
+     "amount": {
+      "fixed": 600000,
+      "perPyeong": 0
+     },
+     "defaultOn": false,
+     "rate": 21,
+     "p25": 310000,
+     "p75": 1100000,
+     "source": {
+      "kind": "real",
+      "n": 65,
+      "thin": false,
+      "note": "줄눈(케라폭시 등) 줄 금액 중앙값"
+     }
+    },
+    {
+     "id": "cabinet",
+     "label": "욕실장·거울장",
+     "amount": {
+      "fixed": 440000,
+      "perPyeong": 0
+     },
+     "defaultOn": false,
+     "rate": 28,
+     "p25": 300000,
+     "p75": 720000,
+     "source": {
+      "kind": "real",
+      "n": 87,
+      "thin": false,
+      "note": "욕실장·거울장 줄 금액 중앙값"
+     }
+    },
+    {
+     "id": "partition",
+     "label": "샤워 파티션·부스",
+     "amount": {
+      "fixed": 300000,
+      "perPyeong": 0
+     },
+     "defaultOn": false,
+     "rate": 24,
+     "p25": 180000,
+     "p75": 1150000,
+     "source": {
+      "kind": "real",
+      "n": 72,
+      "thin": false,
+      "note": "파티션·샤워부스 줄 금액 중앙값"
+     }
+    }
+   ],
+   "n": 254
+  },
+  {
+   "id": "tile",
+   "label": "타일",
+   "icon": "tile",
+   "adGroup": "타일",
+   "defaultOn": {
+    "under10": true,
+    "ten20": true,
+    "over20": true
+   },
+   "total": null,
+   "choice": null,
+   "qty": [],
+   "extras": [
+    {
+     "id": "entrance",
+     "label": "현관 타일",
+     "amount": {
+      "fixed": 530000,
+      "perPyeong": 0
+     },
+     "defaultOn": true,
+     "rate": 62,
+     "p25": 220000,
+     "p75": 1300000,
+     "source": {
+      "kind": "real",
+      "n": 200,
+      "thin": false,
+      "note": "욕실·타일 견적에서 현관 타일 줄 금액 중앙값"
+     }
+    },
+    {
+     "id": "veranda",
+     "label": "베란다 타일",
+     "amount": {
+      "fixed": 950000,
+      "perPyeong": 0
+     },
+     "defaultOn": true,
+     "rate": 49,
+     "p25": 500000,
+     "p75": 1700000,
+     "source": {
+      "kind": "real",
+      "n": 153,
+      "thin": false,
+      "note": "베란다·발코니·세탁실 타일 줄 금액 중앙값"
+     }
+    },
+    {
+     "id": "kitchen",
+     "label": "주방 벽 타일",
+     "amount": {
+      "fixed": 500000,
+      "perPyeong": 0
+     },
+     "defaultOn": true,
+     "rate": 51,
+     "p25": 300000,
+     "p75": 730000,
+     "source": {
+      "kind": "real",
+      "n": 164,
+      "thin": false,
+      "note": "주방 벽 타일 줄 금액 중앙값"
+     }
+    }
+   ],
+   "n": 328
+  },
+  {
+   "id": "kitchen",
+   "label": "주방",
+   "icon": "kitchen",
+   "adGroup": "주방",
+   "defaultOn": {
+    "under10": true,
+    "ten20": true,
+    "over20": true
+   },
+   "total": {
+    "fixed": 0,
+    "perPyeong": 154000
+   },
+   "totalSource": {
+    "kind": "fit",
+    "n": 254,
+    "thin": false,
+    "note": "주방·가구 합계(평당 25.6만)에서 수납가구 기본 켜짐 항목(평당 10.2만)을 뺀 나머지"
+   },
+   "choice": {
+    "label": "상판",
+    "default": "solid",
+    "options": [
+     {
+      "id": "solid",
+      "label": "인조대리석 상판",
+      "hint": "",
+      "add": {
+       "fixed": 0,
+       "perPyeong": 0
+      },
+      "source": {
+       "kind": "fit",
+       "n": 84,
+       "thin": false,
+       "note": "기준 선택지(공정 합계 중앙값)"
+      }
+     },
+     {
+      "id": "stone",
+      "label": "세라믹·엔지니어드스톤 상판",
+      "hint": "",
+      "add": {
+       "fixed": 0,
+       "perPyeong": 32000
+      },
+      "source": {
+       "kind": "ratio",
+       "n": 49,
+       "thin": false,
+       "note": "세라믹·엔지니어드스톤 낱말 견적 평당 29.2만 − 인조대리석 낱말 견적 평당 26.0만(상판 말고 같이 달라진 가구 차이도 들어 있음)"
+      }
+     }
+    ]
+   },
+   "qty": [],
+   "extras": [
+    {
+     "id": "fridge",
+     "label": "냉장고장",
+     "amount": {
+      "fixed": 1000000,
+      "perPyeong": 0
+     },
+     "defaultOn": true,
+     "rate": 41,
+     "p25": 600000,
+     "p75": 2120000,
+     "source": {
+      "kind": "real",
+      "n": 127,
+      "thin": false,
+      "note": "냉장고장 줄 금액 중앙값"
+     }
+    },
+    {
+     "id": "appliance",
+     "label": "빌트인 가전",
+     "amount": {
+      "fixed": 500000,
+      "perPyeong": 0
+     },
+     "defaultOn": false,
+     "rate": 36,
+     "p25": 190000,
+     "p75": 3400000,
+     "source": {
+      "kind": "real",
+      "n": 111,
+      "thin": false,
+      "note": "쿡탑·후드·식기세척기 등 가전 줄 금액 중앙값(가구 칸과 가전 칸에 적힌 줄)"
+     },
+     "hint": "쿡탑·후드·식기세척기"
+    },
+    {
+     "id": "tall",
+     "label": "키큰장",
+     "amount": {
+      "fixed": 1280000,
+      "perPyeong": 0
+     },
+     "defaultOn": false,
+     "rate": 21,
+     "p25": 750000,
+     "p75": 2280000,
+     "source": {
+      "kind": "real",
+      "n": 62,
+      "thin": false,
+      "note": "키큰장 줄 금액 중앙값"
+     }
+    },
+    {
+     "id": "island",
+     "label": "아일랜드·식탁",
+     "amount": {
+      "fixed": 1480000,
+      "perPyeong": 0
+     },
+     "defaultOn": false,
+     "rate": 21,
+     "p25": 950000,
+     "p75": 4650000,
+     "source": {
+      "kind": "real",
+      "n": 66,
+      "thin": false,
+      "note": "아일랜드·식탁 줄 금액 중앙값"
+     }
+    }
+   ],
+   "n": 254
+  },
+  {
+   "id": "storage",
+   "label": "수납가구",
+   "icon": "closet",
+   "adGroup": "가구",
+   "defaultOn": {
+    "under10": true,
+    "ten20": true,
+    "over20": true
+   },
+   "total": null,
+   "choice": null,
+   "qty": [],
+   "extras": [
+    {
+     "id": "shoe",
+     "label": "신발장",
+     "amount": {
+      "fixed": 0,
+      "perPyeong": 31000
+     },
+     "defaultOn": true,
+     "rate": 64,
+     "p25": 830000,
+     "p75": 1420000,
+     "source": {
+      "kind": "real",
+      "n": 187,
+      "thin": false,
+      "note": "신발장 줄 금액의 평당 중앙값"
+     }
+    },
+    {
+     "id": "closet",
+     "label": "붙박이장",
+     "amount": {
+      "fixed": 0,
+      "perPyeong": 71000
+     },
+     "defaultOn": true,
+     "rate": 46,
+     "p25": 1600000,
+     "p75": 4200000,
+     "source": {
+      "kind": "real",
+      "n": 125,
+      "thin": false,
+      "note": "붙박이장 줄 금액의 평당 중앙값"
+     }
+    },
+    {
+     "id": "dresser",
+     "label": "화장대",
+     "amount": {
+      "fixed": 1000000,
+      "perPyeong": 0
+     },
+     "defaultOn": false,
+     "rate": 17,
+     "p25": 750000,
+     "p75": 2160000,
+     "source": {
+      "kind": "real",
+      "n": 51,
+      "thin": false,
+      "note": "화장대 줄 금액 중앙값"
+     }
+    },
+    {
+     "id": "veranda",
+     "label": "베란다 창고장",
+     "amount": {
+      "fixed": 510000,
+      "perPyeong": 0
+     },
+     "defaultOn": false,
+     "rate": 17,
+     "p25": 400000,
+     "p75": 760000,
+     "source": {
+      "kind": "real",
+      "n": 52,
+      "thin": false,
+      "note": "베란다 창고장·수납장 줄 금액 중앙값"
+     }
+    }
+   ],
+   "n": 327
+  },
+  {
+   "id": "film",
+   "label": "필름",
+   "icon": "film",
+   "adGroup": "도장·필름",
+   "defaultOn": {
+    "under10": true,
+    "ten20": true,
+    "over20": true
+   },
+   "total": null,
+   "choice": {
+    "label": "필름 범위",
+    "default": "doors",
+    "options": [
+     {
+      "id": "entrance",
+      "label": "현관문만",
+      "hint": "현관문·방화문",
+      "amount": {
+       "fixed": 350000,
+       "perPyeong": 0
+      },
+      "source": {
+       "kind": "real",
+       "n": 33,
+       "thin": false,
+       "note": "현관문·방화문 낱말만 있는 필름 견적 금액 중앙값"
+      }
+     },
+     {
+      "id": "doors",
+      "label": "방문·문틀",
+      "hint": "문·문틀·가구 일부",
+      "amount": {
+       "fixed": 1600000,
+       "perPyeong": 0
+      },
+      "source": {
+       "kind": "real",
+       "n": 95,
+       "thin": false,
+       "note": "문·문틀 낱말이 있고 창틀 낱말은 없는 필름 견적 금액 중앙값"
+      }
+     },
+     {
+      "id": "window",
+      "label": "창틀 포함",
+      "hint": "창틀·문·가구",
+      "amount": {
+       "fixed": 3920000,
+       "perPyeong": 0
+      },
+      "source": {
+       "kind": "real",
+       "n": 78,
+       "thin": false,
+       "note": "창틀(샷시) 낱말이 있는 필름 견적 금액 중앙값"
+      }
+     }
+    ]
+   },
+   "qty": [],
+   "extras": [],
+   "n": 206
+  },
+  {
+   "id": "wallpaper",
+   "label": "도배",
+   "icon": "wall",
+   "adGroup": "도배·바닥",
+   "defaultOn": {
+    "under10": true,
+    "ten20": true,
+    "over20": true
+   },
+   "total": {
+    "fixed": 520000,
+    "perPyeong": 93000
+   },
+   "totalSource": {
+    "kind": "fit",
+    "n": 254,
+    "thin": false,
+    "note": "도배 합계를 평형에 맞춘 직선"
+   },
+   "choice": {
+    "label": "벽지",
+    "default": "silk",
+    "options": [
+     {
+      "id": "silk",
+      "label": "실크벽지",
+      "hint": "",
+      "factor": 1.0,
+      "source": {
+       "kind": "fit",
+       "n": 159,
+       "thin": false,
+       "note": "기준 선택지(공정 합계 중앙값)"
+      }
+     },
+     {
+      "id": "diamant",
+      "label": "디아망·수입 실크",
+      "hint": "",
+      "factor": 1.154,
+      "source": {
+       "kind": "ratio",
+       "n": 66,
+       "thin": false,
+       "note": "디아망·수입 낱말 견적 평당 12.2만 ÷ 실크 낱말 견적 평당 10.6만"
+      }
+     }
+    ]
+   },
+   "qty": [],
+   "extras": [
+    {
+     "id": "putty",
+     "label": "벽면 밑작업",
+     "amount": {
+      "fixed": 550000,
+      "perPyeong": 0
+     },
+     "defaultOn": false,
+     "rate": 29,
+     "p25": 320000,
+     "p75": 1400000,
+     "source": {
+      "kind": "real",
+      "n": 89,
+      "thin": false,
+      "note": "퍼티·부직포·초배 줄 금액 중앙값"
+     },
+     "hint": "퍼티·부직포"
+    }
+   ],
+   "n": 254
+  },
+  {
+   "id": "flooring",
+   "label": "바닥",
+   "icon": "floor",
+   "adGroup": "도배·바닥",
+   "defaultOn": {
+    "under10": true,
+    "ten20": true,
+    "over20": true
+   },
+   "total": null,
+   "choice": {
+    "label": "바닥재",
+    "default": "wood",
+    "options": [
+     {
+      "id": "vinyl",
+      "label": "장판",
+      "hint": "",
+      "amount": {
+       "fixed": 0,
+       "perPyeong": 69000
+      },
+      "source": {
+       "kind": "real",
+       "n": 80,
+       "thin": false,
+       "note": "장판 낱말 견적의 평당 중앙값"
+      }
+     },
+     {
+      "id": "wood",
+      "label": "강마루",
+      "hint": "",
+      "amount": {
+       "fixed": 0,
+       "perPyeong": 132000
+      },
+      "source": {
+       "kind": "real",
+       "n": 130,
+       "thin": false,
+       "note": "마루 낱말 견적의 평당 중앙값"
+      }
+     },
+     {
+      "id": "tile",
+      "label": "바닥 타일",
+      "hint": "집 전체",
+      "amount": {
+       "fixed": 0,
+       "perPyeong": 200000
+      },
+      "source": {
+       "kind": "kept",
+       "n": 0,
+       "thin": false,
+       "note": "기존 단가 유지(평당 20만, 예전 단가표의 추정값). 집 전체를 타일로 한 견적 0건 — 타일 낱말이 있는 바닥 견적 27건은 모두 현관·베란다 타일이거나 마루·장판과 섞인 견적"
+      }
+     }
+    ]
+   },
+   "qty": [],
+   "extras": [],
+   "n": 237
+  },
+  {
+   "id": "finish",
+   "label": "마감·청소",
+   "icon": "broom",
+   "adGroup": "부대비용",
+   "defaultOn": {
+    "under10": true,
+    "ten20": true,
+    "over20": true
+   },
+   "total": null,
+   "choice": null,
+   "qty": [],
+   "extras": [
+    {
+     "id": "coating",
+     "label": "베란다 벽 코팅",
+     "hint": "탄성코트",
+     "amount": {
+      "fixed": 330000,
+      "perPyeong": 14000
+     },
+     "defaultOn": true,
+     "rate": 66,
+     "p25": null,
+     "p75": null,
+     "source": {
+      "kind": "fit",
+      "n": 177,
+      "thin": false,
+      "note": "도장(탄성코트) 합계를 평형에 맞춘 직선"
+     }
+    },
+    {
+     "id": "protect",
+     "label": "보양",
+     "amount": {
+      "fixed": 340000,
+      "perPyeong": 0
+     },
+     "defaultOn": true,
+     "rate": 56,
+     "p25": 200000,
+     "p75": 580000,
+     "source": {
+      "kind": "real",
+      "n": 184,
+      "thin": false,
+      "note": "보양 줄 금액 중앙값"
+     }
+    },
+    {
+     "id": "cleaning",
+     "label": "입주청소",
+     "amount": {
+      "fixed": 0,
+      "perPyeong": 16000
+     },
+     "defaultOn": true,
+     "rate": 46,
+     "p25": 380000,
+     "p75": 800000,
+     "source": {
+      "kind": "real",
+      "n": 44,
+      "thin": false,
+      "note": "입주청소 줄의 평당 값 중앙값(44줄). 청소 줄 금액은 중앙 51만(137건)"
+     }
+    },
+    {
+     "id": "permit",
+     "label": "동의서·허가 대행",
+     "amount": {
+      "fixed": 350000,
+      "perPyeong": 0
+     },
+     "defaultOn": false,
+     "rate": 37,
+     "p25": 180000,
+     "p75": 600000,
+     "source": {
+      "kind": "real",
+      "n": 119,
+      "thin": false,
+      "note": "동의서·행위허가 줄 금액 중앙값"
+     }
+    },
+    {
+     "id": "silicone",
+     "label": "실리콘 마감",
+     "amount": {
+      "fixed": 400000,
+      "perPyeong": 0
+     },
+     "defaultOn": false,
+     "rate": 36,
+     "p25": 300000,
+     "p75": 750000,
+     "source": {
+      "kind": "real",
+      "n": 119,
+      "thin": false,
+      "note": "실리콘·코킹 줄 금액 중앙값"
+     }
+    },
+    {
+     "id": "ladder",
+     "label": "사다리차·양중",
+     "amount": {
+      "fixed": 590000,
+      "perPyeong": 0
+     },
+     "defaultOn": false,
+     "rate": 26,
+     "p25": 380000,
+     "p75": 950000,
+     "source": {
+      "kind": "real",
+      "n": 84,
+      "thin": false,
+      "note": "사다리차·양중 줄 금액 중앙값"
+     }
+    },
+    {
+     "id": "doorlock",
+     "label": "도어락 교체",
+     "amount": {
+      "fixed": 310000,
+      "perPyeong": 0
+     },
+     "defaultOn": false,
+     "rate": 21,
+     "p25": 220000,
+     "p75": 510000,
+     "source": {
+      "kind": "real",
+      "n": 48,
+      "thin": false,
+      "note": "도어락 줄 금액 중앙값"
+     }
+    },
+    {
+     "id": "handy",
+     "label": "마감 보수",
+     "amount": {
+      "fixed": 450000,
+      "perPyeong": 0
+     },
+     "defaultOn": false,
+     "rate": 14,
+     "p25": 250000,
+     "p75": 1290000,
+     "source": {
+      "kind": "real",
+      "n": 45,
+      "thin": false,
+      "note": "핸디·마감 보수 줄 금액 중앙값"
+     },
+     "hint": "핸디 작업"
+    }
+   ],
+   "n": 345
+  }
+ ],
+ "removed": [
+  {
+   "old": "창호 (샷시)",
+   "option": "KCC (24~26T 로이) · LX 뷰프레임 베스트5 · KCC 이맥스클립",
+   "to": "\"KCC·영림 계열 / LX 계열\"(견적서에 적힌 브랜드 낱말로 가른 평당 중앙값). 값이 거꾸로이던 이맥스클립(평당 30만)은 뺌"
+  },
+  {
+   "old": "창호 추가 시공",
+   "option": "터닝도어 70만",
+   "to": "방문·목공의 세부 항목 \"터닝도어\""
+  },
+  {
+   "old": "창호 추가 시공",
+   "option": "창호 철거비 35만",
+   "to": "창호 금액에 포함(따로 적힌 견적 15%)"
+  },
+  {
+   "old": "창호 추가 시공",
+   "option": "사다리차 20만",
+   "to": "마감·청소의 \"사다리차·양중\""
+  },
+  {
+   "old": "창호 추가 시공",
+   "option": "방범창 25만",
+   "to": "뺌 — 실제 견적에 거의 없음"
+  },
+  {
+   "old": "확장공사",
+   "option": "방 확장 100만 · 거실 확장 200만 · 주방 확장 250만 중 하나 + 개소 수",
+   "to": "거실·방(곳 수)·주방을 각각 켜고 끄는 품목으로(값은 실제 견적 줄 중앙값)"
+  },
+  {
+   "old": "확장공사",
+   "option": "외벽 e보드 단열 30만",
+   "to": "방문·목공의 세부 항목 \"확장부 단열\""
+  },
+  {
+   "old": "확장공사",
+   "option": "확장 행위허가 + 동의서 60만",
+   "to": "마감·청소의 \"동의서·허가 대행\""
+  },
+  {
+   "old": "설비공사",
+   "option": "분배기+가지관 교체 430만(견적 1건 근거)",
+   "to": "\"분배기 교체\"(실제 견적 줄 중앙값)와 \"난방 배관 교체\"로 나눔"
+  },
+  {
+   "old": "설비공사",
+   "option": "욕실 기초설비 30만/실 · 조적(젠다이) 30만/개소",
+   "to": "\"욕실 방수\" · \"조적 젠다이\" · \"수도·배수 배관\""
+  },
+  {
+   "old": "전기공사",
+   "option": "스위치·콘센트 브랜드 3종(진흥&나노 / 베코보노 / 르그랑)",
+   "to": "세부 항목 \"스위치·콘센트 교체\" 한 줄(브랜드 선택 뺌)"
+  },
+  {
+   "old": "전기공사",
+   "option": "다운라이트 2인치 수량(기본 10개)",
+   "to": "세부 항목 \"매립등\" — 개수는 평형에서 자동, 고칠 수 있음"
+  },
+  {
+   "old": "전기공사",
+   "option": "간접조명 T5 길이(m, 기본 20m)",
+   "to": "세부 항목 \"간접조명\" 한 줄(길이가 읽힌 견적이 적어 길이 입력은 뺌)"
+  },
+  {
+   "old": "조명",
+   "option": "방등·현관 센서등·주방 일자등 수량(각 10개)",
+   "to": "전기·조명 뼈대 금액에 포함(수량 입력 뺌)"
+  },
+  {
+   "old": "조명",
+   "option": "실링팬 29만 + 실링팬 설치(보강) 15만",
+   "to": "세부 항목 \"실링팬\" 한 줄"
+  },
+  {
+   "old": "시스템 에어컨",
+   "option": "삼성 기본형 137.5만 / LG 기본형 160만",
+   "to": "브랜드 선택 뺌(브랜드별 근거 없음). 공통비 + 실내기 대수"
+  },
+  {
+   "old": "시스템 에어컨",
+   "option": "에어컨 단내림 목공 35만/실",
+   "to": "방문·목공의 세부 항목 \"에어컨 단내림\""
+  },
+  {
+   "old": "시스템 에어컨",
+   "option": "에어컨 전기작업 50만",
+   "to": "뺌 — 따로 적힌 견적이 거의 없음"
+  },
+  {
+   "old": "방문 교체",
+   "option": "리움/보급형 25만 · ABS문+9MM문선+도무스+이지경첩 50만 · 예림 문짝+9MM합판문틀 제작 37만",
+   "to": "\"방문만 교체 / 문틀까지 교체\"(값은 실제 견적 한 조 중앙값). 문 수는 평형에서 자동"
+  },
+  {
+   "old": "몰딩·걸레받이",
+   "option": "3종(3전 몰딩+4전 걸레받이 등, 평당)",
+   "to": "세부 항목 \"몰딩·걸레받이\" 한 줄"
+  },
+  {
+   "old": "아트월·TV가벽",
+   "option": "3종(70·150·200만)",
+   "to": "세부 항목 \"아트월·TV 벽\" 한 줄"
+  },
+  {
+   "old": "천장 공사",
+   "option": "3종(60·250·220만)",
+   "to": "세부 항목 \"천장 정리\" 한 줄"
+  },
+  {
+   "old": "중문",
+   "option": "초슬림 3연동 80만 · 원슬라이딩 3종(115·150·140만)",
+   "to": "\"3연동문 / 여닫이·미닫이문\"(브랜드·프레임 선택 뺌)"
+  },
+  {
+   "old": "욕실",
+   "option": "품목 14개(양변기·세면기·수전·악세사리·파티션·슬라이딩장·돔천장·젠다이·타일 자재·시공비·줄눈 등)를 하나씩 선택",
+   "to": "\"도기\" 한 가지 + 욕실 수 + 세부 항목. 방수·젠다이는 배관·설비로"
+  },
+  {
+   "old": "타일",
+   "option": "현관타일 3종 · 주방 벽타일 3종 · 베란다 타일 2종",
+   "to": "켜고 끄기 3줄(값은 실제 견적 줄 중앙값)"
+  },
+  {
+   "old": "주방 (싱크대)",
+   "option": "상하부장 3종(무브랜드/PET EO/한솔)·상판 3종·싱크볼·수전·후드·쿡탑 선택, 싱크대 길이(m)",
+   "to": "\"상판\" 한 가지 선택(주방 금액은 주방·가구 합계에서 맞춤). 후드·쿡탑은 세부 항목 \"빌트인 가전\""
+  },
+  {
+   "old": "주방 추가 옵션",
+   "option": "홈바장",
+   "to": "뺌 — 따로 적힌 견적 4%"
+  },
+  {
+   "old": "가구",
+   "option": "붙박이장 3종(자당 13·15·18만)·크기(자)·슬라이딩 도어 변경",
+   "to": "\"붙박이장\" 한 줄(값은 실제 견적 평당 중앙값)"
+  },
+  {
+   "old": "가구",
+   "option": "신발장 3종",
+   "to": "\"신발장\" 한 줄"
+  },
+  {
+   "old": "필름",
+   "option": "3종(58·170·324만, 자재 이름 묶음)",
+   "to": "\"필름 범위\" 3단(값은 범위 낱말이 적힌 실제 견적 중앙값)"
+  },
+  {
+   "old": "도배",
+   "option": "합지(평당 3만)",
+   "to": "넣지 않음 — 합지가 적힌 견적 12건뿐이고 평당 10.3만으로 실크(10.6만)보다 싸지 않음"
+  },
+  {
+   "old": "도배",
+   "option": "실크 2종(개나리/LX 베스띠) · 디아망",
+   "to": "\"실크벽지 / 디아망·수입 실크\""
+  },
+  {
+   "old": "도배",
+   "option": "천정 도배 포함(켜고 끄기)",
+   "to": "도배 금액에 포함(따로 적힌 견적 13%)"
+  },
+  {
+   "old": "바닥",
+   "option": "장판 3종(2.2t/2.7t/3.2t) · 강마루 4종(브랜드별)",
+   "to": "\"장판 / 강마루 / 바닥 타일\""
+  },
+  {
+   "old": "바닥",
+   "option": "기존 마루 철거 포함(평당 3.5만)",
+   "to": "철거 \"집 전체\"에 포함"
+  },
+  {
+   "old": "도장 (탄성코트)",
+   "option": "3종(세라믹 1~2개소 70만 · 바이오세라믹 2개소 90만 · 5~6개소 105만)",
+   "to": "마감·청소의 \"베란다 벽 코팅\" 한 줄(평형에 맞춘 금액)"
+  },
+  {
+   "old": "부대비용",
+   "option": "엘리베이터 보양 15만 + 엘리베이터 사용료 15만",
+   "to": "\"보양\" 한 줄"
+  },
+  {
+   "old": "부대비용",
+   "option": "자재 양중 25만",
+   "to": "\"사다리차·양중\""
+  },
+  {
+   "old": "부대비용",
+   "option": "식대 20만",
+   "to": "뺌 — 따로 적힌 견적 9%"
+  },
+  {
+   "old": "부대비용",
+   "option": "입주민 동의서 대행 15만",
+   "to": "\"동의서·허가 대행\"(실제 견적 중앙값)"
+  }
+ ]
+}

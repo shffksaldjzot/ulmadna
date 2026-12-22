@@ -3,7 +3,7 @@
  * html2canvas → jsPDF 방식 (A4 HTML 템플릿)
  */
 
-import type { CalculatorInput, CalculatorOutput } from '@/types/calculator';
+import type { EstimateInput as CalculatorInput, EstimateOutput as CalculatorOutput } from '@/lib/calc-v2/types';
 import { formatWonExact, formatPerPyeong, formatWon, formatPercent } from './format';
 
 /**
@@ -23,9 +23,6 @@ function esc(s: string): string {
 const HOUSING_LABELS: Record<string, string> = {
   under10: '10년 미만', ten20: '10~20년', over20: '20년 이상',
 };
-const GRADE_LABELS: Record<string, string> = {
-  basic: '기본(가성비)', mid: '중급(대중적)', premium: '고급(프리미엄)',
-};
 
 function buildHtml(input: CalculatorInput, output: CalculatorOutput, sponsor?: PdfSponsorLine | null): string {
   const processRows = output.processes
@@ -39,13 +36,8 @@ function buildHtml(input: CalculatorInput, output: CalculatorOutput, sponsor?: P
       </tr>
     `).join('');
 
-  const marginDisplay = output.margin > 0
-    ? `<tr>
-        <td colspan="2" style="padding:6px 10px;font-size:12px;color:#3c3c3c;">이윤 (${Math.round(output.marginRate * 100)}%)</td>
-        <td style="padding:6px 10px;font-size:12px;color:#3c3c3c;text-align:right;">${formatWonExact(output.margin)}</td>
-        <td></td>
-      </tr>`
-    : '';
+  // 2026년 12월 22일: 이윤·예비비 줄을 없애고 "공과잡비·이윤 등" 한 줄 + 부가세 포함 예상액으로 바꿨다
+  const overheadLabel = `공과잡비·이윤 등 (${(output.overheadRate * 100).toFixed(1)}%)`;
 
   return `
 <div id="__pdf_root" style="
@@ -77,18 +69,15 @@ function buildHtml(input: CalculatorInput, output: CalculatorOutput, sponsor?: P
       <div style="font-size:10px;color:#999;">연식</div>
       <div style="font-size:14px;font-weight:600;color:#5c3a21;">${HOUSING_LABELS[input.basic.housingType]}</div>
     </div>
-    <div style="background:#faf7f2;border-radius:8px;padding:10px 16px;flex:1;text-align:center;">
-      <div style="font-size:10px;color:#999;">등급</div>
-      <div style="font-size:14px;font-weight:600;color:#5c3a21;">${GRADE_LABELS[input.basic.grade]}</div>
-    </div>
   </div>
 
   <!-- Total -->
   <div style="background:#5c3a21;border-radius:12px;padding:20px 24px;margin-bottom:20px;color:#fff;">
-    <div style="font-size:11px;color:#c9a96e;margin-bottom:4px;">총 예상 비용</div>
+    <div style="font-size:11px;color:#c9a96e;margin-bottom:4px;">예상 금액 (부가세 별도)</div>
     <div style="font-size:28px;font-weight:800;letter-spacing:-1px;">${formatWon(output.total)}</div>
     <div style="display:flex;gap:16px;margin-top:8px;font-size:11px;color:rgba(255,255,255,0.7);">
       <span>평당 ${formatPerPyeong(output.perPyeong)}</span>
+      <span>부가세 포함 예상액 ${formatWonExact(output.totalWithVat)}</span>
     </div>
   </div>
 
@@ -98,14 +87,13 @@ function buildHtml(input: CalculatorInput, output: CalculatorOutput, sponsor?: P
       <span style="color:#999;">공사비 소계</span>
       <span style="float:right;color:#5c3a21;font-weight:600;">${formatWonExact(output.subtotal)}</span>
     </div>
-    ${output.margin > 0 ? `
     <div style="background:#faf7f2;border-radius:8px;padding:8px 14px;flex:1;">
-      <span style="color:#999;">이윤 (${Math.round(output.marginRate * 100)}%)</span>
-      <span style="float:right;color:#5c3a21;font-weight:600;">${formatWonExact(output.margin)}</span>
-    </div>` : ''}
+      <span style="color:#999;">${overheadLabel}</span>
+      <span style="float:right;color:#5c3a21;font-weight:600;">${formatWonExact(output.overhead)}</span>
+    </div>
     <div style="background:#faf7f2;border-radius:8px;padding:8px 14px;flex:1;">
-      <span style="color:#999;">예비비 (${Math.round(output.contingencyRate * 100)}%)</span>
-      <span style="float:right;color:#5c3a21;font-weight:600;">${formatWonExact(output.contingency)}</span>
+      <span style="color:#999;">부가세 10% 가정</span>
+      <span style="float:right;color:#5c3a21;font-weight:600;">${formatWonExact(output.vat)}</span>
     </div>
   </div>
 
@@ -128,15 +116,24 @@ function buildHtml(input: CalculatorInput, output: CalculatorOutput, sponsor?: P
           <td style="padding:8px 10px;font-size:13px;color:#5c3a21;text-align:right;">${formatWonExact(output.subtotal)}</td>
           <td style="padding:8px 10px;font-size:12px;color:#999;text-align:right;">100%</td>
         </tr>
-        ${marginDisplay}
-        <tr style="font-weight:700;">
-          <td colspan="2" style="padding:8px 10px;font-size:12px;color:#3c3c3c;">예비비 (${Math.round(output.contingencyRate * 100)}%)</td>
-          <td style="padding:8px 10px;font-size:12px;color:#3c3c3c;text-align:right;">${formatWonExact(output.contingency)}</td>
+        <tr>
+          <td colspan="2" style="padding:6px 10px;font-size:12px;color:#3c3c3c;">${overheadLabel}</td>
+          <td style="padding:6px 10px;font-size:12px;color:#3c3c3c;text-align:right;">${formatWonExact(output.overhead)}</td>
           <td></td>
         </tr>
         <tr style="border-top:2px solid #5c3a21;">
-          <td colspan="2" style="padding:10px 10px;font-size:14px;font-weight:800;color:#5c3a21;">총 예상 비용</td>
+          <td colspan="2" style="padding:10px 10px;font-size:14px;font-weight:800;color:#5c3a21;">예상 금액 (부가세 별도)</td>
           <td style="padding:10px 10px;font-size:14px;font-weight:800;color:#5c3a21;text-align:right;">${formatWonExact(output.total)}</td>
+          <td></td>
+        </tr>
+        <tr>
+          <td colspan="2" style="padding:6px 10px;font-size:12px;color:#3c3c3c;">부가세 10% 가정</td>
+          <td style="padding:6px 10px;font-size:12px;color:#3c3c3c;text-align:right;">${formatWonExact(output.vat)}</td>
+          <td></td>
+        </tr>
+        <tr style="font-weight:700;">
+          <td colspan="2" style="padding:8px 10px;font-size:13px;color:#5c3a21;">부가세 포함 예상액</td>
+          <td style="padding:8px 10px;font-size:13px;color:#5c3a21;text-align:right;">${formatWonExact(output.totalWithVat)}</td>
           <td></td>
         </tr>
       </tbody>
@@ -145,8 +142,8 @@ function buildHtml(input: CalculatorInput, output: CalculatorOutput, sponsor?: P
 
   <!-- Disclaimer -->
   <div style="font-size:9px;color:#bbb;line-height:1.5;margin-bottom:16px;">
-    [참고 안내] 본 견적은 시장 평균 기반의 참고용 예상 금액입니다.
-    실제 비용은 현장 상황, 자재 수급, 지역에 따라 달라질 수 있습니다.
+    [참고 안내] 본 견적은 실제 견적서로 계산한 참고용 예상 금액입니다(계약 전 견적 기준, 공사 중 추가 비용 별도).
+    실제 비용은 현장 상황, 공사 범위, 자재, 업체에 따라 달라질 수 있습니다.
     반드시 인테리어 전문 업체와 상의 후 최종 견적을 확정하세요.
     <br/>ulmadna.com · 2025~2026 시장 평균 기반 참고용
   </div>
@@ -205,7 +202,7 @@ export async function generatePdf(input: CalculatorInput, output: CalculatorOutp
       heightLeft -= pageHeight;
     }
 
-    doc.save(`얼마드나_견적_${input.basic.area}평_${GRADE_LABELS[input.basic.grade]}.pdf`);
+    doc.save(`얼마드나_견적_${input.basic.area}평.pdf`);
   } finally {
     document.body.removeChild(container);
   }
