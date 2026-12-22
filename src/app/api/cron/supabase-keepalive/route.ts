@@ -32,7 +32,7 @@
 // ─────────────────────────────────────────────────────────────
 import { NextResponse } from 'next/server';
 import { adminOrNull } from '@/lib/ask/server';
-import { purgeExpired, supabaseNotifyStore } from '@/server/notify/askNotify';
+import { flushHeld, purgeExpired, supabaseNotifyStore } from '@/server/notify/askNotify';
 
 // 크론은 캐시되면 안 되고 호출할 때마다 새로 실행돼야 함
 export const dynamic = 'force-dynamic';
@@ -133,6 +133,9 @@ export async function GET(req: Request) {
     const sb = adminOrNull();
     const purged = await purgeExpired(sb ? supabaseNotifyStore(sb) : null);
     if (purged) console.info(`[cron/supabase-keepalive] 답변 알림 번호 ${purged}건 지움`);
+    // 덤 2: 밤에 보류한 답변 알림 — 아침 크론(ask-notify-morning)이 빠졌을 때 대비해 낮 12시에도 한 번 내보낸다
+    const flushed = await flushHeld(sb ? supabaseNotifyStore(sb) : null);
+    if (flushed.sent + flushed.dry + flushed.failed) console.info('[cron/supabase-keepalive] 보류 알림 처리', flushed);
     return NextResponse.json({ ok: true, at: new Date().toISOString() });
   } catch (e) {
     // fetch 자체가 실패(DNS 실패, 타임아웃 등) — Supabase가 완전히 응답 불가한 상태

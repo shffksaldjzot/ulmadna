@@ -1,7 +1,9 @@
 // 답변 알림 흐름 — 신청·한 번만 보내기·지우기 시험(메모리 가짜 저장소, 실제 발송 없음) 2026-12-22
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  flushHeld,
   forgetUser,
+  isQuietHours,
   isStaff,
   kakaoPhoneFromProfile,
   notifyAnswered,
@@ -31,10 +33,21 @@ function memStore(opts: { ready?: boolean; accountPhone?: string | null } = {}) 
       return true;
     },
     getSub: async (id) => subs.get(id) ?? null,
-    claimLog: async (id, kind, last4) => {
+    claimLog: async (id, kind, last4, status = 'pending') => {
       const k = `${id}:${kind}`;
       if (logs.has(k)) return false;
-      logs.set(k, { status: 'pending', last4 });
+      logs.set(k, { status, last4 });
+      return true;
+    },
+    listHeld: async (limit) =>
+      [...logs.entries()]
+        .filter(([, v]) => v.status === 'held')
+        .slice(0, limit)
+        .map(([k]) => ({ post_id: Number(k.split(':')[0]), kind: k.split(':')[1] as NotifyKind })),
+    takeHeld: async (id, kind) => {
+      const v = logs.get(`${id}:${kind}`);
+      if (!v || v.status !== 'held') return false;
+      logs.set(`${id}:${kind}`, { ...v, status: 'pending' });
       return true;
     },
     finishLog: async (id, kind, status, reason) => {
@@ -100,6 +113,13 @@ describe('신청(질문 올리기)', () => {
 });
 
 describe('알림(답변 등록)', () => {
+  // 낮(한국 12:00)으로 고정 — 실제 시각이 밤이면 보류로 바뀌어 시험이 흔들리지 않게
+  beforeEach(() => {
+    vi.useFakeTimers({ now: new Date('2026-12-22T03:00:00Z'), toFake: ['Date'] });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
   const setup = async () => {
     const m = memStore();
     m.posts.set(7, { id: 7, user_id: 'kakao:1', title: '34평 도배+강마루 견적\n580만원 적정한가요? 아주아주 긴 제목입니다', slug: '7-x', status: 'answered' });
@@ -160,6 +180,70 @@ describe('알림(답변 등록)', () => {
     expect(v['#{질문제목}'].length).toBeLessThanOrEqual(30);
     expect(v['#{글번호}']).toBe('7');
     expect(templateVariables({ id: 7, title: '짧은 제목' }, 'B')).toEqual({ '#{질문제목}': '짧은 제목' });
+  });
+});
+
+describe('밤 알림 보류(한국 21:00~08:00)', () => {
+  // UTC → 한국 시간: +9
+  const KST = (iso: string) => new Date(new Date(`${iso}+09:00`).getTime());
+  const setup = async () => {
+    const m = memStore();
+    m.posts.set(7, { id: 7, user_id: 'kakao:1', title: '욕실 견적', slug: '7-x', status: 'answered' });
+    await saveSubscription(m.store, 7, 'kakao:1', '01012345678', 'form', KST('2026-12-22T20:00:00'));
+    return m;
+  };
+
+  it('밤 시간 경계', () => {
+    expect(isQuietHours(KST('2026-12-22T20:59:59'))).toBe(false);
+    expect(isQuietHours(KST('2026-12-22T21:00:00'))).toBe(true);
+    expect(isQuietHours(KST('2026-12-23T03:00:00'))).toBe(true);
+    expect(isQuietHours(KST('2026-12-23T07:59:59'))).toBe(true);
+    expect(isQuietHours(KST('2026-12-23T08:00:00'))).toBe(false);
+  });
+
+  it('밤에 달린 답은 보내지 않고 held 로 찜 → 아침 첫 처리 때 한 번만 보낸다', async () => {
+    const m = await setup();
+    const send = vi.fn(async () => ({ ok: true, reason: 'sent' as const, messageId: 'M' })) as unknown as typeof sendAlimtalk;
+    expect(await notifyAnswered(m.store, 7, 'ai_answer', { env: ON, send, now: KST('2026-12-22T23:30:00') })).toBe('held');
+    expect(send).not.toHaveBeenCalled();
+    expect(m.logs.get('7:ai_answer')?.status).toBe('held');
+    expect(m.subs.get(7)?.notified_at).toBeNull();
+    // 같은 밤에 또 불려도 두 번 찜하지 않는다
+    expect(await notifyAnswered(m.store, 7, 'ai_answer', { env: ON, send, now: KST('2026-12-23T01:00:00') })).toBe('duplicate');
+    // 아직 밤(07:59)이면 크론이 돌아도 안 보낸다
+    expect(await flushHeld(m.store, { env: ON, send, now: KST('2026-12-23T07:59:00') })).toEqual({ sent: 0, dry: 0, failed: 0, skipped: 0 });
+    expect(send).not.toHaveBeenCalled();
+    // 08:00 이후 첫 처리
+    expect(await flushHeld(m.store, { env: ON, send, now: KST('2026-12-23T08:05:00') })).toMatchObject({ sent: 1 });
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(m.logs.get('7:ai_answer')?.status).toBe('sent');
+    expect(m.subs.get(7)?.notified_at).toBe(KST('2026-12-23T08:05:00').toISOString());
+    // 낮 크론이 한 번 더 돌아도 다시 안 보낸다
+    expect(await flushHeld(m.store, { env: ON, send, now: KST('2026-12-23T12:00:00') })).toMatchObject({ sent: 0 });
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it('보류 중에 신청이 지워졌으면(탈퇴) 보내지 않고 닫는다', async () => {
+    const m = await setup();
+    const send = vi.fn(async () => ({ ok: true, reason: 'sent' as const, messageId: 'M' })) as unknown as typeof sendAlimtalk;
+    await notifyAnswered(m.store, 7, 'ai_answer', { env: ON, send, now: KST('2026-12-22T22:00:00') });
+    await forgetUser(m.store, 'kakao:1');
+    expect(await flushHeld(m.store, { env: ON, send, now: KST('2026-12-23T08:10:00') })).toMatchObject({ failed: 1 });
+    expect(send).not.toHaveBeenCalled();
+    expect(m.logs.get('7:ai_answer')).toMatchObject({ status: 'failed', reason: 'gone' });
+  });
+
+  it('기능이 꺼져 있으면 아침에도 실제로 보내지 않고 dry', async () => {
+    const m = await setup();
+    const dry = vi.fn(async () => ({ ok: false, reason: 'switch_off' as const })) as unknown as typeof sendAlimtalk;
+    await notifyAnswered(m.store, 7, 'ai_answer', { env: {}, send: dry, now: KST('2026-12-22T22:00:00') });
+    expect(await flushHeld(m.store, { env: {}, send: dry, now: KST('2026-12-23T08:00:00') })).toMatchObject({ dry: 1 });
+    expect(m.logs.get('7:ai_answer')?.status).toBe('dry');
+  });
+
+  it('저장소가 없거나 표가 없으면 아무것도 안 한다', async () => {
+    expect(await flushHeld(null, { now: KST('2026-12-23T09:00:00') })).toEqual({ sent: 0, dry: 0, failed: 0, skipped: 0 });
+    expect(await flushHeld(memStore({ ready: false }).store, { now: KST('2026-12-23T09:00:00') })).toEqual({ sent: 0, dry: 0, failed: 0, skipped: 0 });
   });
 });
 

@@ -35,7 +35,8 @@ create table if not exists public.ask_notify_log (
   id           bigserial primary key,
   post_id      bigint not null,
   kind         text not null check (kind in ('ai_answer','staff_reply')),
-  status       text not null default 'pending' check (status in ('pending','sent','dry','failed')),
+  -- held = 한국 시간 21:00~08:00 에 답이 달려 아침에 보낼 것(2026-12-22). 아침 크론이 held → pending → sent 로 바꾼다
+  status       text not null default 'pending' check (status in ('pending','held','sent','dry','failed')),
   reason       text null,                                      -- sent / not_configured / http_error:400 …
   phone_last4  text null,
   message_id   text null,                                      -- 솔라피 메시지 번호(결과 조회용)
@@ -44,6 +45,7 @@ create table if not exists public.ask_notify_log (
   unique (post_id, kind)
 );
 create index if not exists ask_notify_log_created_idx on public.ask_notify_log (created_at desc);
+create index if not exists ask_notify_log_held_idx on public.ask_notify_log (created_at) where status = 'held';
 
 -- ------------------------------------------------------------
 -- 3. (추가 안 · 스위치 ASK_KAKAO_PHONE 꺼짐) 카카오 로그인 때 동의받은 번호

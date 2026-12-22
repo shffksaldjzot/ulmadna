@@ -6,6 +6,8 @@
 //   2) 집컴 답변기가 답을 저장하고 /api/ask/revalidate 를 부르면(본문 {postId}) → notifyAnswered(postId, 'ai_answer')
 //      운영자(ASK_STAFF_USER_IDS)가 남의 질문에 댓글을 달면 → notifyAnswered(postId, 'staff_reply')
 //   3) 발송 기록 표(ask_notify_log)에 (질문, 종류) 한 줄을 먼저 "찜"한다. 이미 있으면 보내지 않는다(한 번만).
+//   3-1) 2026-12-22: 한국 시간 21:00~08:00 에 답이 달리면 바로 보내지 않고 기록 표에 "held"(보류)로 찜만 한다.
+//        아침 크론(/api/cron/ask-notify-morning, 매일 08시대)과 낮 12시 keepalive 크론이 flushHeld 로 내보낸다.
 //   4) 알림 뒤 30일이 지나면 번호를 지운다(purgeExpired — 매일 크론). 답이 안 달린 신청도 60일 뒤 지운다.
 //
 // [표가 없을 때] SQL(20261222_ask_notify.sql)을 아직 안 돌렸으면 모든 함수가 "꺼짐"으로 조용히 끝난다.
@@ -46,8 +48,12 @@ export interface NotifyStore {
   countPhoneSince(phone: string, sinceIso: string): Promise<number>;
   insertSub(sub: NotifySub): Promise<boolean>;
   getSub(postId: number): Promise<NotifySub | null>;
-  /** (질문, 종류) 찜하기 — 처음이면 true, 이미 있으면 false */
-  claimLog(postId: number, kind: NotifyKind, last4: string): Promise<boolean>;
+  /** (질문, 종류) 찜하기 — 처음이면 true, 이미 있으면 false. 밤이면 status='held'(보류)로 찜한다 */
+  claimLog(postId: number, kind: NotifyKind, last4: string, status?: 'pending' | 'held'): Promise<boolean>;
+  /** 보류(held) 중인 기록 — 오래된 것부터 */
+  listHeld(limit: number): Promise<{ post_id: number; kind: NotifyKind }[]>;
+  /** 보류 한 줄을 내가 가져가기(held → pending). 다른 크론이 먼저 가져갔으면 false — 두 번 보내기 막기 */
+  takeHeld(postId: number, kind: NotifyKind): Promise<boolean>;
   finishLog(postId: number, kind: NotifyKind, status: 'sent' | 'dry' | 'failed', reason: string, messageId?: string): Promise<void>;
   markNotified(postId: number, atIso: string, purgeAfterIso: string): Promise<void>;
   getPost(postId: number): Promise<{ id: number; user_id: string; title: string; slug: string; status: string } | null>;
@@ -93,11 +99,30 @@ export function supabaseNotifyStore(sb: SupabaseClient): NotifyStore {
       }
       return (data as NotifySub | null) ?? null;
     },
-    async claimLog(postId, kind, last4) {
-      const { error } = await sb.from('ask_notify_log').insert({ post_id: postId, kind, status: 'pending', phone_last4: last4 });
+    async claimLog(postId, kind, last4, status = 'pending') {
+      const { error } = await sb.from('ask_notify_log').insert({ post_id: postId, kind, status, phone_last4: last4 });
       if (!error) return true;
       if (error.code !== '23505') console.warn('[ask-notify] 기록 찜 실패', error.message);
       return false; // 이미 있음(23505) 또는 표 없음 → 보내지 않는다
+    },
+    async listHeld(limit) {
+      const { data, error } = await sb.from('ask_notify_log').select('post_id,kind').eq('status', 'held').order('created_at', { ascending: true }).limit(limit);
+      if (error) {
+        if (!isMissing(error)) console.warn('[ask-notify] 보류 읽기 실패', error.message);
+        return [];
+      }
+      return (data ?? []) as { post_id: number; kind: NotifyKind }[];
+    },
+    async takeHeld(postId, kind) {
+      const { data, error } = await sb
+        .from('ask_notify_log')
+        .update({ status: 'pending', updated_at: new Date().toISOString() })
+        .eq('post_id', postId)
+        .eq('kind', kind)
+        .eq('status', 'held')
+        .select('post_id');
+      if (error) return false;
+      return (data ?? []).length > 0;
     },
     async finishLog(postId, kind, status, reason, messageId) {
       await sb
@@ -207,18 +232,51 @@ export function templateVariables(post: { id: number; title: string }, variant: 
   return vars;
 }
 
-export type NotifyOutcome = 'off' | 'no_sub' | 'not_answered' | 'not_owner' | 'duplicate' | 'sent' | 'dry' | 'failed';
+export type NotifyOutcome = 'off' | 'no_sub' | 'not_answered' | 'not_owner' | 'duplicate' | 'held' | 'sent' | 'dry' | 'failed';
+
+/** 밤에 안 보내는 시간 — 한국 시간 21:00 이상 또는 08:00 미만 */
+export const QUIET_FROM_HOUR = 21;
+export const QUIET_UNTIL_HOUR = 8;
+
+/** 지금이 한국 시간으로 밤(21:00~08:00)인가 — 한국은 서머타임이 없어 UTC+9 고정 */
+export function isQuietHours(now: Date): boolean {
+  const h = (now.getUTCHours() + 9) % 24;
+  return h >= QUIET_FROM_HOUR || h < QUIET_UNTIL_HOUR;
+}
+
+type SendDeps = { env?: AlimtalkEnv; send?: typeof sendAlimtalk; now?: Date };
+
+/** 찜(pending)이 끝난 한 건을 실제로 보내고 기록을 마무리한다 */
+async function deliver(
+  store: NotifyStore,
+  sub: NotifySub,
+  post: { id: number; title: string },
+  kind: NotifyKind,
+  env: AlimtalkEnv,
+  send: typeof sendAlimtalk,
+  now: Date,
+): Promise<'sent' | 'dry' | 'failed'> {
+  let r: AlimtalkResult;
+  try {
+    r = await send({ to: sub.phone, variables: templateVariables(post, (env as Record<string, string | undefined>).SOLAPI_TEMPLATE_ASK_VARIANT) }, { env });
+  } catch {
+    r = { ok: false, reason: 'network_error' };
+  }
+  const dry = r.reason === 'switch_off' || r.reason === 'not_configured' || r.reason === 'only_phones';
+  const status = r.ok ? 'sent' : dry ? 'dry' : 'failed';
+  await store.finishLog(post.id, kind, status, r.reason + (r.status ? `:${r.status}` : ''), r.messageId);
+  // 보냈든 안전 모드였든 "알릴 때가 지났다" — 30일 뒤 번호를 지우게 기한을 당긴다
+  await store.markNotified(post.id, now.toISOString(), new Date(now.getTime() + KEEP_DAYS_AFTER_NOTIFY * DAY).toISOString());
+  console.info(`[ask-notify] 글 ${post.id} ${kind} → ${status}(${r.reason}) ${maskPhone(sub.phone)}`);
+  return status;
+}
 
 /**
  * 질문 하나에 대해 알림을 (한 번만) 보낸다. 예외를 던지지 않는다.
+ * 한국 시간 밤(21:00~08:00)이면 보내지 않고 "held"(보류)로 찜만 한다 → flushHeld 가 아침에 보낸다.
  * send 는 시험에서 가짜로 바꿔 끼울 수 있다.
  */
-export async function notifyAnswered(
-  store: NotifyStore | null,
-  postId: number,
-  kind: NotifyKind,
-  deps: { env?: AlimtalkEnv; send?: typeof sendAlimtalk; now?: Date } = {},
-): Promise<NotifyOutcome> {
+export async function notifyAnswered(store: NotifyStore | null, postId: number, kind: NotifyKind, deps: SendDeps = {}): Promise<NotifyOutcome> {
   const env = deps.env ?? (process.env as AlimtalkEnv);
   const send = deps.send ?? sendAlimtalk;
   const now = deps.now ?? new Date();
@@ -231,25 +289,52 @@ export async function notifyAnswered(
     if (!post || post.user_id !== sub.user_id) return 'not_owner';
     if (kind === 'ai_answer' && post.status !== 'answered') return 'not_answered';
 
-    if (!(await store.claimLog(postId, kind, sub.phone_last4))) return 'duplicate';
-
-    let r: AlimtalkResult;
-    try {
-      r = await send({ to: sub.phone, variables: templateVariables(post, (env as Record<string, string | undefined>).SOLAPI_TEMPLATE_ASK_VARIANT) }, { env });
-    } catch {
-      r = { ok: false, reason: 'network_error' };
+    if (isQuietHours(now)) {
+      if (!(await store.claimLog(postId, kind, sub.phone_last4, 'held'))) return 'duplicate';
+      console.info(`[ask-notify] 글 ${postId} ${kind} → held(밤이라 아침에) ${maskPhone(sub.phone)}`);
+      return 'held';
     }
-    const dry = r.reason === 'switch_off' || r.reason === 'not_configured' || r.reason === 'only_phones';
-    const status = r.ok ? 'sent' : dry ? 'dry' : 'failed';
-    await store.finishLog(postId, kind, status, r.reason + (r.status ? `:${r.status}` : ''), r.messageId);
-    // 보냈든 안전 모드였든 "알릴 때가 지났다" — 30일 뒤 번호를 지우게 기한을 당긴다
-    await store.markNotified(postId, now.toISOString(), new Date(now.getTime() + KEEP_DAYS_AFTER_NOTIFY * DAY).toISOString());
-    console.info(`[ask-notify] 글 ${postId} ${kind} → ${status}(${r.reason}) ${maskPhone(sub.phone)}`);
-    return status;
+    if (!(await store.claimLog(postId, kind, sub.phone_last4))) return 'duplicate';
+    return await deliver(store, sub, post, kind, env, send, now);
   } catch (e) {
     console.warn('[ask-notify] 알림 처리 오류', e instanceof Error ? e.message : String(e));
     return 'failed';
   }
+}
+
+/** 한 번 돌 때 내보낼 보류 건수 상한(크론 함수 시간 안에 끝나게) */
+export const FLUSH_MAX = 50;
+
+/**
+ * 밤에 보류해 둔 알림을 내보낸다(아침 크론·낮 크론). 아직 밤이면 아무것도 안 한다. 예외를 던지지 않는다.
+ * 보류 중에 글이 지워졌거나 신청이 지워졌으면(탈퇴 등) 보내지 않고 failed(gone)로 닫는다.
+ */
+export async function flushHeld(store: NotifyStore | null, deps: SendDeps = {}): Promise<{ sent: number; dry: number; failed: number; skipped: number }> {
+  const env = deps.env ?? (process.env as AlimtalkEnv);
+  const send = deps.send ?? sendAlimtalk;
+  const now = deps.now ?? new Date();
+  const out = { sent: 0, dry: 0, failed: 0, skipped: 0 };
+  try {
+    if (!store || isQuietHours(now) || !(await store.ready())) return out;
+    const held = await store.listHeld(FLUSH_MAX);
+    for (const h of held) {
+      if (!(await store.takeHeld(h.post_id, h.kind))) {
+        out.skipped++; // 다른 크론이 먼저 가져감
+        continue;
+      }
+      const sub = await store.getSub(h.post_id);
+      const post = await store.getPost(h.post_id);
+      if (!sub || !post || post.user_id !== sub.user_id) {
+        await store.finishLog(h.post_id, h.kind, 'failed', 'gone');
+        out.failed++;
+        continue;
+      }
+      out[await deliver(store, sub, post, h.kind, env, send, now)]++;
+    }
+  } catch (e) {
+    console.warn('[ask-notify] 보류 내보내기 오류', e instanceof Error ? e.message : String(e));
+  }
+  return out;
 }
 
 /** 운영자 회원 번호 목록(ASK_STAFF_USER_IDS, 쉼표) */
