@@ -85,7 +85,8 @@ export default function HomeClient({
           여백(p-4/lg:p-8)은 그대로 두고(형아 지시: 안쪽 디자인은 손대지 않음), 바깥
           여백만 걷어낸다(아래 InputPanel.tsx의 lg:m-2 제거와 짝) — Container의 padding이
           곧 카드 바깥 가장자리가 되도록. */}
-      <main className="bg-white overflow-hidden">
+      {/* id="calc": 블로그 예산 칸 "세부 항목까지 조정하기"(/?a=34#calc)가 계산기로 바로 내려오게(2026-12-22) */}
+      <main id="calc" className="bg-white overflow-hidden scroll-mt-[52px]">
         <Container>
           {/* 견적 계산기 제목 — 타일 제목과 같은 정렬, 글자 단계만 새 정본(t-section) 적용 */}
           <div className="w-full lg:w-[58%] pt-2 pb-1">

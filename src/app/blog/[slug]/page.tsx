@@ -36,6 +36,10 @@ import NationalHouseSlot from "@/components/ads/NationalHouseSlot";
 import { splitAfterFirstH2, splitBeforeNextH2 } from "@/lib/blog-process";
 import SiseBlogBox from "@/components/sise/SiseBlogBox";
 import { SISE_BLOG_BOX } from "@/lib/sise/data";
+// 글 안 "다음 걸음"(예산 칸·물어보기·견적 비교·저장·길잡이) — 글 주소별 설정은 lib/blog-next-steps.ts (2026-12-22)
+import { nextStepsOf, markSlots, budgetTable, BUDGET_BASIS_N } from "@/lib/blog-next-steps";
+import NextHtml, { NextPart, type NextCtx } from "@/components/blog/next/NextHtml";
+import { NextStepTracker } from "@/components/blog/next/NextStepTracker";
 // 도토리 인테리어 컨설팅 배너 자리 확대(2026-12-22 형아 지시 "컨설팅 배너·광고 띄워라"):
 //   컨설팅 성격 글(cta consulting·하자/견적/계약/컨설팅/감리/분쟁 태그)은 본문 첫 소제목 단락 뒤에 1개 더,
 //   모든 글은 글 맨 아래(지역 광고 자리 아래)에 있던 배너를 본문 끝 바로 뒤로 올림. 한 페이지 최대 2개.
@@ -198,11 +202,30 @@ export default async function BlogPost({
   // 글 파일(md)은 그대로 두고 화면을 만들 때만 가운데 소제목 앞에 끼워 넣는다.
   const inlinePick = pickInlineRelated(post, allPosts, relatedSlugs);
   // 본문 <img> 에 원래 크기(width/height)·지연 로딩을 붙여, 그림이 뜰 때 글이 밀리지 않게 한다(2026년 10월 29일)
-  const bodyHtml = addImgDims(
+  // 다음 걸음 부품 자리 표시를 먼저 심어 둔다(아래에서 본문을 여러 덩어리로 나눠도 표시는 따라간다)
+  const nextPlacements = nextStepsOf(post.slug);
+  const nextCtx: NextCtx | null =
+    nextPlacements.length > 0
+      ? {
+          slug: post.slug,
+          placements: nextPlacements,
+          budget: nextPlacements.some((p) => p.part.kind === "budget")
+            ? { table: budgetTable(), basisN: BUDGET_BASIS_N }
+            : null,
+          share: {
+            url: `${SITE}/blog/${post.slug}`,
+            title: post.title,
+            description: post.description,
+            image: post.thumbnail ? `${SITE}${post.thumbnail}` : undefined,
+            category: primaryCat?.id,
+          },
+        }
+      : null;
+  const bodyHtml = markSlots(addImgDims(
     inlinePick
       ? insertInlineRelated(post.html, post.headings.length, inlinePick, primaryCat?.label ?? "")
       : post.html
-  );
+  ), nextPlacements);
   // 본문을 첫 소제목(h2) 뒤에서 둘로 나눈다 — 그 사이에 공정 스폰서 광고 자리(AD-P)를 끼운다.
   // 두 덩어리는 display:contents 로 감싸서, 나누기 전과 화면 배치가 똑같다(광고 자리가 비면 차이 없음).
   // 소제목이 없거나 전부 스포일러 상자 안이면 나누지 않는다(null).
@@ -217,12 +240,12 @@ export default async function BlogPost({
     <>
       {siseParts && siseBox ? (
         <>
-          <div style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: siseParts[0] }} />
+          <NextHtml html={siseParts[0]} ctx={nextCtx} />
           <SiseBlogBox slug={siseBox.slug} label={siseBox.label} />
-          <div style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: siseParts[1] }} />
+          <NextHtml html={siseParts[1]} ctx={nextCtx} />
         </>
       ) : (
-        <div style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: tail }} />
+        <NextHtml html={tail} ctx={nextCtx} />
       )}
     </>
   );
@@ -384,7 +407,7 @@ export default async function BlogPost({
 
             {bodyParts ? (
               <div className="blog-body">
-                <div style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: bodyParts[0] }} />
+                <NextHtml html={bodyParts[0]} ctx={nextCtx} />
                 {/* 첫 소제목 바로 뒤 — 이 글 공정의 스폰서 자리(공정 없음이면 안 그림)
                     인테리어 총론 글(판정 "토탈")은 토탈 인테리어 스폰서(AD-T) 자리 (2026-10-29) */}
                 {post.process.total ? (
@@ -394,7 +417,7 @@ export default async function BlogPost({
                 )}
                 {midParts ? (
                   <>
-                    <div style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: midParts[0] }} />
+                    <NextHtml html={midParts[0]} ctx={nextCtx} />
                     {/* 컨설팅 성격 글 — 첫 소제목 단락의 첫 문단 뒤 전국 고정 배너(2026-12-22) */}
                     <NationalHouseSlot place="blog-mid" wide />
                     {tailHtml}
@@ -404,10 +427,12 @@ export default async function BlogPost({
                 )}
               </div>
             ) : (
-              <div className="blog-body" dangerouslySetInnerHTML={{ __html: bodyHtml }} />
+              <div className="blog-body"><NextHtml html={bodyHtml} ctx={nextCtx} /></div>
             )}
             {/* 본문 중간 관련 글 링크 클릭 추적(화면엔 안 그림) */}
             <InlineRelatedTracker />
+            {/* 글 안 다음 걸음 링크 누른 횟수(GA next_step_click) — 부품 있는 글만 */}
+            {nextCtx && <NextStepTracker slug={post.slug} />}
             {/* 스포일러 캔버스 효과(점진적 향상) — .blog-spoiler 강화 */}
             <BlogSpoilerInk />
 
@@ -455,6 +480,10 @@ export default async function BlogPost({
               description={post.description}
               image={post.thumbnail ? `${SITE}${post.thumbnail}` : undefined}
             />
+
+            {/* 글 끝 다음 걸음(길잡이 띠 등) — 공유 줄 아래, 자주 묻는 질문 앞 */}
+            {nextCtx &&
+              nextPlacements.map((pl, i) => (pl.at === "end" ? <NextPart key={i} ctx={nextCtx} index={i} /> : null))}
 
             {post.faq.length > 0 && !bodyHasFaq && (
               <section className="blog-faq">

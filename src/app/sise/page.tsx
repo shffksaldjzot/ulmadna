@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Container from '@/components/layout/Container';
 import SiteFooter from '@/components/layout/SiteFooter';
 import SiseIcon from '@/components/sise/SiseIcon';
+import SiseCard from '@/components/sise/SiseCard';
 import { JsonLd, breadcrumbLd, SITE_URL } from '@/lib/seo/jsonld';
 import { publishedPages, sise, ym } from '@/lib/sise/data';
 
@@ -34,21 +35,7 @@ export default function SiseIndex() {
           <ul className="mt-4 grid grid-cols-2 lg:grid-cols-3 gap-3">
             {pages.map(p => (
               <li key={p.slug}>
-                <Link
-                  href={`/sise/${p.slug}`}
-                  className="flex flex-col h-full rounded-card border border-line bg-surface p-4 hover:border-accent transition-colors"
-                >
-                  <span className="flex items-center gap-2 text-[15px] font-bold text-ink">
-                    <SiseIcon name={p.icon} className="w-5 h-5 text-brown" />
-                    {p.short}
-                  </span>
-                  <span className="mt-0.5 text-[12px] text-ink-2">{p.page.band === 'all' ? '전체 평형' : p.page.bandLabel}</span>
-                  <span className="mt-3 text-[26px] font-extrabold leading-none text-brown tabular-nums">
-                    {p.page.median.toLocaleString('ko-KR')}
-                    <span className="text-[14px] font-bold ml-0.5">만원</span>
-                  </span>
-                  <span className="mt-2 text-[12px] text-ink-2 tabular-nums">실제 견적 {p.page.n}건</span>
-                </Link>
+                <SiseCard p={p} />
               </li>
             ))}
           </ul>

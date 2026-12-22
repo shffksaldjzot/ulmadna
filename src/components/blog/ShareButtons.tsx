@@ -16,34 +16,20 @@ declare global {
   }
 }
 
-export function ShareButtons({
-  url,
-  title,
-  description,
-  image,
-}: {
-  url: string;
-  title: string;
-  description?: string;
-  image?: string; // 절대 URL (카카오 공유 카드 썸네일용)
-}) {
-  // 모바일 등 navigator.share 지원 기기에서만 "공유" 버튼 노출
-  const [canNativeShare, setCanNativeShare] = useState(false);
-  // 카카오 SDK 초기화 완료 시에만 카톡 버튼 노출
-  const [kakaoReady, setKakaoReady] = useState(false);
-  // 링크복사 눌렀을 때 "복사됨!" 잠깐 표시
-  const [copied, setCopied] = useState(false);
-
+/**
+ * 카카오톡 공유 — SDK 불러오기·초기화와 피드 카드 보내기(글 끝 공유 줄과 글 안 "카톡으로 보내기" 단추가 같이 쓴다).
+ * ready 가 true 일 때만 단추를 보여 준다.
+ */
+export function useKakaoShare({ url, title, description, image }: { url: string; title: string; description?: string; image?: string }) {
+  const [ready, setReady] = useState(false);
   useEffect(() => {
-    setCanNativeShare(typeof navigator !== "undefined" && !!navigator.share);
-
     // 카카오 JS SDK 로드 + 초기화 (키는 공개용 NEXT_PUBLIC)
     const KEY = process.env.NEXT_PUBLIC_KAKAO_JS_KEY;
     if (!KEY) return;
     const init = () => {
       try {
         if (window.Kakao && !window.Kakao.isInitialized()) window.Kakao.init(KEY);
-        if (window.Kakao?.isInitialized()) setKakaoReady(true);
+        if (window.Kakao?.isInitialized()) setReady(true);
       } catch {
         /* 초기화 실패 시 카톡 버튼만 숨김 */
       }
@@ -67,7 +53,7 @@ export function ShareButtons({
   }, []);
 
   // 카카오톡 공유 (피드 카드: 제목·설명·썸네일·링크)
-  const onKakao = () => {
+  const share = () => {
     if (!window.Kakao?.Share) return;
     window.Kakao.Share.sendDefault({
       objectType: "feed",
@@ -82,6 +68,31 @@ export function ShareButtons({
       ],
     });
   };
+
+  return { ready, share };
+}
+
+export function ShareButtons({
+  url,
+  title,
+  description,
+  image,
+}: {
+  url: string;
+  title: string;
+  description?: string;
+  image?: string; // 절대 URL (카카오 공유 카드 썸네일용)
+}) {
+  // 모바일 등 navigator.share 지원 기기에서만 "공유" 버튼 노출
+  const [canNativeShare, setCanNativeShare] = useState(false);
+  // 링크복사 눌렀을 때 "복사됨!" 잠깐 표시
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    setCanNativeShare(typeof navigator !== "undefined" && !!navigator.share);
+  }, []);
+  const { ready: kakaoReady, share: onKakao } = useKakaoShare({ url, title, description, image });
+
 
   // 모바일 기본 공유창(카톡·쓰레드·인스타 등 폰에 깔린 앱으로 공유)
   const onNativeShare = async () => {

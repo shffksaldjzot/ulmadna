@@ -656,3 +656,88 @@
 .blog-body [data-ad-slot="AD-N"] img{width:100%;max-width:none;margin:0;border:0;border-radius:6px;}
 .blog-grid > .blog-house{grid-column:1/-1;}
 .blog-grid > .blog-house [data-ad-slot="AD-N"]{margin:0 auto;}
+
+/* ============================================================
+   글 안 "다음 걸음"(2026-12-22) — 공정별 예산 칸 · 물어보기 한 줄 · 견적 비교 카드 · 저장/카톡 · 길잡이 띠
+   전부 본문 폭 그대로(좌우 끝 = 본문 글줄 끝). 높이 44/48px 단위, 글꼴 15px 기준.
+   부품 설정: src/lib/blog-next-steps.ts
+   ============================================================ */
+.nx{margin:24px 0;line-height:1.4;}
+.nx a{color:inherit;text-decoration:none;font-weight:inherit;}
+.blog-body .nx ul,.blog-body .nx ol{margin:0;padding:0;list-style:none;}
+.blog-body .nx li{margin:0;}
+
+/* 줄 단추(계산기로 · 물어보기) — 같은 모양 */
+.nx-row-btn{display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;border-radius:12px;
+  background:var(--card);border:1.5px solid var(--beige-200);color:var(--brown-700)!important;font-size:15px;font-weight:700!important;
+  transition:border-color .15s;}
+.nx-row-btn:hover{border-color:var(--accent);}
+.nx-row-btn>span{flex:1;min-width:0;}
+.nx-row-ico{flex:none;color:var(--accent);}
+.nx-row-arrow{flex:none;color:var(--ink-3);}
+
+/* 공정별 예산 칸 */
+.nx-budget{background:var(--card);border:1px solid var(--beige-200);border-radius:14px;padding:16px;}
+.nx-budget-head{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:800;color:var(--brown-700);}
+.nx-budget-head svg{color:var(--accent);}
+.nx-chips{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:12px;}
+.nx-chip{height:40px;border-radius:10px;border:1.5px solid var(--beige-200);background:var(--card);color:var(--brown-700);
+  font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;padding:0;}
+.nx-chip:hover{border-color:var(--brown-300);}
+.nx-chip.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+.nx-lines{margin-top:10px!important;}
+.nx-lines li{display:flex;align-items:center;gap:10px;height:36px;border-bottom:1px solid var(--beige-100);font-size:15px;}
+.nx-line-ico{flex:none;color:var(--brown-500);}
+.nx-line-name{flex:1;min-width:0;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.nx-line-amt{flex:none;font-weight:700;color:var(--brown-700);font-variant-numeric:tabular-nums;}
+.nx-line-amt small,.nx-total-amt small{font-size:.72em;font-weight:700;margin-left:2px;}
+.nx-line-oh .nx-line-name,.nx-line-oh .nx-line-amt{color:var(--ink-2);font-weight:600;}
+.nx-more{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;height:36px;border:0;background:none;
+  color:var(--ink-2);font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-bottom:1px solid var(--beige-100);}
+.nx-more:hover{color:var(--accent);}
+.nx-total{display:flex;align-items:baseline;justify-content:space-between;margin-top:12px;}
+.nx-total-lab{font-size:15px;font-weight:800;color:var(--brown-700);}
+.nx-total-amt{font-size:26px;font-weight:800;color:var(--brown-700);font-variant-numeric:tabular-nums;letter-spacing:-0.02em;}
+.nx-basis{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-top:2px;font-size:12.5px;color:var(--ink-2);}
+.nx-budget .nx-row-btn{margin-top:14px;}
+
+/* 내려받기 단추 + 저장 + 카톡 한 줄 */
+.nx-dlrow{display:flex;align-items:stretch;gap:8px;margin:22px 0;}
+.nx-dlrow-dl{flex:1;min-width:0;display:flex;}
+.blog-body .nx-dlrow p.blog-dl{margin:0;flex:1;display:flex;}
+.blog-body .nx-dlrow p.blog-dl a{flex:1;}
+.nx-sq{flex:none;width:52px;min-height:48px;display:flex;align-items:center;justify-content:center;border-radius:12px;
+  background:var(--card);border:1.5px solid var(--beige-200);color:var(--brown-700);cursor:pointer;transition:.15s;padding:0;}
+.nx-sq:hover{border-color:var(--accent);color:var(--accent);}
+.nx-sq.on{border-color:var(--accent);background:#F6E7DD;color:var(--accent);}
+.nx-sq-kakao{background:#FEE500;border-color:#FEE500;color:#3A1D1D;}
+.nx-sq-kakao:hover{border-color:#E5CF00;color:#3A1D1D;}
+.nx-sq-kakao svg{fill:currentColor;stroke:none;}
+
+/* 견적 비교 카드 — 카드 모양은 /sise 와 같음(SiseCard). 본문 링크 밑줄·색 끄기 */
+.blog-body .nx-sise{margin:24px 0;padding:0;list-style:none;}
+.nx-sise a{font-weight:inherit;}
+
+/* 길잡이 띠 */
+.nx-path{margin:28px 0 0;padding:16px;border:1px solid var(--beige-200);border-radius:14px;background:var(--card);}
+.nx-path-head{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:800;color:var(--brown-700);}
+.nx-path-head svg{color:var(--accent);}
+.nx-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:12px 0 0;padding:0;list-style:none;position:relative;}
+.nx-steps::before{content:"";position:absolute;left:10%;right:10%;top:22px;height:2px;background:var(--beige-200);}
+.nx-step{position:relative;margin:0;}
+.nx-step-in{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 2px 8px;border-radius:12px;min-height:44px;
+  color:var(--ink-2);text-decoration:none;text-align:center;}
+a.nx-step-in:hover{background:var(--beige-50);color:var(--brown-700);}
+.nx-step-num{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:var(--card);border:1.5px solid var(--beige-200);font-size:14px;font-weight:800;color:var(--ink-2);font-variant-numeric:tabular-nums;}
+.nx-step-lab{font-size:13px;font-weight:700;line-height:1.3;word-break:keep-all;min-height:2.6em;}
+.nx-step.is-cur .nx-step-num{background:var(--brown-700);border-color:var(--brown-700);color:#fff;}
+.nx-step.is-cur .nx-step-lab{color:var(--brown-700);}
+.nx-step.is-next .nx-step-in{background:#F6E7DD;}
+.nx-step.is-next .nx-step-num{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 0 0 4px rgba(192,97,58,.18);}
+.nx-step.is-next .nx-step-lab{color:var(--accent);font-weight:800;}
+@media (max-width:400px){
+  .nx-chips{gap:4px;}
+  .nx-chip{font-size:13.5px;}
+  .nx-step-lab{font-size:12.5px;}
+}

@@ -2,20 +2,8 @@
 
 import { useState, useRef, useEffect } from 'react';
 
-// 평형 버튼: 사람들이 말하는 공급평 표기 + 전용 타입 병기.
-// 정본 평당 단가가 공급평 기준이라 선택한 평수를 그대로 곱한다(전용평으로 곱하면 20~30% 낮게 나옴).
-const PRESET_AREAS = [
-  { pyeong: 18, label: '18평', sub: '소형', badge: null },
-  { pyeong: 24, label: '24평', sub: '59타입', badge: null },
-  { pyeong: 30, label: '30평', sub: '74타입', badge: null },
-  { pyeong: 34, label: '34평', sub: '84타입', badge: '국평' },
-  { pyeong: 40, label: '40평', sub: '99타입', badge: null },
-  { pyeong: 45, label: '45평', sub: '114타입', badge: null },
-];
-
-// 직접입력 허용 범위(평)
-const MIN_AREA = 10;
-const MAX_AREA = 80;
+// 평형 단추 목록·직접입력 범위는 블로그 예산 칸과 같이 쓰려고 lib/calc-v2/areas.ts 로 옮겼다(2026-12-22)
+import { PRESET_AREAS, MIN_AREA, MAX_AREA } from '@/lib/calc-v2/areas';
 
 interface AreaSelectorProps {
   value: number;

@@ -22,6 +22,7 @@ import {
   toggleGroup,
 } from '@/lib/calc-v2/engine';
 import { normalizeInput } from '@/lib/calc-v2/migrate';
+import { areaFromQuery } from '@/lib/calc-v2/areas';
 
 /** 자동 저장 키(새 구조) */
 export const STORAGE_KEY = 'ulmadna-v5-input';
@@ -145,7 +146,15 @@ export function useCalculator() {
     if (initialized.current) return;
     initialized.current = true;
     const saved = loadSavedInput();
-    if (saved) dispatch({ type: 'LOAD_INPUT', payload: saved });
+    // 주소에 평형이 있으면(?a=34 — 블로그 글 안 예산 칸에서 넘어올 때) 그 평형을 고른 상태로 연다(2026-12-22).
+    // 저장된 선택은 그대로 두고 평형만 바꾼다. 새로고침 때 다시 덮어쓰지 않게 주소에서 a 는 지운다.
+    const qa = areaFromQuery(window.location.search);
+    if (qa) {
+      dispatch({ type: 'LOAD_INPUT', payload: applyArea(saved ?? createDefaultInput(), qa) });
+      const url = new URL(window.location.href);
+      url.searchParams.delete('a');
+      window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+    } else if (saved) dispatch({ type: 'LOAD_INPUT', payload: saved });
   }, []);
 
   useEffect(() => {
