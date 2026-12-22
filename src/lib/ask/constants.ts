@@ -142,14 +142,14 @@ export interface AskListItem {
 
 /**
  * "오늘 기준 빅데이터 견적서" 숫자 묶음 — ask_stats(key='global').data 와 칸 이름이 똑같다.
- * 집컴 build-stats.mjs 가 밤마다 넣는 모양: {"real": 470, "shown": 1470, "delta": 24, "updated": "2026.10.03"}
- *   real    = 실제 견적서 수(화면에 안 보임)
- *   shown   = 화면에 보이는 수(실제 + 1,000, 사장님 확정 규칙)
+ * 집컴 build-stats.mjs 가 매일 넣는 모양: {"real": 833, "shown": 833, "delta": 1, "items": 20578, "itemsDelta": 2, "updated": "2026.12.22"}
+ *   real    = 실제 견적서 수
+ *   shown   = 화면에 보이는 수(= real. 2026-12-22 운영자 결정으로 "+1,000" 규칙 폐지)
  *   delta   = 어제 대비 증감
  *   updated = 갱신일("2026.10.03" 점 표기)
  */
 export interface AskStats {
-  shown: number; // 화면에 보이는 수(실제 + 1,000)
+  shown: number; // 화면에 보이는 수(실제 견적서 수 그대로)
   delta: number | null; // 어제 대비 증감
   updated: string | null; // 갱신일 "2026.10.03"
 }

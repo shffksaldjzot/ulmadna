@@ -1,6 +1,12 @@
 'use client';
 // 2026-12-22: 견적 계산기 아래(첫 화면 밖)에 도토리 인테리어 컨설팅 배너(전국 고정 슬롯 AD-N) 1개 추가.
 //   형아 지시 "컨설팅 배너·광고 띄워라" — 예전엔 홈에 없었다. 지역 광고(AD-H·AD-F, 스위치 꺼짐)와 별개.
+// 2026-12-22: 통계 칸 "실제 견적서 분석" 숫자 옆에 오늘 증가분(estimateDelta)을 강조색 "+5"로 숫자와 같은 줄·아래선에 표시(0이면 안 보임).
+//   2차: 숫자 뒤 "건+" → "건", 둘째 칸 "세부 공정 데이터"를 실제 세부 항목 줄 수(itemCount, 매일 갱신)로. 증가 표시 "▲" → "+".
+//   3차: 첫째 칸도 실제 견적서 수 그대로(예: 833건) — "+1,000" 규칙 폐지(운영자 결정, 값은 page.tsx·estimateCount.ts).
+//   4차(리디자인): "얼마드나를 만든 이유" 구역 전체를 DataBasisSection 으로 바꿨다 — 견적서 건수 칸은 빼고
+//        세부 견적 항목 수 하나가 주인공, 설명 문단·노란 안내 상자 대신 아이콘 3개와 작은 안내 한 줄(운영자 지시).
+//   형아 확정(10-03) 규칙 "매일 갱신 + 증가 표시"를 지킴. 설명 글자는 늘리지 않는다.
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -13,11 +19,19 @@ import ProcessTiles from '@/app/calc/ProcessTiles';
 import SiteHeader from '@/components/layout/SiteHeader';
 import SiteFooter from '@/components/layout/SiteFooter';
 import Container from '@/components/layout/Container';
-import CountUp from '@/components/CountUp';
+import DataBasisSection from '@/components/home/DataBasisSection';
 import NationalHouseSlot from '@/components/ads/NationalHouseSlot';
 
-// 서버(page.tsx)에서 집계해 넘겨주는 견적서 건수
-export default function HomeClient({ estimateCount }: { estimateCount: number }) {
+// 서버(page.tsx)에서 집계해 넘겨주는 세부 공정 데이터 수(금액 있는 세부 항목 줄 수)와 오늘 증가분
+export default function HomeClient({
+  itemCount,
+  itemDelta = 0,
+  itemsUpdated = null,
+}: {
+  itemCount: number;
+  itemDelta?: number;
+  itemsUpdated?: string | null;
+}) {
   const { state, dispatch } = useCalculator();
 
   // 결과 카드 가시성 추적 — 결과부 도달 시 모바일 하단 고정바 숨김 (v2 명세 §7.2)
@@ -139,48 +153,8 @@ export default function HomeClient({ estimateCount }: { estimateCount: number })
 
       {/* 파트너 배너: 실제 스폰서 등록 전까지 숨김 */}
 
-      {/* ───── 브랜드 스토리 + 통계 ───── */}
-      {/* 2026-10-29: 안쪽 폭을 공용 Container(1120px)로 바꿔 PC에서 상단바와 가장자리를 맞춘다.
-          모바일 모양은 그대로 — 바깥 띠의 좌우 16px(px-4)를 유지하고 Container 여백은 PC에서만 쓴다 */}
-      <section className="bg-cream py-16 px-4 lg:px-0">
-        <Container className="max-lg:px-0 flex flex-col lg:flex-row items-center gap-12">
-          <div className="flex-1 max-w-lg">
-            <p className="text-[10px] text-gold tracking-widest mb-4">얼마드나를 만든 이유</p>
-            <h2 className="text-2xl font-bold text-brown leading-snug mb-4">
-              실제 견적 데이터로<br />만든 계산기
-            </h2>
-            <p className="text-sm text-gray-500 leading-relaxed">
-              실제 인테리어 현장에서 수집한 견적서 데이터를 분석하여
-              공정별 시장 평균 단가를 산출했습니다.
-              무료이고, 개인정보를 받지 않고, 숫자의 근거를
-              투명하게 공개합니다.
-            </p>
-            <div className="mt-4 bg-amber/5 border border-amber/20 rounded-lg p-3">
-              <p className="text-xs text-gray-500 leading-relaxed">
-                <span className="text-amber font-medium">참고 안내 ·</span> 얼마드나의 견적 정보는 시장 평균 기반의 <strong>참고용 예상 금액</strong>입니다.
-                실제 비용은 현장 상황, 자재 수급, 지역에 따라 달라질 수 있으니 반드시 인테리어 전문 업체와 상의하세요.
-              </p>
-            </div>
-          </div>
-{/* 시공 사례 이미지 제거됨 */}
-        </Container>
-
-        {/* 통계 */}
-        <Container className="max-lg:px-0 mt-12 flex justify-center gap-7 lg:gap-20">
-          <div className="text-center">
-            <p className="text-2xl sm:text-3xl font-bold text-brown whitespace-nowrap"><CountUp value={estimateCount} suffix="건+" /></p>
-            <p className="text-xs text-gray-400 mt-1">실제 견적서 분석</p>
-          </div>
-          <div className="text-center">
-            <p className="text-2xl sm:text-3xl font-bold text-brown whitespace-nowrap">1,000건+</p>
-            <p className="text-xs text-gray-400 mt-1">세부 공정 데이터</p>
-          </div>
-          <div className="text-center">
-            <p className="text-2xl sm:text-3xl font-bold text-brown whitespace-nowrap">100%</p>
-            <p className="text-xs text-gray-400 mt-1">완전 무료</p>
-          </div>
-        </Container>
-      </section>
+      {/* ───── 만든 이유 — 세부 견적 항목 수 중심 (2026-12-22 리디자인, 구역 전체는 DataBasisSection) ───── */}
+      <DataBasisSection items={itemCount} itemsDelta={itemDelta} updated={itemsUpdated} />
 
       {/* ───── 인테리어 공사 자료실 (광고 자리 대체 — 2026년 06월 29일) ─────
           표준계약서·키스콘·건축물대장·하자분쟁·소비자원 등 공식 사이트 바로가기 */}
