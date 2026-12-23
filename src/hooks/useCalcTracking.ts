@@ -6,6 +6,7 @@
 //   calc_adjust       켜고 끄기·선택지·수량·평형·연식 바꾸기. place = "종류:항목"(예: "extra:bathroom.waterproof")
 //                     같은 place 는 한 페이지뷰에 한 번만, 연속 조작은 1.5초 쉬면 한꺼번에 보낸다(마지막 값).
 //   calc_result_view  결과 금액 카드를 처음 본 것(한 번). pyeong(10평 단위), total_band(만원 구간), groups_on(켠 묶음 수)
+// 바꾼 값은 adj_value(글자)로 보낸다 — GA4 에서 value 는 숫자(이벤트 값) 전용 예약 이름이라 피했다(2026-12-23).
 // 금액·평형은 구간으로만 보내고, 입력한 견적서 제목 같은 글자는 보내지 않는다.
 // ──────────────────────────────────────────────
 'use client';
@@ -25,16 +26,16 @@ function describe(a: EstimateAction): [string, string, TrackParams] | null {
     case 'SET_AREA': {
       // 단추 평형이 아니면 직접입력
       const custom = !PRESET_AREAS.some((p) => p.pyeong === a.payload);
-      return custom ? ['area', 'area_custom', { value: pyeongBucket(a.payload) }] : ['area', 'area', { value: pyeongBucket(a.payload) }];
+      return custom ? ['area', 'area_custom', { adj_value: pyeongBucket(a.payload) }] : ['area', 'area', { adj_value: pyeongBucket(a.payload) }];
     }
     case 'SET_HOUSING_TYPE':
-      return ['housing', 'housing', { value: a.payload }];
+      return ['housing', 'housing', { adj_value: a.payload }];
     case 'TOGGLE_GROUP':
       return ['group', `group:${a.payload}`, {}];
     case 'SET_CHOICE':
-      return ['choice', `choice:${a.payload.groupId}`, { value: a.payload.choice }];
+      return ['choice', `choice:${a.payload.groupId}`, { adj_value: a.payload.choice }];
     case 'SET_QTY':
-      return ['qty', `qty:${a.payload.groupId}.${a.payload.qtyId}`, { value: a.payload.value }];
+      return ['qty', `qty:${a.payload.groupId}.${a.payload.qtyId}`, { adj_value: String(a.payload.value) }];
     case 'SET_EXTRA':
       return ['extra', `extra:${a.payload.groupId}.${a.payload.extraId}`, { on: a.payload.on }];
     default:

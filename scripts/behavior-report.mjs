@@ -30,7 +30,7 @@ const dims = new Set((meta.dimensions || []).filter((d) => d.customDefinition).m
 const mets = new Set((meta.metrics || []).filter((d) => d.customDefinition).map((d) => d.apiName.replace('customEvent:', '')));
 
 /** 이 리포트가 읽으려는 값(측정기준 / 측정항목) */
-const WANT_DIMS = ['place', 'slug', 'page_type', 'sec_title', 'sec_kind', 'dwell_band', 'kind', 'value', 'on', 'process', 'target', 'to', 'from'];
+const WANT_DIMS = ['place', 'slug', 'page_type', 'sec_title', 'sec_kind', 'dwell_band', 'kind', 'adj_value', 'on', 'process', 'target', 'to', 'from'];
 const WANT_METS = ['dwell_sec'];
 const has = (d) => dims.has(d);
 
