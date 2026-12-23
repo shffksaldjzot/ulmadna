@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { trackBh } from '@/lib/behavior';
 import type { EstimateInput as CalculatorInput, EstimateOutput as CalculatorOutput } from '@/lib/calc-v2/types';
 
 interface SaveEstimateProps {
@@ -46,6 +47,7 @@ export default function SaveEstimate({ input, output, title = '', onTitleRequire
 
       if (res.ok) {
         setSaved(true);
+        trackBh('calc_cta_click', { process: 'home', target: 'save_done' }); // 내 견적서 저장 끝(2026-12-23)
         alert('견적이 저장되었어요! "내 견적서" 메뉴에서 확인할 수 있어요.');
         setTimeout(() => setSaved(false), 2000);
       } else {
@@ -61,6 +63,8 @@ export default function SaveEstimate({ input, output, title = '', onTitleRequire
   return (
     <button
       onClick={handleSave}
+      // 누른 횟수(GA, 루트 DataTrack 이 보냄). 저장이 실제로 끝난 것은 아래 save_done
+      data-track="calc_cta_click" data-track-process="home" data-track-target="save"
       disabled={loading}
       className="flex-1 min-w-[140px] px-4 py-3 bg-white text-brown border border-brown rounded-lg text-sm font-medium hover:bg-cream transition-colors disabled:opacity-50"
     >

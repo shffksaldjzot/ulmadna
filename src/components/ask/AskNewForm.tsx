@@ -26,6 +26,8 @@ import { AskQuotaLine, quotaLocked, useAskQuota } from './AskQuota';
 import AskNotifyField, { notifyPayload, notifyProblem, useNotifyAvailability, type NotifyValue } from './AskNotifyField';
 import SiseIcon from '@/components/sise/SiseIcon';
 import { STATS_CONSENT_DEFAULT } from '@/lib/ask/report/consent';
+// 행동 측정(2026-12-23): 질문 쓰기 시작·견적서 올리기 시작·질문 올림 — 쓴 글자·사진은 보내지 않는다
+import { onceInView, trackBh } from '@/lib/behavior';
 
 /** 고른 사진 한 장의 상태 */
 interface PickedPhoto {
@@ -137,6 +139,7 @@ export default function AskNewForm({
   /** 사진 고르기 — 형식·크기·장수 검사 뒤 바로 올리기 시작 */
   function onPick(list: FileList | null) {
     if (!list) return;
+    if (list.length > 0 && onceInView('ask_upload_start')) trackBh('ask_upload_start', { place: report ? 'report' : category ?? 'none' });
     const room = LIMITS.photosMax - photos.length;
     const files = Array.from(list).slice(0, Math.max(0, room));
     if (list.length > room) showAskToast(`사진은 ${LIMITS.photosMax}장까지예요`);
@@ -236,6 +239,11 @@ export default function AskNewForm({
         return;
       }
       if (!r.ok || !d.slug) throw new Error(d.error || '질문을 올리지 못했어요');
+      trackBh('ask_submit', {
+        place: report ? 'report' : category ?? 'none',
+        photos: photos.filter((x) => x.status === 'done').length,
+        from: from ? 'blog' : 'direct',
+      });
       router.push(askHref(d.slug));
     } catch (e) {
       const msg = e instanceof Error ? e.message : '질문을 올리지 못했어요';
@@ -266,8 +274,14 @@ export default function AskNewForm({
           <AskQuotaLine quota={quota} />
         </div>
 
+        {/* data-clarity-mask: 화면 이용 모습 도구(Clarity)에서 이 양식 안 글자·사진을 가린다(2026-12-23) */}
         <form
           className="form"
+          data-clarity-mask="true"
+          // 처음 손댄 순간(한 페이지뷰 한 번) — 질문 쓰기 시작
+          onFocusCapture={() => {
+            if (onceInView('ask_start')) trackBh('ask_start', { place: report ? 'report' : category ?? 'none', from: from ? 'blog' : 'direct' });
+          }}
           onSubmit={(e) => {
             e.preventDefault();
             void submit();

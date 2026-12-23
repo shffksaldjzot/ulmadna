@@ -37,6 +37,8 @@ export default function PdfDownload({ input, output }: PdfDownloadProps) {
   return (
     <button
       onClick={handleDownload}
+      // 누른 횟수(GA, 루트 DataTrack 이 보냄)
+      data-track="calc_cta_click" data-track-process="home" data-track-target="pdf"
       disabled={loading}
       // 주 액션 버튼 채움은 강조색(accent) 통일 — 갈색은 글자 전용
       className="flex-1 min-w-[140px] px-4 py-3 bg-accent text-white rounded-lg text-sm font-medium hover:bg-accent-press transition-colors disabled:opacity-50"

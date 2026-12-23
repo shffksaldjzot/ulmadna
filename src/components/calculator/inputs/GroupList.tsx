@@ -291,7 +291,8 @@ const GroupList = forwardRef<{ expandAll: () => void; collapseAll: () => void },
 
           return (
             <Fragment key={group.id}>
-              <div data-group={group.id} className={`rounded-xl border overflow-hidden transition-colors ${on ? 'border-accent/15 bg-white shadow-sm' : 'border-gray-100 bg-gray-50/50'}`}>
+              {/* data-dwell: 묶음별로 화면에 보인 시간(DwellTracker, 2026-12-23) */}
+              <div data-group={group.id} data-dwell={group.id} data-dwell-title={group.label} className={`rounded-xl border overflow-hidden transition-colors ${on ? 'border-accent/15 bg-white shadow-sm' : 'border-gray-100 bg-gray-50/50'}`}>
                 {/* 머리줄: 그림 · 이름 · 금액 · 켜고 끄기 */}
                 <div className="flex items-center gap-3 px-4 h-[52px]">
                   <button type="button" onClick={() => on && toggleOpen(group.id)} aria-expanded={open} className="flex items-center gap-2.5 flex-1 min-w-0 h-full text-left">

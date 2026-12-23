@@ -89,7 +89,7 @@ export default function LoginPage() {
           <span className="flex-1 border-t border-line" />
         </div>
 
-        <form onSubmit={onSubmit} className="flex flex-col gap-3 text-left">
+        <form data-clarity-mask="true" onSubmit={onSubmit} className="flex flex-col gap-3 text-left">
           <Field label="아이디">
             <input
               className={inputCls}

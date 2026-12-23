@@ -99,7 +99,7 @@ export default function AskNicknameClient({ next }: { next: string }) {
       <h2>{had ? '이름 바꾸기' : '어떻게 불러 드릴까요?'}</h2>
       <p>질문과 댓글에 보이는 이름이에요 · 나중에 바꿀 수 있어요</p>
       <div className="f">
-        <input
+        <input data-clarity-mask="true"
           value={name}
           onChange={(e) => setName(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && void save()}

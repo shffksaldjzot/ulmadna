@@ -9,6 +9,7 @@ import SiteFooter from '@/components/layout/SiteFooter';
 import NationalHouseSlot from '@/components/ads/NationalHouseSlot';
 import SiseHero from '@/components/sise/SiseHero';
 import SiseIcon from '@/components/sise/SiseIcon';
+import DwellTracker from '@/components/analytics/DwellTracker';
 import { JsonLd, breadcrumbLd, SITE_URL } from '@/lib/seo/jsonld';
 import {
   BAND_MIN, SISE_PUBLISHED, SISE_SCOPE, checkItems, getPublished, h1Of, isPublished, noteOf, pickCases, seoDescription, seoTitle, sise, won, ym,
@@ -58,8 +59,11 @@ export default async function SisePageView({ params }: { params: Promise<{ slug:
           { name: h1 },
         ])}
       />
-      <main className="pb-10">
+      <main className="pb-10" id="sise-main">
         <Container as="div" className="pt-4 max-w-[720px]! flex flex-col gap-3 break-keep">
+          {/* 구역별 머문 시간(2026-12-23) — data-dwell 이 붙은 구역마다(화면엔 안 그림) */}
+          <DwellTracker pageType="sise" slug={p.slug} root="#sise-main" mode="attr" />
+          <div data-dwell="hero" data-dwell-title="분포·내 견적" style={{ display: 'contents' }}>
           <SiseHero
             slug={p.slug}
             h1={h1}
@@ -77,10 +81,11 @@ export default async function SisePageView({ params }: { params: Promise<{ slug:
             hist={p.hist}
             checks={checkItems(p)}
           />
+          </div>
 
           {/* 4) 평형대별 */}
           {bands.length > 0 && (
-            <section className="bg-surface rounded-card border border-line p-5 lg:p-6">
+            <section className="bg-surface rounded-card border border-line p-5 lg:p-6" data-dwell="bands" data-dwell-title="평형대별">
               <h2 className="t-section text-ink">평형대별</h2>
               <ul className="mt-2">
                 {bands.map(b => {
@@ -113,7 +118,7 @@ export default async function SisePageView({ params }: { params: Promise<{ slug:
 
           {/* 5) 같이 적힌 항목 */}
           {p.includes.length > 0 && (
-            <section className="bg-surface rounded-card border border-line p-5 lg:p-6">
+            <section className="bg-surface rounded-card border border-line p-5 lg:p-6" data-dwell="includes" data-dwell-title="같이 적힌 항목">
               <div className="flex items-center gap-x-3 gap-y-1 flex-wrap">
                 <h2 className="t-section text-ink whitespace-nowrap">같이 적힌 항목</h2>
                 <span className="flex items-center gap-1 text-[12px] text-ink-2">
@@ -134,7 +139,7 @@ export default async function SisePageView({ params }: { params: Promise<{ slug:
 
           {/* 6) 금액이 갈리는 이유 */}
           {p.factors.length > 0 && (
-            <section className="bg-surface rounded-card border border-line p-5 lg:p-6">
+            <section className="bg-surface rounded-card border border-line p-5 lg:p-6" data-dwell="factors" data-dwell-title="금액이 갈리는 이유">
               <h2 className="t-section text-ink">금액이 갈리는 이유</h2>
               {p.factors.slice(0, 2).map(f => (
                 <div key={f.label} className="mt-3">
@@ -157,7 +162,7 @@ export default async function SisePageView({ params }: { params: Promise<{ slug:
 
           {/* 7) 숫자만 남긴 사례 */}
           {cases.length > 0 && (
-            <section className="bg-surface rounded-card border border-line p-5 lg:p-6">
+            <section className="bg-surface rounded-card border border-line p-5 lg:p-6" data-dwell="cases" data-dwell-title="숫자만 남긴 사례">
               <h2 className="t-section text-ink">숫자만 남긴 사례</h2>
               <ul className="mt-2">
                 {cases.map((c, i) => (
@@ -179,7 +184,7 @@ export default async function SisePageView({ params }: { params: Promise<{ slug:
           )}
 
           {/* 8) 이어 보기 */}
-          <section className="bg-surface rounded-card border border-line px-5 lg:px-6 py-2">
+          <section className="bg-surface rounded-card border border-line px-5 lg:px-6 py-2" data-dwell="next" data-dwell-title="이어 보기">
             <ul>
               <li>
                 <Link href={calc.href} className="flex items-center gap-3 min-h-[52px] text-[15px] font-semibold text-ink hover:text-accent">

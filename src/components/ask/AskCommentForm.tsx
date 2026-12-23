@@ -13,6 +13,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { showAskToast } from './AskToast';
 import { LIMITS } from '@/lib/ask/constants';
+import { trackBh } from '@/lib/behavior';
 
 /**
  * isAuthor: 질문 쓴 사람이면 "이어서 물어보기", 다른 사람이면 "댓글 달기"(2026-10-30 형아: 질문자끼리 소통하는 게시판이니 댓글 느낌으로)
@@ -63,6 +64,7 @@ export default function AskCommentForm({ postId, isAuthor = false }: { postId: n
       }
       if (!r.ok) throw new Error(d.error || '댓글을 올리지 못했어요');
       setText('');
+      trackBh('ask_comment', { place: isAuthor ? 'author' : 'member' }); // 댓글 올림(글자는 안 보냄, 2026-12-23)
       setReload((n) => n + 1); // 남은 댓글 수 다시 받기
       showAskToast(isAuthor ? '올렸어요 · AI가 이어서 답해요' : '댓글 올렸어요');
       router.refresh();
@@ -84,7 +86,7 @@ export default function AskCommentForm({ postId, isAuthor = false }: { postId: n
 
   return (
     <>
-    <form className="write" onSubmit={onSubmit}>
+    <form className="write" onSubmit={onSubmit} data-clarity-mask="true">
       <input
         value={text}
         onChange={(e) => setText(e.target.value)}

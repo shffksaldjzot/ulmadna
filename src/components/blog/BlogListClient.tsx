@@ -134,7 +134,7 @@ export function BlogListClient({ posts }: { posts: PostIndexItem[] }) {
         <span className="blog-search-icon" aria-hidden="true">
           <SearchIcon size={17} />
         </span>
-        <input
+        <input data-clarity-mask="true"
           type="search"
           className="blog-search-input"
           value={q}

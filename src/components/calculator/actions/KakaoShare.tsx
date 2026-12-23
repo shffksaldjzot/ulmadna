@@ -40,6 +40,8 @@ export default function KakaoShare({ input, output }: KakaoShareProps) {
   return (
     <button
       onClick={handleShare}
+      // 누른 횟수(GA, 루트 DataTrack 이 보냄)
+      data-track="calc_cta_click" data-track-process="home" data-track-target="share"
       className="flex-1 min-w-[140px] px-4 py-3 bg-[#FEE500] text-[#3C1E1E] rounded-lg text-sm font-medium hover:bg-[#FEE500]/90 transition-colors"
     >
       카카오톡으로 공유

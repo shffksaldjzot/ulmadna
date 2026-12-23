@@ -8,6 +8,8 @@ import SiteHeader from '@/components/layout/SiteHeader';
 import SiteFooter from '@/components/layout/SiteFooter';
 import Container from '@/components/layout/Container';
 import BusinessInfo from '@/components/layout/BusinessInfo';
+// Clarity 문단은 lib/clarity.ts 의 ID 가 채워져 실제로 켜졌을 때만 보인다(2026-12-23)
+import { CLARITY_ON } from '@/lib/clarity';
 
 export default function PrivacyPage() {
   return (
@@ -91,6 +93,11 @@ export default function PrivacyPage() {
               <h2 className="t-section text-ink mb-2">6. 쿠키 및 분석 도구</h2>
               <ul className="list-disc pl-5 space-y-1">
                 <li><strong>Google Analytics 4:</strong> 익명의 방문 통계(페이지뷰, 체류시간 등)를 수집합니다. 개인을 식별하지 않습니다.</li>
+                {/* 2026-12-23 행동 측정 추가에 따라 사실대로 보탬 */}
+                <li><strong>이용 행태(Google Analytics 4):</strong> 누른 단추, 계산기에서 켜고 끈 항목, 글의 어느 부분을 얼마나 오래 봤는지 같은 방문 기록·이용 행태도 Google Analytics로 봅니다. 금액·평형은 구간으로만 보내고, 입력한 글자와 올린 사진은 보내지 않습니다.</li>
+                {CLARITY_ON && (
+                  <li><strong>Microsoft Clarity:</strong> 화면 이용 모습(누른 곳, 내린 깊이, 화면 움직임)을 봅니다. 입력한 글자와 올린 사진은 가려서 수집합니다.</li>
+                )}
                 <li><strong>카카오 SDK:</strong> 카카오톡 공유 기능을 위해 사용됩니다.</li>
               </ul>
             </section>
@@ -109,7 +116,7 @@ export default function PrivacyPage() {
             </section>
 
             <div className="pt-4 border-t border-line space-y-2">
-              <p className="t-sub text-ink-2">시행일: 2026년 12월 22일 (개정, 이전 2026년 10월 28일 · 2026년 4월 6일)</p>
+              <p className="t-sub text-ink-2">시행일: 2026년 12월 23일 (개정, 이전 2026년 12월 22일 · 2026년 10월 28일 · 2026년 4월 6일)</p>
               <BusinessInfo />
             </div>
           </div>

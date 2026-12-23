@@ -26,6 +26,8 @@ export default function ExcelDownload({ input, output }: ExcelDownloadProps) {
   return (
     <button
       onClick={handleDownload}
+      // 누른 횟수(GA, 루트 DataTrack 이 보냄)
+      data-track="calc_cta_click" data-track-process="home" data-track-target="excel"
       disabled={loading}
       className="flex-1 min-w-[140px] px-4 py-3 bg-gold text-white rounded-lg text-sm font-medium hover:bg-gold/90 transition-colors disabled:opacity-50"
     >

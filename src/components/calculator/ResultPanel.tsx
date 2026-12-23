@@ -58,7 +58,8 @@ export default function ResultPanel({ input, output }: ResultPanelProps) {
   const isEmpty = output.total === 0;
 
   return (
-    <div className="bg-cream/50 p-4 lg:p-6 space-y-4">
+    // data-dwell: 홈 계산기 구역별 머문 시간(DwellTracker) — 결과 쪽 전체를 한 구역으로 센다
+    <div className="bg-cream/50 p-4 lg:p-6 space-y-4" data-dwell="result" data-dwell-title="결과">
       {/* 빈 상태 안내 */}
       {isEmpty && (
         <div className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 text-center">
@@ -82,6 +83,8 @@ export default function ResultPanel({ input, output }: ResultPanelProps) {
         <input
           ref={titleInputRef}
           type="text"
+          // 견적서 제목은 사람이 쓴 글자라 화면 이용 모습 도구(Clarity)에서 가린다
+          data-clarity-mask="true"
           value={title}
           onChange={e => setTitle(e.target.value)}
           placeholder={`예: ${input.basic.area}평 거실 리모델링 A안`}
@@ -107,6 +110,7 @@ export default function ResultPanel({ input, output }: ResultPanelProps) {
         <button
           type="button"
           onClick={() => setShowBasis(true)}
+          data-track="calc_cta_click" data-track-process="home" data-track-target="basis"
           className="mt-3 inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-gold/15 text-brown text-xs font-semibold hover:bg-gold/25 transition-colors"
         >
           <CalcIcon name="doc" size={14} />
@@ -205,6 +209,7 @@ export default function ResultPanel({ input, output }: ResultPanelProps) {
             setSelectedIdx(null);
             setShowCompare(true);
           }}
+          data-track="calc_cta_click" data-track-process="home" data-track-target="compare"
           className="w-full py-3 text-sm font-medium text-brown bg-white border border-brown/20 rounded-2xl hover:bg-cream transition-colors"
         >
           이전 견적과 비교하기

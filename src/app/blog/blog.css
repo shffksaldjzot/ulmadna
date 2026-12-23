@@ -743,3 +743,12 @@ a.nx-step-in:hover{background:var(--beige-50);color:var(--brown-700);}
   .nx-path{padding:14px 8px;}
   .nx-path-head{padding-left:6px;}
 }
+
+/* 계산기 길잡이 상자(2026-12-23) — 줄 단추(.nx-row-btn)와 같은 폭·둥근 정도, 아이콘 + 한 줄 + 누르는 곳 하나 */
+.nx-guide-btn{height:56px;padding:0 8px 0 10px;gap:10px;}
+.nx-guide-btn>span.nx-guide-ico{flex:none;display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;
+  background:#F6E7DD;color:var(--accent);}
+.nx-guide-btn>span.nx-guide-line{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.nx-guide-btn>span.nx-guide-cta{flex:none;display:flex;align-items:center;gap:2px;height:36px;padding:0 10px 0 12px;border-radius:10px;
+  background:var(--accent);color:#fff;font-size:14px;font-weight:700;}
+.nx-guide-btn:hover .nx-guide-cta{background:var(--accent-600);}

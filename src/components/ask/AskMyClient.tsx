@@ -44,7 +44,7 @@ export default function AskMyClient() {
   }, [status]);
 
   return (
-    <main className="app">
+    <main className="app" data-clarity-mask="true">
       <div className="bhead">
         <div className="eyebrow">얼마드나 물어보기</div>
         <h1 className="t-page">내 질문</h1>

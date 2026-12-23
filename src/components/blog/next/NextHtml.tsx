@@ -6,6 +6,7 @@ import NextAsk from "./NextAsk";
 import NextSise from "./NextSise";
 import PathStrip from "./PathStrip";
 import SaveKakao from "./SaveKakao";
+import CalcGuideBox from "./CalcGuideBox";
 
 export interface NextCtx {
   slug: string;
@@ -28,6 +29,8 @@ export function NextPart({ ctx, index, dl }: { ctx: NextCtx; index: number; dl?:
       return <PathStrip path={part.path} slug={ctx.slug} />;
     case "save":
       return <SaveKakao dlHtml={dl} slug={ctx.slug} {...ctx.share} />;
+    case "guide":
+      return <CalcGuideBox guide={part.guide} />;
   }
 }
 

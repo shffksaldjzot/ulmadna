@@ -48,9 +48,15 @@ export type NextPart =
   | { kind: "ask" } // 내 공정 순서 물어보기 한 줄
   | { kind: "sise"; slugs: string[] } // 실제 견적 비교 카드(/sise 카드와 같은 모양)
   | { kind: "save" } // 저장 · 카톡 보내기(내려받기 단추 옆)
-  | { kind: "path"; path: string }; // 길잡이 띠
+  | { kind: "path"; path: string } // 길잡이 띠
+  | { kind: "guide"; guide: CalcGuide }; // 계산기 길잡이 상자(비용 글 → 맞는 계산기, 2026-12-23)
 
-export type NextAt = string | { dl: number } | "end";
+/**
+ * 자리
+ *  - { guide: n }: 첫 금액 표가 끝난 뒤 처음 나오는 소제목(h2/h3) 바로 앞. 단 소제목(h2)이 n개 이상 지난 곳에서만 찾는다
+ *    (글 중간 컨설팅 배너·실제 견적 분포 상자가 있는 첫 소제목 단락과 붙지 않게). 스포일러 상자 안은 건너뛴다.
+ */
+export type NextAt = string | { dl: number } | { guide: number } | "end";
 
 export interface NextPlacement {
   at: NextAt;
@@ -87,6 +93,153 @@ export function nextStepsOf(slug: string): NextPlacement[] {
 }
 
 // ──────────────────────────────────────────────
+// 계산기 길잡이 상자(2026-12-23) — 조회 많은 비용 글 중간에서 글 주제에 맞는 계산기로 가는 짧은 상자.
+//   글 파일은 고치지 않는다. 아래 GUIDE_SLUGS 에 든 글이면 guideFor() 규칙이 어떤 상자를 놓을지 정한다.
+//   - 이미 "다음 걸음" 설정(NEXT_STEPS)이 있는 글은 건너뛴다(겹치지 않게).
+//   - 컨설팅 배너·실제 견적 분포 상자가 있는 글은 둘째 소제목 단락부터 자리를 찾는다(배너와 본문 한 구역 이상 떨어지게).
+//   - 누른 횟수: next_step_click place="calc_guide", to=간 곳.
+// ──────────────────────────────────────────────
+
+/** 길잡이 상자 한 개 */
+export interface CalcGuide {
+  /** 화면 한 줄(무엇을 계산하는지) */
+  line: string;
+  href: string;
+  /** 누르는 곳 글자 */
+  cta: string;
+  icon: "calc" | "chart";
+  /** 측정용 짧은 이름(wallpaper · flooring · tile · mortar · home · sise_window …) */
+  to: string;
+}
+
+/**
+ * 대상 글 — 최근 28일 조회 상위 30편(2026-12-23 GA 기준, 반셀프 기둥 글처럼 이미 다음 걸음이 있는 글은 규칙이 알아서 뺀다).
+ * 넓히려면 글 주소를 한 줄 더한다.
+ */
+export const GUIDE_SLUGS: string[] = [
+  "old-apartment-water-pipe-replacement-cost",
+  "sink-cabinet-full-replacement-cost",
+  "tile-construction-cost",
+  "kitchen-countertop-material-cost",
+  "toilet-replacement-cost",
+  "room-door-replacement-cost",
+  "vinyl-flooring-cost",
+  "builtin-closet-cost-by-size",
+  "window-glass-only-replacement-cost",
+  "partial-wallpaper-cost",
+  "curtain-blind-install-cost",
+  "film-construction-cost",
+  "movein-cleaning-cost",
+  "electrical-cost",
+  "ceiling-wallpaper-cost",
+  "electrical-capacity-upgrade-cost",
+  "refrigerator-cabinet-ventilation-gap",
+  "tv-wall-mount-cost",
+  "electrical-panel-breaker-upgrade-cost",
+  "dishwasher-install-cost",
+  "coffered-ceiling-lighting-design-cost",
+  "kitchen-interior-cost",
+  "system-aircon-install",
+  "middle-door-cost",
+  "builtin-closet-move-demolition",
+  "kitchen-sink-drain-clogging-repair-cost",
+  "pantry-shelf-cost",
+  "bathroom-faucet-replacement-cost",
+  "jangpan-brand-comparison",
+  "tile-labor-vs-material-cost",
+  "diamant-wallpaper-cost",
+  "tile-type-material-price-comparison",
+  "window-replacement-cost",
+];
+
+/** 공정별 계산기 상자(글 끝 계산기 카드·목차 아래 띠와 글자가 겹치지 않게 따로 쓴다) */
+const CALC_GUIDES: Record<string, CalcGuide> = {
+  wallpaper: { line: "우리 집 도배 롤수·비용", href: "/calc/wallpaper", cta: "계산하기", icon: "calc", to: "wallpaper" },
+  flooring: { line: "우리 집 바닥재 박스 수·비용", href: "/calc/flooring", cta: "계산하기", icon: "calc", to: "flooring" },
+  tile: { line: "우리 집 타일 박스 수·시공비", href: "/calc/tile", cta: "계산하기", icon: "calc", to: "tile" },
+  mortar: { line: "레미탈·몰탈 포대 수", href: "/calc/mortar", cta: "계산하기", icon: "calc", to: "mortar" },
+};
+
+/** 홈 견적 계산기(평형별 공정 예산) */
+const HOME_GUIDE: CalcGuide = { line: "우리 집 평형 공정별 예산", href: "/#calc", cta: "계산하기", icon: "calc", to: "home" };
+
+/** 실제 견적 비교 페이지로 보낼 글(신호 낱말 → 페이지). 공개된 페이지만 쓴다(isPublished 로 한 번 더 확인) */
+const SISE_GUIDES: { words: string[]; slug: string; label: string }[] = [
+  { words: ["샷시", "창호", "window"], slug: "window", label: "샷시" },
+  { words: ["시스템에어컨", "시스템 에어컨", "aircon"], slug: "system-aircon", label: "시스템 에어컨" },
+];
+
+export interface GuidePostInfo {
+  slug: string;
+  title: string;
+  tags: string[];
+  calculator: string[];
+}
+
+/**
+ * 글 → 길잡이 상자(규칙). sisePage(slug) 는 공개된 실제 견적 비교 페이지의 건수를 돌려준다(없으면 null).
+ *  1) 글에 공정 계산기가 붙어 있으면(도배 → 바닥재 → 타일 → 몰탈 순) 그 계산기
+ *  2) 샷시·시스템 에어컨 글 → 실제 견적 비교 페이지("○○ 실제 견적서 N건")
+ *  3) 집 전체·평당·올수리 글, 그 밖(배관·싱크대·변기·방문 등) → 홈 견적 계산기
+ */
+export function guideFor(post: GuidePostInfo, sisePage: (slug: string) => number | null): CalcGuide {
+  for (const k of ["wallpaper", "flooring", "tile", "mortar"]) if (post.calculator.includes(k)) return CALC_GUIDES[k];
+  const hay = `${post.slug} ${post.title} ${post.tags.join(" ")}`;
+  for (const g of SISE_GUIDES) {
+    if (!g.words.some((w) => hay.includes(w))) continue;
+    const n = sisePage(g.slug);
+    if (n) return { line: `${g.label} 실제 견적서 ${n.toLocaleString("ko-KR")}건`, href: `/sise/${g.slug}`, cta: "비교하기", icon: "chart", to: `sise_${g.slug}` };
+  }
+  // 집 전체·평당·올수리 글과 맞는 공정 계산기가 없는 글은 모두 홈 견적 계산기(평형만 고르면 공정별 예산)
+  return HOME_GUIDE;
+}
+
+/**
+ * 이 글에 놓을 길잡이 상자 자리(없으면 빈 배열).
+ * @param nearBanner 첫 소제목 단락에 컨설팅 배너나 실제 견적 분포 상자가 들어가는 글이면 true
+ */
+export function guidePlacements(post: GuidePostInfo, nearBanner: boolean, sisePage: (slug: string) => number | null): NextPlacement[] {
+  if (!GUIDE_SLUGS.includes(post.slug) || NEXT_STEPS[post.slug]) return [];
+  return [{ at: { guide: nearBanner ? 2 : 1 }, part: { kind: "guide", guide: guideFor(post, sisePage) } }];
+}
+
+/** 스포일러 상자 밖인가(열린 수 = 닫힌 수) */
+function outsideSpoiler(before: string): boolean {
+  return before.split('<div class="blog-spoiler">').length - 1 === before.split("</label></div>").length - 1;
+}
+
+/**
+ * 길잡이 상자를 놓을 글자 위치(못 찾으면 -1).
+ * 소제목(h2)이 minH2 개 이상 지난 뒤 처음 나오는 표의 끝 → 그 뒤 처음 나오는(스포일러 밖) 소제목(h2/h3) 바로 앞.
+ * 바로 앞에 본문 중간 관련 글 상자(.blog-inline-related)가 붙어 있으면 그 상자 앞에 놓는다(상자끼리 붙지 않게).
+ */
+export function findGuideSpot(html: string, minH2: number): number {
+  // 소제목 minH2 개가 지난 곳부터 찾는다
+  let from = 0;
+  for (let i = 0; i < minH2; i++) {
+    const k = html.indexOf("<h2", from);
+    if (k < 0) return -1;
+    from = k + 3;
+  }
+  const t = html.indexOf("</table>", from);
+  if (t < 0) return -1;
+  let at = t + "</table>".length;
+  for (;;) {
+    const m = /<h[23][ >]/.exec(html.slice(at));
+    if (!m) return -1;
+    const pos = at + m.index;
+    if (outsideSpoiler(html.slice(0, pos))) {
+      const rel = html.lastIndexOf('<aside class="blog-inline-related">', pos);
+      if (rel >= 0 && html.slice(rel, pos).includes("</aside>") && !/<(p|h\d|div|ul|ol|table)[ >]/.test(html.slice(html.indexOf("</aside>", rel), pos))) {
+        return rel;
+      }
+      return pos;
+    }
+    at = pos + 3;
+  }
+}
+
+// ──────────────────────────────────────────────
 // 본문 html 에 자리 표시 심기 / 자르기
 // ──────────────────────────────────────────────
 
@@ -104,6 +257,12 @@ export function markSlots(html: string, placements: NextPlacement[]): string {
   placements.forEach((pl, i) => {
     const at = pl.at;
     if (at === "end") return;
+    if (typeof at === "object" && "guide" in at) {
+      const k = findGuideSpot(out, at.guide);
+      if (k < 0) return;
+      out = out.slice(0, k) + slotMark(i) + out.slice(k);
+      return;
+    }
     if (typeof at === "string") {
       const k = out.indexOf(at);
       if (k < 0) return;
@@ -111,7 +270,8 @@ export function markSlots(html: string, placements: NextPlacement[]): string {
       return;
     }
     let n = 0;
-    out = out.replace(DL_RE, (m) => (n++ === at.dl ? m + slotMark(i) : m));
+    const dl = at.dl;
+    out = out.replace(DL_RE, (m) => (n++ === dl ? m + slotMark(i) : m));
   });
   return out;
 }
@@ -133,7 +293,7 @@ export function splitSlots(html: string, placements: NextPlacement[]): Piece[] {
     const slot = Number(m[1]);
     let dl: string | undefined;
     const pl = placements[slot];
-    if (pl && typeof pl.at === "object") {
+    if (pl && typeof pl.at === "object" && "dl" in pl.at) {
       const k = before.lastIndexOf('<p class="blog-dl">');
       if (k >= 0) {
         dl = before.slice(k);

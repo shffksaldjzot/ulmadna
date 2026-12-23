@@ -23,7 +23,8 @@ const LIVE_CALCULATORS = [
 /** 아직 없는 공정 — 칸을 만들지 않고 회색 한 줄로만 안내 */
 const COMING_SOON = ['조적', '방수', '커튼', '샷시', '욕실', '주방', '전기'];
 
-export default function ProcessTiles() {
+/** from: 어느 화면의 카드인지(누른 횟수 측정용 — home · calc_hub) */
+export default function ProcessTiles({ from = 'calc_hub' }: { from?: string }) {
   return (
     <section className="flex flex-col gap-3">
       <h2 className="t-section text-ink">공정별 물량 계산기</h2>
@@ -33,6 +34,11 @@ export default function ProcessTiles() {
           <li key={calc.name}>
             <Link
               href={calc.href}
+              // 어느 계산기를 눌렀는지(GA calc_card_click — 루트 DataTrack 이 보낸다, 2026-12-23)
+              data-track="calc_card_click"
+              data-track-place={`${from}:${calc.href.replace('/calc/', '')}`}
+              data-track-from={from}
+              data-track-process={calc.href.replace('/calc/', '').replace('-', '_')}
               className="flex flex-col gap-1 h-full rounded-card border border-line bg-surface px-5 py-4 hover:border-accent transition-colors"
             >
               <span className="t-body font-bold text-ink">{calc.name}</span>

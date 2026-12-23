@@ -11,6 +11,9 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useCalculator } from '@/hooks/useCalculator';
+// 홈 계산기 행동 측정(2026-12-23) — dispatch 를 감싸서 처음 손댄 때·켜고 끄기·결과 본 것을 GA 로
+import { useCalcTracking } from '@/hooks/useCalcTracking';
+import DwellTracker from '@/components/analytics/DwellTracker';
 import InputPanel from '@/components/calculator/InputPanel';
 import ResultPanel from '@/components/calculator/ResultPanel';
 import AdSlot from '@/components/ads/AdSlot';
@@ -32,7 +35,8 @@ export default function HomeClient({
   itemDelta?: number;
   itemsUpdated?: string | null;
 }) {
-  const { state, dispatch } = useCalculator();
+  const { state, dispatch: rawDispatch } = useCalculator();
+  const dispatch = useCalcTracking(state, rawDispatch);
 
   // 결과 카드 가시성 추적 — 결과부 도달 시 모바일 하단 고정바 숨김 (v2 명세 §7.2)
   // ResultPanel.tsx의 #result-card 견적 카드가 뷰포트 10% 이상 보이면 hide, 위로 가면 다시 show
@@ -64,10 +68,13 @@ export default function HomeClient({
           공용 컨테이너(Container)로 감싸서 왼쪽 시작선을 상단바 로고와 정확히 맞춘다. */}
       <Container className="pt-6 pb-2 lg:pt-8 lg:pb-4 flex flex-col gap-4">
         <p className="t-body text-ink-2">인테리어, 얼마 드나. 견적서 없이 바로 계산</p>
-        <ProcessTiles />
+        <ProcessTiles from="home" />
         {/* 물어보기 진입 카드(작게) — 받은 견적서가 적정한지 AI에게 물어보는 게시판 (2026년 10월 03일) */}
         <Link
           href="/ask"
+          data-track="calc_cta_click"
+          data-track-process="home"
+          data-track-target="ask"
           className="flex items-center justify-between gap-3 rounded-card border border-line bg-surface px-5 py-4 hover:border-accent transition-colors"
         >
           <span className="flex flex-col gap-1 min-w-0">
@@ -111,6 +118,9 @@ export default function HomeClient({
           </div>
         </Container>
       </main>
+
+      {/* 묶음(공정)별로 화면에 보인 시간 — 계산기 범위(#calc) 안 data-dwell 구역마다(화면엔 안 그림) */}
+      <DwellTracker pageType="home" slug="home" root="#calc" mode="attr" />
 
       {/* 절약 팁 섹션 제거됨 */}
 

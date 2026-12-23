@@ -78,7 +78,7 @@ export default function FindPasswordPage() {
         <h1 className="t-page text-ink mb-1 text-center">비밀번호 찾기</h1>
         <p className="t-sub text-ink-2 mb-6 text-center">아이디를 적으면 가입 때 적은 힌트를 보여 드려요</p>
 
-        <form onSubmit={onSubmit} className="flex flex-col gap-3">
+        <form data-clarity-mask="true" onSubmit={onSubmit} className="flex flex-col gap-3">
           <Field label="아이디" error={err || null}>
             <input className={inputCls} value={username} onChange={(e) => setUsername(e.target.value)} autoCapitalize="none" autoComplete="username" maxLength={16} aria-label="아이디" />
           </Field>

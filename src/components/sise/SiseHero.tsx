@@ -98,7 +98,7 @@ export default function SiseHero(p: HeroProps) {
       <section className="bg-surface rounded-card border border-line p-5 lg:p-6">
         <label htmlFor="sise-mine" className="block t-section text-ink">내 견적은 어디쯤?</label>
         <div className="mt-3 flex items-center h-12 rounded-xl border border-line bg-bg px-4 focus-within:border-accent">
-          <input
+          <input data-clarity-mask="true"
             id="sise-mine"
             inputMode="numeric"
             autoComplete="off"

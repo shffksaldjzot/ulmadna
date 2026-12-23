@@ -74,7 +74,7 @@ export default function AskPhotos({ photos }: { photos: AskPhoto[] }) {
           p.src ? (
             <button key={i} type="button" className="ph" onClick={() => show(i)} aria-label={`${p.alt} 크게 보기`} aria-haspopup="dialog">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={p.src} alt={p.alt} loading="lazy" />
+              <img data-clarity-mask="true" src={p.src} alt={p.alt} loading="lazy" />
             </button>
           ) : (
             <div key={i}>
@@ -359,7 +359,7 @@ function Viewer({
         onPointerCancel={onCancel}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <img data-clarity-mask="true"
           ref={img}
           key={p.src}
           src={p.src}

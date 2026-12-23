@@ -106,7 +106,7 @@ export default function SignupPage() {
         <h1 className="t-page text-ink mb-1 text-center">회원가입</h1>
         <p className="t-sub text-ink-2 mb-6 text-center">실명 · 전화번호 없이 아이디만으로 가입해요</p>
 
-        <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
+        <form data-clarity-mask="true" onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
           <Field label="아이디" error={idErr} ok={idCheck?.ok ? idCheck.msg : null} hint="영문 · 숫자 4~16자">
             <input
               className={inputCls}

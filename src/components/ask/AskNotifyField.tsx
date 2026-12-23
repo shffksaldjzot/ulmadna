@@ -88,7 +88,7 @@ export default function AskNotifyField({ value, onChange }: { value: NotifyValue
       </button>
       {value.on && (
         <div className="an-body">
-          <input
+          <input data-clarity-mask="true"
             type="tel"
             inputMode="numeric"
             autoComplete="tel-national"

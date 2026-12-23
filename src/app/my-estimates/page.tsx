@@ -96,7 +96,8 @@ export default function MyEstimatesPage() {
     <>
       <SiteHeader />
       <Container as="main">
-        <div className="max-w-2xl py-8 space-y-4">
+        {/* data-clarity-mask: 내가 붙인 견적서 제목 등 — 화면 이용 모습 도구(Clarity)에서 가린다 */}
+        <div className="max-w-2xl py-8 space-y-4" data-clarity-mask="true">
           <h1 className="t-page text-ink">저장된 견적</h1>
 
           {/* 로딩 */}

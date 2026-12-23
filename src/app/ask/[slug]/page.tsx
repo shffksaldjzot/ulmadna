@@ -46,6 +46,9 @@ import {
 } from '@/lib/ask/format';
 import { CONTACT_PHONE_DISPLAY, CONTACT_PHONE_TEL } from '@/lib/contact';
 import EstimateReport from '@/components/ask/report/EstimateReport';
+// 행동 측정(2026-12-23): 구역별 머문 시간(질문·리포트·AI 답변·댓글) + 리포트를 본 것
+import DwellTracker from '@/components/analytics/DwellTracker';
+import ViewOnce from '@/components/analytics/ViewOnce';
 import { reportFor } from '@/lib/ask/report';
 import { answerWithoutPosition, scrubVendor } from '@/lib/ask/answerText';
 
@@ -185,7 +188,9 @@ export default async function AskPostPage({ params }: { params: Promise<{ slug: 
   return (
     <AskShell>
       <AskViewPing id={post.id} />
-      <main className="app">
+      <main className="app" id="ask-post">
+        {/* 구역 열쇠는 data-dwell. 글 주소·질문 글자는 보내지 않는다(slug=ask 고정) */}
+        <DwellTracker pageType="ask" slug="ask" root="#ask-post" mode="attr" />
         <div className="sub">
           <Link href="/ask">
             <IcBack />
@@ -196,7 +201,7 @@ export default async function AskPostPage({ params }: { params: Promise<{ slug: 
         </div>
 
         {/* 질문 */}
-        <article className="post">
+        <article className="post" data-dwell="question" data-dwell-title="질문">
           <div className="tags">
             {/* 태그 줄: 답변 상태 + 공정만(말머리는 제목 앞 [말머리]로만 보여 준다 — 배지 중복 제거) */}
             {answer ? <span className="tag ans">AI 답변</span> : <span className="tag wait">답변 준비 중</span>}
@@ -235,14 +240,15 @@ export default async function AskPostPage({ params }: { params: Promise<{ slug: 
 
         {/* 내 견적서 비교 리포트 — 답변 위. 좌우 여백은 답변 상자와 같게 */}
         {report && (
-          <div className="mx-5 mt-3 lg:mx-0" id="report">
+          <div className="mx-5 mt-3 lg:mx-0" id="report" data-dwell="report" data-dwell-title="견적서 비교 리포트">
             <EstimateReport report={report} />
+            <ViewOnce target="report" event="ask_report_view" params={{ place: 'report' }} />
           </div>
         )}
 
         {/* 얼마드나 AI 답변 — 없으면 준비 중 상자 */}
         {answer ? (
-          <section className="answer" id="answer" aria-label="얼마드나 AI 답변">
+          <section className="answer" id="answer" aria-label="얼마드나 AI 답변" data-dwell="answer" data-dwell-title="AI 답변">
             <div className="who">
               <div className="av-ai">
                 얼마
@@ -321,7 +327,7 @@ export default async function AskPostPage({ params }: { params: Promise<{ slug: 
 
         {/* 댓글(이어서 물어본 것 포함) — AI 재답변은 강조 테두리 (2026-10-30: 커뮤니티 느낌으로 '댓글') */}
         {comments.length > 0 && (
-          <section className="thread">
+          <section className="thread" data-dwell="comments" data-dwell-title="댓글">
             <h3>댓글 {comments.length}</h3>
             {comments.map((c) => (
               <div key={c.id} className={`c${c.is_ai ? ' ul' : ''}`}>
@@ -335,11 +341,15 @@ export default async function AskPostPage({ params }: { params: Promise<{ slug: 
             ))}
           </section>
         )}
-        {post.status !== 'hidden' && <AskCommentForm postId={post.id} isAuthor={isAuthor} />}
+        {post.status !== 'hidden' && (
+          <div data-dwell="comments" data-dwell-title="댓글" style={{ display: 'contents' }}>
+            <AskCommentForm postId={post.id} isAuthor={isAuthor} />
+          </div>
+        )}
 
         {/* 답변 준비 중이면 "기다리는 동안" 읽을거리, 아니면 비슷한 질문 */}
         {waitReads.length > 0 && (
-          <section className="related">
+          <section className="related" data-dwell="related" data-dwell-title="이어 보기">
             <h3>기다리는 동안</h3>
             <div className="card rows">
               {waitReads.map((b) => (
@@ -352,7 +362,7 @@ export default async function AskPostPage({ params }: { params: Promise<{ slug: 
           </section>
         )}
         {similar.length > 0 && (
-          <section className="related">
+          <section className="related" data-dwell="related" data-dwell-title="이어 보기">
             <h3>비슷한 질문</h3>
             <div className="card rows">
               {similar.map((s) => (

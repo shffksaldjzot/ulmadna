@@ -69,7 +69,7 @@ export default function AskAccountBox() {
             비밀번호 바꾸기
           </button>
           {open && (
-            <form className="f" onSubmit={changePw} style={{ display: 'grid', gap: 10, marginTop: 12 }}>
+            <form data-clarity-mask="true" className="f" onSubmit={changePw} style={{ display: 'grid', gap: 10, marginTop: 12 }}>
               <input type="password" value={cur} onChange={(e) => setCur(e.target.value)} placeholder="지금 비밀번호" autoComplete="current-password" aria-label="지금 비밀번호" />
               <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="새 비밀번호(영문+숫자 8자 이상)" autoComplete="new-password" aria-label="새 비밀번호" />
               <input type="password" value={pw2} onChange={(e) => setPw2(e.target.value)} placeholder="새 비밀번호 확인" autoComplete="new-password" aria-label="새 비밀번호 확인" />

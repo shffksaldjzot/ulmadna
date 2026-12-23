@@ -67,6 +67,9 @@ export default function V1HomePage() {
           {/* 실제 견적 비교(/sise) 입구 — 아이콘 칸 하나(2026-12-22). 메뉴는 늘리지 않는다 */}
           <Link
             href="/sise"
+            data-track="calc_card_click"
+            data-track-place="calc_hub:sise"
+            data-track-from="calc_hub"
             className="mt-3 inline-flex items-center gap-2.5 h-12 pl-3 pr-4 rounded-card border border-line bg-surface text-[15px] font-bold text-ink hover:border-accent transition-colors"
           >
             <span className="flex items-center justify-center w-8 h-8 rounded-full bg-bg text-brown">

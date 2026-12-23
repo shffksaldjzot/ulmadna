@@ -184,7 +184,7 @@ export default function AskListClient({
     <>
       <label className="search">
         <IcSearch />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="34평 실크 도배 얼마…" aria-label="질문 검색" />
+        <input data-clarity-mask="true" value={q} onChange={(e) => setQ(e.target.value)} placeholder="34평 실크 도배 얼마…" aria-label="질문 검색" />
       </label>
       {/* 첫째 줄: 전체 + 말머리 */}
       <div className="chips" role="tablist" aria-label="말머리">

@@ -65,7 +65,7 @@ export default function ResetPasswordPage() {
             </Link>
           </p>
         ) : (
-          <form onSubmit={onSubmit} className="flex flex-col gap-4 mt-5">
+          <form data-clarity-mask="true" onSubmit={onSubmit} className="flex flex-col gap-4 mt-5">
             <Field label="새 비밀번호" hint="영문과 숫자를 섞어 8자 이상">
               <PasswordInput value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" maxLength={64} aria-label="새 비밀번호" />
             </Field>

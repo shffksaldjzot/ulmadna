@@ -37,7 +37,11 @@ import { splitAfterFirstH2, splitBeforeNextH2 } from "@/lib/blog-process";
 import SiseBlogBox from "@/components/sise/SiseBlogBox";
 import { SISE_BLOG_BOX } from "@/lib/sise/data";
 // 글 안 "다음 걸음"(예산 칸·물어보기·견적 비교·저장·길잡이) — 글 주소별 설정은 lib/blog-next-steps.ts (2026-12-22)
-import { nextStepsOf, markSlots, budgetTable, BUDGET_BASIS_N } from "@/lib/blog-next-steps";
+// 계산기 길잡이 상자(조회 상위 비용 글, 2026-12-23) — 규칙은 같은 파일 guidePlacements
+import { nextStepsOf, markSlots, budgetTable, BUDGET_BASIS_N, guidePlacements } from "@/lib/blog-next-steps";
+import { getPage, isPublished } from "@/lib/sise/data";
+// 구역별 머문 시간·내려받기 클릭 측정(화면엔 안 그림, 2026-12-23)
+import BlogBehavior from "@/components/blog/BlogBehavior";
 import NextHtml, { NextPart, type NextCtx } from "@/components/blog/next/NextHtml";
 import { NextStepTracker } from "@/components/blog/next/NextStepTracker";
 // 도토리 인테리어 컨설팅 배너 자리 확대(2026-12-22 형아 지시 "컨설팅 배너·광고 띄워라"):
@@ -203,7 +207,13 @@ export default async function BlogPost({
   const inlinePick = pickInlineRelated(post, allPosts, relatedSlugs);
   // 본문 <img> 에 원래 크기(width/height)·지연 로딩을 붙여, 그림이 뜰 때 글이 밀리지 않게 한다(2026년 10월 29일)
   // 다음 걸음 부품 자리 표시를 먼저 심어 둔다(아래에서 본문을 여러 덩어리로 나눠도 표시는 따라간다)
-  const nextPlacements = nextStepsOf(post.slug);
+  // 계산기 길잡이 상자: 첫 소제목 단락에 컨설팅 배너(컨설팅 성격 글)나 실제 견적 분포 상자가 들어가는 글은
+  // 둘째 소제목 단락부터 자리를 찾는다(배너와 상자 사이에 본문 한 구역 이상)
+  const nearBanner = isConsultingPost(post) || !!SISE_BLOG_BOX[post.slug];
+  const nextPlacements = [
+    ...nextStepsOf(post.slug),
+    ...guidePlacements(post, nearBanner, (s) => (isPublished(s) ? getPage(s)?.n ?? null : null)),
+  ];
   const nextCtx: NextCtx | null =
     nextPlacements.length > 0
       ? {
@@ -433,6 +443,8 @@ export default async function BlogPost({
             <InlineRelatedTracker />
             {/* 글 안 다음 걸음 링크 누른 횟수(GA next_step_click) — 부품 있는 글만 */}
             {nextCtx && <NextStepTracker slug={post.slug} />}
+            {/* 소제목 구역별 머문 시간 · 내려받기 단추 클릭(GA) — 모든 글 */}
+            <BlogBehavior slug={post.slug} />
             {/* 스포일러 캔버스 효과(점진적 향상) — .blog-spoiler 강화 */}
             <BlogSpoilerInk />
 

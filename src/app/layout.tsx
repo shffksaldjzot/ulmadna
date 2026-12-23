@@ -7,6 +7,9 @@ import AuthProvider from "@/components/layout/AuthProvider";
 import RouteChangeTracker from "@/components/layout/RouteChangeTracker";
 // 공용 문의 시트 — 헤더 알약·하단 탭이 어디서든 열 수 있게 루트에 딱 한 번만 마운트
 import ContactSheet from "@/components/layout/ContactSheet";
+// 행동 측정(2026-12-23): data-track 표시 클릭 감시 + Microsoft Clarity(설정은 lib/clarity.ts 한 곳)
+import DataTrack from "@/components/analytics/DataTrack";
+import ClarityLoader from "@/components/analytics/ClarityLoader";
 
 // env 값에 줄바꿈/공백이 붙는 경우가 있어 trim (GA ID 깨짐 방지)
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID?.trim();
@@ -87,6 +90,13 @@ export default function RootLayout({
             />
           </>
         )}
+        {/* data-track="이벤트" 가 붙은 요소를 누르면 GA 로 보낸다(서버에서 그린 링크용) — 화면엔 안 그림 */}
+        <DataTrack />
+        {/* Microsoft Clarity(화면 이용 모습) — GA 바로 옆에서 관리. ID 가 비었거나 로컬·관리자 화면·봇이면 안 불러온다.
+            늦게 불러와(lazyOnload) 첫 화면 그리기를 막지 않는다. ID 자리: src/lib/clarity.ts CLARITY_PROJECT_ID */}
+        <Suspense fallback={null}>
+          <ClarityLoader />
+        </Suspense>
         {/* Google AdSense 로더 — 사이트 소유권 확인 + 광고 게재 토대.
             Auto Ads는 AdSense 대시보드에서 ON, 수동 광고단위는 AdsenseUnit 컴포넌트로. */}
         <script

@@ -57,7 +57,8 @@ export default function InputPanel({ input, output, dispatch }: InputPanelProps)
         </div>
 
         {/* 기본 공간 정보: 평형 → 연식 */}
-        <div className={`mb-8 ${showBasic ? '' : 'hidden'} lg:block`}>
+        {/* data-dwell: 구역별 머문 시간(DwellTracker) — 평형·연식 고르는 곳 */}
+        <div className={`mb-8 ${showBasic ? '' : 'hidden'} lg:block`} data-dwell="basic" data-dwell-title="평형·연식">
           <div className="space-y-5">
             <AreaSelector value={input.basic.area} onChange={v => dispatch({ type: 'SET_AREA', payload: v })} />
             <TypeSelector value={input.basic.housingType} onChange={v => dispatch({ type: 'SET_HOUSING_TYPE', payload: v })} />
