@@ -1,38 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="520" viewBox="0 0 960 520" role="img" aria-label="촛불을 문틈에 대 보는 방법. 왼쪽은 불꽃이 안쪽으로 눕는 문, 오른쪽은 불꽃이 곧게 선 문">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="520" viewBox="0 0 960 520" role="img" aria-label="문 아래 틈에서 3~5cm 떨어진 바닥에 놓은 캔들. 왼쪽은 불꽃이 실내 쪽으로 눕는 문, 오른쪽은 불꽃이 곧게 선 문">
   <rect width="960" height="520" fill="#FBF7F1"/>
   <g font-family="Pretendard, 'Malgun Gothic', sans-serif">
     <text x="240" y="52" text-anchor="middle" fill="#3D2512" font-size="26" font-weight="800">불꽃이 눕는다</text>
     <text x="240" y="82" text-anchor="middle" fill="#8a6440" font-size="18">틈으로 바람이 들어옵니다</text>
     <text x="720" y="52" text-anchor="middle" fill="#3D2512" font-size="26" font-weight="800">불꽃이 선다</text>
     <text x="720" y="82" text-anchor="middle" fill="#8a6440" font-size="18">그 자리는 막혀 있습니다</text>
+    <text x="240" y="508" text-anchor="middle" fill="#9b8579" font-size="15">문 밑 틈에서 3~5cm 띄우고, 문 폭을 따라 옮겨 가며</text>
   </g>
-  <!-- left panel -->
+  <!-- panels -->
   <rect x="30" y="110" width="420" height="380" rx="14" fill="#F1E8DB"/>
-  <rect x="90" y="110" width="70" height="380" fill="#8FA1B1"/>
-  <rect x="160" y="110" width="12" height="380" fill="#2B333B"/>
-  <rect x="172" y="110" width="30" height="380" fill="#C9D3DC"/>
-  <rect x="160" y="110" width="12" height="380" fill="#E8732A" opacity="0"/>
-  <g fill="none" stroke="#7FB6E6" stroke-width="6" stroke-linecap="round">
-    <path d="M130 310 C 170 300, 190 330, 230 322"/>
-    <path d="M130 270 C 170 262, 190 292, 255 276"/>
-    <path d="M130 372 C 170 364, 190 394, 240 380"/>
-  </g>
-  <g transform="translate(-72 0)">
-    <rect x="300" y="330" width="40" height="120" rx="4" fill="#F7F2EA" stroke="#CDBFAE" stroke-width="2"/>
-    <rect x="318" y="316" width="4" height="16" fill="#3D2512"/>
-    <path d="M320 318 C 300 300, 312 272, 322 258 C 330 276, 352 296, 320 318 z" fill="#F7B733" transform="rotate(62 320 318)"/>
-    <path d="M320 318 C 308 306, 314 292, 320 284 C 326 294, 336 304, 320 318 z" fill="#E8732A" transform="rotate(62 320 318)"/>
-  </g>
-  <!-- right panel -->
   <rect x="510" y="110" width="420" height="380" rx="14" fill="#F1E8DB"/>
-  <rect x="570" y="110" width="70" height="380" fill="#8FA1B1"/>
-  <rect x="640" y="110" width="12" height="380" fill="#2B333B"/>
-  <rect x="652" y="110" width="30" height="380" fill="#C9D3DC"/>
-  <g>
-    <rect x="780" y="330" width="40" height="120" rx="4" fill="#F7F2EA" stroke="#CDBFAE" stroke-width="2"/>
-    <rect x="798" y="316" width="4" height="16" fill="#3D2512"/>
-    <path d="M800 318 C 780 300, 790 272, 800 250 C 810 272, 820 300, 800 318 z" fill="#F7B733"/>
-    <path d="M800 318 C 790 306, 794 292, 800 280 C 806 292, 810 306, 800 318 z" fill="#E8732A"/>
+  <!-- left: door bottom (side view), outside at left -->
+  <rect x="30" y="110" width="30" height="0" fill="none"/>
+  <path d="M30 110 H110 V400 H30 Z" fill="none"/>
+  <rect x="100" y="110" width="40" height="274" fill="#8FA1B1"/>
+  <rect x="30" y="400" width="420" height="90" fill="#D8CBB8"/>
+  <rect x="30" y="384" width="420" height="16" fill="#E9DFD2"/>
+  <g fill="none" stroke="#7FB6E6" stroke-width="6" stroke-linecap="round">
+    <path d="M40 392 H170"/><path d="M60 372 C 100 372, 130 392, 205 372" opacity="0"/>
   </g>
-  <text x="240" y="508" text-anchor="middle" fill="#9b8579" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="15">문과 문틀 사이, 위·옆·아래를 따라 천천히</text>
+  <path d="M170 392 l-12 -9 M170 392 l-12 9" stroke="#7FB6E6" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <!-- tealight left -->
+  <g>
+    <rect x="270" y="360" width="90" height="38" rx="6" fill="#FFFFFF" stroke="#CDBFAE" stroke-width="3"/>
+    <rect x="276" y="368" width="78" height="26" rx="3" fill="#F7F2EA"/>
+    <rect x="313" y="344" width="4" height="16" fill="#3D2512"/>
+    <g transform="rotate(68 315 346)">
+      <path d="M315 346 C 295 326, 306 296, 316 278 C 324 298, 346 322, 315 346 z" fill="#F7B733"/>
+      <path d="M315 346 C 303 332, 309 318, 315 308 C 321 318, 330 330, 315 346 z" fill="#E8732A"/>
+    </g>
+  </g>
+  <!-- right: door bottom, sealed with gasket -->
+  <rect x="580" y="110" width="40" height="270" fill="#8FA1B1"/>
+  <rect x="580" y="380" width="40" height="20" fill="#2B333B"/>
+  <rect x="510" y="400" width="420" height="90" fill="#D8CBB8"/>
+  <rect x="510" y="384" width="420" height="16" fill="#E9DFD2" opacity="0"/>
+  <g>
+    <rect x="750" y="360" width="90" height="38" rx="6" fill="#FFFFFF" stroke="#CDBFAE" stroke-width="3"/>
+    <rect x="756" y="368" width="78" height="26" rx="3" fill="#F7F2EA"/>
+    <rect x="793" y="344" width="4" height="16" fill="#3D2512"/>
+    <path d="M795 346 C 775 326, 785 296, 795 270 C 805 296, 815 326, 795 346 z" fill="#F7B733"/>
+    <path d="M795 346 C 783 332, 788 316, 795 300 C 802 316, 807 332, 795 346 z" fill="#E8732A"/>
+  </g>
 </svg>
