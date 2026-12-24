@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="620" viewBox="0 0 960 620" role="img" aria-label="현관문 안쪽에서 본 모습. 위, 경첩 쪽, 손잡이 쪽, 아래 네 변을 따라 고무패킹이 지나가는 자리와 길이 재는 방향">
+  <rect width="960" height="620" fill="#FBF7F1"/>
+  <g font-family="Pretendard, 'Malgun Gothic', sans-serif">
+    <rect x="250" y="50" width="300" height="520" rx="6" fill="#C9D3DC"/>
+    <rect x="268" y="68" width="264" height="484" fill="#9DAEBC"/>
+    <rect x="482" y="290" width="36" height="90" rx="6" fill="#5B6B7A"/>
+    <rect x="456" y="420" width="62" height="10" rx="5" fill="#3D4A56"/>
+    <!-- gasket sides -->
+    <g fill="none" stroke="#2B333B" stroke-width="9" stroke-linecap="square">
+      <path d="M268 68 H532"/><path d="M268 68 V552"/><path d="M532 68 V552"/>
+    </g>
+    <path d="M268 552 H532" stroke="#E8732A" stroke-width="9" stroke-dasharray="14 10"/>
+    <!-- labels -->
+    <g fill="#3D2512" font-size="22" font-weight="700">
+      <text x="400" y="36" text-anchor="middle">위 (문 폭만큼)</text>
+      <text x="236" y="310" text-anchor="end">경첩 쪽</text>
+      <text x="236" y="338" text-anchor="end" font-size="18" font-weight="500" fill="#8a6440">(문 높이만큼)</text>
+      <text x="564" y="310">손잡이 쪽</text>
+      <text x="564" y="338" font-size="18" font-weight="500" fill="#8a6440">(문 높이만큼)</text>
+      <text x="400" y="598" text-anchor="middle">아래 (문턱 쪽, 가장 먼저 닳는 자리)</text>
+    </g>
+    <!-- legend -->
+    <g font-size="18" fill="#3D2512">
+      <rect x="640" y="90" width="40" height="9" fill="#2B333B"/><text x="692" y="100">패킹이 있어야 하는 자리</text>
+      <path d="M640 140 H680" stroke="#E8732A" stroke-width="9" stroke-dasharray="14 10"/><text x="692" y="146">없거나 눌려 있기 쉬운 자리</text>
+    </g>
+    <g font-size="17" fill="#8a6440"><text x="640" y="200">줄자는 문을 연 채로,</text><text x="640" y="226">패킹이 들어가는 홈을 따라 잽니다.</text></g>
+  </g>
+</svg>

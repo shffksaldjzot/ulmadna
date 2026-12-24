@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="480" viewBox="0 0 960 480" role="img" aria-label="고무패킹 단면 비교. 둥근 관 모양(O형)과 날개형, 그리고 날개가 바깥쪽을 향하게 끼운 모습">
+  <rect width="960" height="480" fill="#FBF7F1"/>
+  <g font-family="Pretendard, 'Malgun Gothic', sans-serif" fill="#3D2512">
+    <text x="160" y="46" text-anchor="middle" font-size="24" font-weight="800">O형 (둥근 관)</text>
+    <text x="480" y="46" text-anchor="middle" font-size="24" font-weight="800">날개형</text>
+    <text x="800" y="46" text-anchor="middle" font-size="24" font-weight="800">날개는 바깥쪽으로</text>
+    <g font-size="17" fill="#8a6440" text-anchor="middle">
+      <text x="160" y="74">방향이 없어서 끼우기 쉽습니다</text>
+      <text x="480" y="74">날개가 문틀에 살짝 눌려 붙습니다</text>
+      <text x="800" y="74">바깥 바람이 날개를 눌러 막습니다</text>
+    </g>
+  </g>
+  <g fill="#E9DFD2"><rect x="20" y="100" width="280" height="330" rx="12"/><rect x="340" y="100" width="280" height="330" rx="12"/><rect x="660" y="100" width="280" height="330" rx="12"/></g>
+  <!-- groove (steel U channel) panel1 -->
+  <g id="groove1"><path d="M112 400 V330 H128 V386 H192 V330 H208 V400 Z" fill="#8FA1B1"/></g>
+  <!-- O gasket: stem + tube -->
+  <rect x="148" y="318" width="24" height="70" rx="3" fill="#2B333B"/>
+  <circle cx="160" cy="262" r="48" fill="#2B333B"/><circle cx="160" cy="262" r="26" fill="#E9DFD2"/>
+  <!-- panel 2 -->
+  <path d="M432 400 V330 H448 V386 H512 V330 H528 V400 Z" fill="#8FA1B1"/>
+  <rect x="468" y="318" width="24" height="70" rx="3" fill="#2B333B"/>
+  <path d="M456 320 C 440 280, 450 230, 480 214 C 510 230, 520 280, 504 320 Z" fill="#2B333B"/>
+  <path d="M500 250 C 556 238, 584 214, 596 180 C 570 200, 534 214, 500 222 Z" fill="#2B333B"/>
+  <!-- panel 3: plan view, outside on top -->
+  <rect x="690" y="130" width="92" height="270" fill="#8FA1B1"/>
+  <rect x="842" y="130" width="88" height="270" fill="#C9D3DC"/>
+  <rect x="772" y="288" width="26" height="22" fill="#2B333B"/>
+  <circle cx="812" cy="299" r="22" fill="#2B333B"/><circle cx="812" cy="299" r="10" fill="#E9DFD2"/>
+  <path d="M800 282 C 806 250, 826 224, 846 206 C 842 238, 836 262, 826 284 Z" fill="#2B333B"/>
+  <g fill="none" stroke="#7FB6E6" stroke-width="6" stroke-linecap="round"><path d="M806 120 V176"/><path d="M830 120 V162"/><path d="M806 176 l-10 -12 M806 176 l10 -12" stroke-width="5"/></g>
+  <g font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="16" fill="#3D2512" text-anchor="middle">
+    <text x="736" y="270">문짝</text><text x="886" y="270">문틀</text>
+    <text x="812" y="114" fill="#2F7FC1">바깥 바람</text><text x="812" y="428">실내</text>
+  </g>
+</svg>
