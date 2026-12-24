@@ -394,11 +394,17 @@ export default async function SponsorPage() {
             <Link href="/privacy" className="hover:text-cream">개인정보처리방침</Link> ·{' '}
             <Link href="/" className="hover:text-cream">견적 계산기</Link>
           </p>
-          <p className="font-semibold">판매자 정보</p>
-          <BusinessInfo className="text-cream/70" />
+          {/* 2026-12-25: 접힌 한 줄은 "판매자 정보 ▾"만(운영사 이름은 펼쳐야 보임) */}
+          {/* 공용 기본 글자색(text-ink-2, 밝은 배경용)이 이겨서 어두운 배경에서 안 보이던 것 → ! 로 크림색 고정 */}
+          <BusinessInfo
+            className="text-cream/70!"
+            collapsed
+            summary="판매자 정보"
+            summaryClassName="font-semibold text-cream/80 hover:text-cream"
+          />
           {/* 2026년 11월 23일: 결제사 심사 요청 — 민원 책임 문구 */}
           <LiabilityNote className="text-cream/70" />
-          <p>© 2026 도토리 스튜디오 · 얼마드나 · ulmadna.com</p>
+          <p>© 2026 얼마드나 · ulmadna.com</p>
         </div>
       </footer>
     </div>

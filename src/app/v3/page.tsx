@@ -178,7 +178,7 @@ export default function V3Page() {
             <p>물량: 62건 아파트 평면도 분석 ({result.apartmentType}㎡ 타입 매칭)</p>
             <p>단가: 35건 실제 견적서 + ChatGPT 시장가 교차검증 (2026년 04월 14일)</p>
             <p>창호: 논문 92개 창호 조사 + 시공플러스(KCC) 공개가</p>
-            <p className="mt-2 text-amber-600">실측과 ±10% 오차 가능 | 정확한 검증은 도토리스튜디오</p>
+            <p className="mt-2 text-amber-600">실측과 ±10% 오차 가능</p>
           </div>
         </>
       )}

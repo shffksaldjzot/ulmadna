@@ -52,10 +52,16 @@ export function LiabilityNote({ className = '' }: { className?: string }) {
 export default function BusinessInfo({
   className = '',
   collapsed = false,
+  summary,
+  summaryClassName,
 }: {
   className?: string;
   /** true 면 접힌 한 줄로 시작(푸터용). 누르면 펼쳐진다 */
   collapsed?: boolean;
+  /** 접힌 한 줄 글자(▾ 앞). 안 주면 "상호 · 사업자정보" — 공통 푸터 기본값 */
+  summary?: string;
+  /** 접힌 한 줄 글자색 등. 안 주면 밝은 배경용 기본색 */
+  summaryClassName?: string;
 }) {
   // 2026-10-29: 흐린 글자(/80) → 보조 글자색 그대로(대비 확보)
   const base = `not-italic t-sub text-ink-2 leading-relaxed ${className}`;
@@ -69,8 +75,12 @@ export default function BusinessInfo({
   return (
     <details className={base}>
       {/* 접힌 상태 한 줄 — 기본 화살표는 숨기고 글자 끝에 ▾ 로만 표시 */}
-      <summary className="cursor-pointer list-none select-none text-ink-2 hover:text-ink [&::-webkit-details-marker]:hidden">
-        {B.name} · 사업자정보 ▾
+      <summary
+        className={`cursor-pointer list-none select-none [&::-webkit-details-marker]:hidden ${
+          summaryClassName ?? 'text-ink-2 hover:text-ink'
+        }`}
+      >
+        {summary ?? `${B.name} · 사업자정보`} ▾
       </summary>
       <address className="not-italic mt-2">
         <Lines />

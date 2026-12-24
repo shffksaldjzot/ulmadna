@@ -390,7 +390,7 @@ export default async function AskPostPage({ params }: { params: Promise<{ slug: 
           )}
           <div className="card pc-only">
             <div className="ttl">직접 문의</div>
-            <div className="t-sub">도토리스튜디오 시공팀 · {CONTACT_PHONE_DISPLAY}</div>
+            <div className="t-sub">{CONTACT_PHONE_DISPLAY}</div>
             <a className="btn o" href={CONTACT_PHONE_TEL} style={{ marginTop: 10 }}>
               전화
             </a>
