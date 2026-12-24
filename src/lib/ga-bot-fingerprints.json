@@ -1,0 +1,86 @@
+{
+  "about": "얼마드나 GA4 조회에서 빼는 봇 지문(2026-12-25). 우리 조회 스크립트만 이 목록으로 dimensionFilter notExpression 을 건다. GA 속성 설정·필터는 건드리지 않는다. 근거: C:/dotori/02_ulmadna/docs/유입조사_20261225/요약_유입조사.md 6절 '확실한 지문'. 넓게 잡는 기준(해외 직접 전부 등)·나라 통째 제외는 넣지 않는다. 각 지문의 match 칸은 모두 EXACT 로 함께(AND) 맞아야 걸린다. GA Data API 는 한 요청에 측정기준(보고 칸+필터 칸 합) 9개까지라 지문은 browser·browserVersion·screenResolution 세 칸으로만 정의한다.",
+  "updated": "2026-12-25",
+  "checkedRange": "2026-11-27~2026-12-24 (28일)",
+  "fingerprints": [
+    {
+      "id": "webview75-393x851",
+      "label": "Android Webview 75.0.3770.156 · 393x851 (주로 중국, 도시 not set)",
+      "match": {
+        "browser": "Android Webview",
+        "browserVersion": "75.0.3770.156",
+        "screenResolution": "393x851"
+      },
+      "checked": {
+        "sessions": 201,
+        "users": 201,
+        "engagedSessions": 0,
+        "engagementSec": 0
+      },
+      "note": ""
+    },
+    {
+      "id": "notset-412x732",
+      "label": "브라우저 (not set) · 412x732",
+      "match": {
+        "browser": "(not set)",
+        "screenResolution": "412x732"
+      },
+      "checked": {
+        "sessions": 164,
+        "users": 164,
+        "engagedSessions": 0,
+        "engagementSec": 0
+      },
+      "note": ""
+    },
+    {
+      "id": "safari13-375x812",
+      "label": "Safari 13.0.3 · 375x812 (시카고·프랑크푸르트·영국)",
+      "match": {
+        "browser": "Safari",
+        "browserVersion": "13.0.3",
+        "screenResolution": "375x812"
+      },
+      "checked": {
+        "sessions": 42,
+        "users": 42,
+        "engagedSessions": 0,
+        "engagementSec": 0
+      },
+      "note": ""
+    },
+    {
+      "id": "chrome158-linux-1280x1280",
+      "label": "Chrome 158.0.0.0 · Linux · 1280x1280 (시카고)",
+      "match": {
+        "browser": "Chrome",
+        "browserVersion": "158.0.0.0",
+        "screenResolution": "1280x1280"
+      },
+      "checked": {
+        "sessions": 17,
+        "users": 17,
+        "engagedSessions": 0,
+        "engagementSec": 51
+      },
+      "note": "참여 세션 0, 참여 시간 28일 합 51초(세션당 3초). OS(Linux)는 GA 측정기준 9개 제한 때문에 match 에서 뺌 — 28일 동안 이 브라우저 버전+해상도 조합은 Linux 에서만 나왔다(12-25 확인)."
+    },
+    {
+      "id": "chrome160-linux-1280x900",
+      "label": "Chrome 160.0.0.0 · Linux · 1280x900 (한국 표시)",
+      "match": {
+        "browser": "Chrome",
+        "browserVersion": "160.0.0.0",
+        "screenResolution": "1280x900"
+      },
+      "checked": {
+        "sessions": 51,
+        "users": 51,
+        "engagedSessions": 0,
+        "engagementSec": 0
+      },
+      "note": "사람이 섞였을 수 있음: 한국으로 잡히고 12-16~24에만 나타나(12-25 재조회, 요약 문서엔 12-12~) 우리 쪽 자동화 시험 접속(헤드리스 크롬)일 가능성이 있다. 참여 0이라 빼도 사람 숫자는 거의 안 바뀐다. OS(Linux)는 GA 측정기준 9개 제한 때문에 match 에서 뺌 — 28일 동안 이 브라우저 버전+해상도 조합은 Linux 에서만 나왔다(12-25 확인)."
+    }
+  ]
+}

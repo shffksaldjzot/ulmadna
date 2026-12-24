@@ -33,16 +33,18 @@ export async function getGaDash(days: number): Promise<GaDashResult> {
   if (hit && Date.now() - hit.at < 10 * 60 * 1000) return hit.data;
 
   const dateRanges = [{ startDate: `${days - 1}daysAgo`, endDate: 'today' }];
+  // 2026-12-25: 봇 지문 제외(lib/ga-bots.ts) — 관리자 숫자는 사람 기준으로 본다
+  const BOT = { excludeBots: true };
   const [daily, channel, region, device, page] = await Promise.all([
-    runGaReport({ dateRanges, dimensions: [{ name: 'date' }], metrics: [{ name: 'activeUsers' }, { name: 'sessions' }, { name: 'screenPageViews' }], orderBys: [{ dimension: { dimensionName: 'date' } }], limit: 100 }),
-    runGaReport({ dateRanges, dimensions: [{ name: 'sessionDefaultChannelGroup' }], metrics: [{ name: 'sessions' }], limit: 20 }),
+    runGaReport({ dateRanges, dimensions: [{ name: 'date' }], metrics: [{ name: 'activeUsers' }, { name: 'sessions' }, { name: 'screenPageViews' }], orderBys: [{ dimension: { dimensionName: 'date' } }], limit: 100 }, BOT),
+    runGaReport({ dateRanges, dimensions: [{ name: 'sessionDefaultChannelGroup' }], metrics: [{ name: 'sessions' }], limit: 20 }, BOT),
     runGaReport({
       dateRanges, dimensions: [{ name: 'region' }], metrics: [{ name: 'sessions' }], limit: 30,
       dimensionFilter: { filter: { fieldName: 'country', stringFilter: { value: 'South Korea' } } },
       orderBys: [{ metric: { metricName: 'sessions' }, desc: true }],
-    }),
-    runGaReport({ dateRanges, dimensions: [{ name: 'deviceCategory' }], metrics: [{ name: 'sessions' }], limit: 10 }),
-    runGaReport({ dateRanges, dimensions: [{ name: 'pagePath' }], metrics: [{ name: 'screenPageViews' }], limit: 15, orderBys: [{ metric: { metricName: 'screenPageViews' }, desc: true }] }),
+    }, BOT),
+    runGaReport({ dateRanges, dimensions: [{ name: 'deviceCategory' }], metrics: [{ name: 'sessions' }], limit: 10 }, BOT),
+    runGaReport({ dateRanges, dimensions: [{ name: 'pagePath' }], metrics: [{ name: 'screenPageViews' }], limit: 15, orderBys: [{ metric: { metricName: 'screenPageViews' }, desc: true }] }, BOT),
   ]);
   const all = [daily, channel, region, device, page];
   const bad = all.find((r) => !r.ok);

@@ -15,6 +15,7 @@
 //
 // 작성일: 2026년 10월 10일
 // ──────────────────────────────────────────────
+import { withBotExclusion } from '@/lib/ga-bots';
 import crypto from 'crypto';
 
 const GA_SCOPE = 'https://www.googleapis.com/auth/analytics.readonly'; // "읽기 전용" 권한만 요청
@@ -169,9 +170,12 @@ let tokenCache: { token: string; exp: number } | null = null;
  * GA4 기간 보고서를 한 번 읽는다. 실패해도 예외를 던지지 않고 이유를 돌려준다.
  * (키 값은 절대 로그에 찍지 않는다)
  */
-export async function runGaReport(req: GaReportRequest): Promise<GaReportResult> {
+export async function runGaReport(req: GaReportRequest, opts: { excludeBots?: boolean } = {}): Promise<GaReportResult> {
   const cred = readGaCredentials();
   if (!cred) return { ok: false, reason: 'no-env' };
+  // 2026-12-25: excludeBots 면 봇 지문(lib/ga-bot-fingerprints.json)을 뺀다. 관리자 GA 화면만 켠다.
+  //   상단 방문자 띠(lib/stats/visitors.ts)는 형아 집계와 맞춘 공개 숫자라 켜지 않는다(기본 꺼짐).
+  if (opts.excludeBots) req = { ...req, dimensionFilter: withBotExclusion(req.dimensionFilter, req.dimensions ?? []) };
   try {
     if (!tokenCache || tokenCache.exp < Date.now()) {
       tokenCache = { token: await getAccessToken(cred.clientEmail, cred.privateKey), exp: Date.now() + 50 * 60 * 1000 };

@@ -129,6 +129,18 @@ export function isBotUA(ua: string | null | undefined): boolean {
 const SEARCH_HOST_RE = /(^|\.)(google\.[a-z.]+|naver\.com|daum\.net|bing\.com|yahoo\.[a-z.]+|duckduckgo\.com|zum\.com|nate\.com|baidu\.com|yandex\.[a-z.]+|ecosia\.org)$/i;
 
 /**
+ * 공유 링크로 들어왔는지(2026-12-25) — 계산 결과 공유의 ?ref=share, 또는 공유 단추가 붙인
+ * ?utm_source=share(블로그 글·홈 계산기·물어보기·결과 공유 모두, lib/share-utm.ts).
+ * 공유면 'share', 아니면 ref 값을 그대로 돌려줘서 classifySource 에 넘긴다.
+ */
+export function shareRefParam(searchParams: URLSearchParams): string | null {
+  const ref = searchParams.get('ref');
+  if ((ref ?? '').toLowerCase() === 'share') return 'share';
+  if ((searchParams.get('utm_source') ?? '').toLowerCase() === 'share') return 'share';
+  return ref;
+}
+
+/**
  * 첫 화면 요청의 ref 쿼리 + Referer(직전 사이트 주소) → 유입 경로.
  *   - 주소에 ?ref=share 가 있으면 share(계산 결과 공유 링크로 들어옴)
  *   - Referer 가 없으면 direct(주소 직접 입력·즐겨찾기·카톡 앱 안 열기 등)

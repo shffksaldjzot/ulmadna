@@ -13,6 +13,8 @@
 // [다시 뽑는 법]
 //   blog_pipeline 의 src/ga.mjs(getAccessToken·gaRunReport)로 pagePath × screenPageViews(28일)를
 //   뽑아 /blog/<slug> 만 남겨 이 표를 통째로 바꾼다. 작성: 2026년 10월 27일
+//   2026-12-25: 다음에 다시 뽑을 땐 봇 지문을 빼고 뽑는다 — ga.mjs 의 setBotExclusion(true) 를 먼저 부르면
+//   gaRunReport 가 지문(src/lib/ga-bot-fingerprints.json)을 자동으로 뺀다. 이 표는 실행 중 GA 를 부르지 않는다.
 // ──────────────────────────────────────────────
 
 /** slug → 최근 28일 조회수 */

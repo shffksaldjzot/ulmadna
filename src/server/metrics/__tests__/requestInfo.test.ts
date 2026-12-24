@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   classifySource,
+  shareRefParam,
   deviceFromUA,
   isBotUA,
   pageFromReferer,
@@ -108,5 +109,22 @@ describe('문의 클릭 화면 경로', () => {
   it('남의 사이트·없음은 unknown', () => {
     expect(pageFromReferer('https://evil.com/x', 'ulmadna.com')).toBe('unknown');
     expect(pageFromReferer(null, 'ulmadna.com')).toBe('unknown');
+  });
+});
+
+describe('shareRefParam (2026-12-25 공유 표식)', () => {
+  const sp = (q: string) => new URLSearchParams(q);
+  it('ref=share 또는 utm_source=share 면 share', () => {
+    expect(shareRefParam(sp('ref=share&c=tile'))).toBe('share');
+    expect(shareRefParam(sp('utm_source=share&utm_medium=kakao&utm_campaign=blog'))).toBe('share');
+    expect(shareRefParam(sp('utm_source=SHARE'))).toBe('share');
+  });
+  it('아니면 ref 값 그대로(없으면 null)', () => {
+    expect(shareRefParam(sp('utm_source=naver'))).toBeNull();
+    expect(shareRefParam(sp('ref=abc'))).toBe('abc');
+    expect(shareRefParam(sp(''))).toBeNull();
+  });
+  it('classifySource 와 이어 쓰면 Referer 와 상관없이 share', () => {
+    expect(classifySource(shareRefParam(sp('utm_source=share')), null, 'ulmadna.com')).toBe('share');
   });
 });
