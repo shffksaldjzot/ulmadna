@@ -87,8 +87,8 @@ export default function AboutPage() {
             <section>
               <h2 className="t-section text-ink mb-2">운영 정보</h2>
               <p>
-                얼마드나는 도토리 스튜디오가 운영하는 인테리어 견적 서비스입니다. 광고(배너·애드센스)와 스폰서 제휴로
-                서비스를 무료로 유지하며, 광고는 콘텐츠와 명확히 구분해 표시합니다.
+                얼마드나는 광고(배너·애드센스)와 스폰서 제휴로 서비스를 무료로 유지하며, 광고는 콘텐츠와 명확히
+                구분해 표시합니다.
               </p>
               {/* 사업자 정보는 src/lib/business.ts 정본에서 읽는다 */}
               <BusinessInfo className="mt-3" />
