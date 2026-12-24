@@ -22,6 +22,7 @@ import Checkbox from '@/components/v1/Checkbox';
 import Fab from '@/components/v1/Fab';
 import Toast, { showToast } from '@/components/v1/Toast';
 import { IconLockClosed } from '@/components/v1/icons';
+import { withShareUtm } from '@/lib/share-utm';
 
 export function PostToBoardCheckbox() {
   // "게시판에 올리기"는 지금은 저장 동작이 없다(설계 정본 화면 상 표시만).
@@ -72,7 +73,8 @@ export function ResultFab({ shareText }: ResultFabProps) {
     }
     const url = u.toString();
     try {
-      await navigator.clipboard.writeText(url);
+      // 2026-12-25: 복사본·카톡 보낸 주소에 출처 표시(utm, lib/share-utm.ts) — ref=share·c 는 그대로
+      await navigator.clipboard.writeText(withShareUtm(url, 'copy', 'calc'));
       showToast(setToast, '링크를 복사했어요');
     } catch {
       showToast(setToast, '복사에 실패했어요');
@@ -84,10 +86,11 @@ export function ResultFab({ shareText }: ResultFabProps) {
     if (kakaoKey && kakao) {
       try {
         if (!kakao.isInitialized()) kakao.init(kakaoKey);
+        const kakaoUrl = withShareUtm(url, 'kakao', 'calc');
         kakao.Share.sendDefault({
           objectType: 'text',
           text: shareText,
-          link: { mobileWebUrl: url, webUrl: url },
+          link: { mobileWebUrl: kakaoUrl, webUrl: kakaoUrl },
         });
       } catch {
         // 카카오 공유는 실패해도 링크 복사는 이미 됐으니 조용히 넘어간다

@@ -3,6 +3,7 @@
 import type { EstimateInput as CalculatorInput, EstimateOutput as CalculatorOutput } from '@/lib/calc-v2/types';
 import { formatWon } from '@/lib/format';
 import { encodeToUrl } from '@/lib/url-params';
+import { withShareUtm } from '@/lib/share-utm';
 
 interface KakaoShareProps {
   input: CalculatorInput;
@@ -16,22 +17,24 @@ export default function KakaoShare({ input, output }: KakaoShareProps) {
     const description = '얼마드나에서 확인 — 회원가입 없이 무료';
 
     // 카카오 SDK가 로드되어 있으면 카카오 공유, 아니면 클립보드 복사
+    // 2026-12-25: 보내는 주소에 출처 표시(utm, lib/share-utm.ts) — 홈 계산기라 campaign=home
     if (typeof window !== 'undefined' && (window as any).Kakao?.Share) {
+      const link = withShareUtm(url, 'kakao', 'home');
       (window as any).Kakao.Share.sendDefault({
         objectType: 'feed',
         content: {
           title,
           description,
           imageUrl: `${window.location.origin}/og-image.png`,
-          link: { mobileWebUrl: url, webUrl: url },
+          link: { mobileWebUrl: link, webUrl: link },
         },
         buttons: [
-          { title: '견적 확인하기', link: { mobileWebUrl: url, webUrl: url } },
+          { title: '견적 확인하기', link: { mobileWebUrl: link, webUrl: link } },
         ],
       });
     } else {
       // 폴백: 클립보드 복사
-      navigator.clipboard.writeText(url).then(() => {
+      navigator.clipboard.writeText(withShareUtm(url, 'copy', 'home')).then(() => {
         alert('링크가 복사되었어요. 카카오톡에 붙여넣기 해주세요!');
       });
     }

@@ -23,6 +23,7 @@
 
 'use client';
 
+import { withShareUtm } from '@/lib/share-utm';
 import { useEffect, useState, type ReactNode } from 'react';
 import Card from '@/components/v1/Card';
 import Collapsible from '@/components/v1/Collapsible';
@@ -122,14 +123,14 @@ export default function ResultPanel({
     const nav = navigator as Navigator & { share?: (data: ShareData) => Promise<void> };
     if (nav.share) {
       try {
-        await nav.share({ title: '얼마드나 바닥재 계산 결과', url });
+        await nav.share({ title: '얼마드나 바닥재 계산 결과', url: withShareUtm(url, 'webshare', 'calc') }); // 2026-12-25 출처 표시(utm)
         return;
       } catch (e) {
         if (e instanceof DOMException && e.name === 'AbortError') return;
       }
     }
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(withShareUtm(url, 'copy', 'calc'));
       showToast(setToast, '링크를 복사했어요');
     } catch {
       showToast(setToast, '복사에 실패했어요');

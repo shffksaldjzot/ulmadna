@@ -3,6 +3,8 @@
 //
 //   node scripts/behavior-report.mjs            (최근 7일)
 //   node scripts/behavior-report.mjs 28         (최근 28일)
+//   node scripts/behavior-report.mjs 28 --with-bots  (봇 지문을 빼지 않은 원래 숫자)
+//   2026-12-25: 기본은 봇 지문 제외 — 정의는 blog_pipeline/src/ga-bot-fingerprints.json 한 곳(ga.mjs 가 읽음)
 //
 // 표 1) 글별 "가장 오래 머문 구역" 상위        — 이벤트 section_dwell(page_type=blog)
 // 표 2) 홈 견적 계산기 "많이 켜고 끈 항목" 상위 — 이벤트 calc_adjust(process=home)
@@ -18,9 +20,12 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 // 기본 위치: 저장소 옆 blog_pipeline (다른 곳이면 GA_HELPER 환경변수로 경로를 준다)
 const helper = process.env.GA_HELPER || path.resolve(here, '..', '..', 'blog_pipeline', 'src', 'ga.mjs');
-const { getAccessToken, gaRunReport, GA_PROPERTY_ID } = await import(pathToFileURL(helper).href);
+const { getAccessToken, gaRunReport, GA_PROPERTY_ID, setBotExclusion, botExclusionLine } = await import(pathToFileURL(helper).href);
 
-const days = Number(process.argv[2]) || 7;
+const WITH_BOTS = process.argv.includes('--with-bots');
+// 예전 ga.mjs(봇 제외 기능이 없을 때)에서도 돌아가게, 있을 때만 부른다
+if (typeof setBotExclusion === 'function') setBotExclusion(!WITH_BOTS);
+const days = Number(process.argv.slice(2).find((a) => !a.startsWith('--'))) || 7;
 const range = [{ startDate: `${days}daysAgo`, endDate: 'today' }];
 const tok = await getAccessToken();
 
@@ -74,6 +79,7 @@ const table = (head, rows) => {
   for (const r of rows) console.log('  ' + r.map((c, i) => pad(String(c).slice(0, 40), widths[i])).join(' │ '));
 };
 
+console.log(typeof botExclusionLine === 'function' ? botExclusionLine() : '봇 지문 제외 안 함(ga.mjs 에 기능 없음)');
 console.log(`\n얼마드나 행동 측정 — 최근 ${days}일\n`);
 
 // ── 표 1) 글별 가장 오래 머문 구역 ──

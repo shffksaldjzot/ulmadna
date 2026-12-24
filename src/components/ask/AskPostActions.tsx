@@ -12,6 +12,7 @@ import { useEffect, useState } from 'react';
 import { showAskToast } from './AskToast';
 import { isSaved, toggleSaved } from './saved';
 import { IcBookmark, IcShare } from './icons';
+import { withShareUtm } from '@/lib/share-utm';
 
 export default function AskPostActions({ postId, slug, title }: { postId: number; slug: string; title: string }) {
   const [saved, setSaved] = useState(false);
@@ -32,10 +33,10 @@ export default function AskPostActions({ postId, slug, title }: { postId: number
     const url = window.location.href;
     try {
       if (navigator.share) {
-        await navigator.share({ title, url });
+        await navigator.share({ title, url: withShareUtm(url, 'webshare', 'ask') }); // 2026-12-25 출처 표시(utm)
         return;
       }
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(withShareUtm(url, 'copy', 'ask'));
       showAskToast('링크를 복사했어요');
     } catch {
       /* 공유 창을 닫은 경우 등 — 아무것도 안 함 */
