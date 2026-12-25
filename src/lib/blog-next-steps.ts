@@ -40,12 +40,24 @@ export const NEXT_PATHS: Record<string, { title: string; steps: PathStep[] }> = 
       { label: "하자·AS", href: "/blog/interior-defect-as-guide" },
     ],
   },
+  // 잔금·하자 길잡이(2026-12-25) — 대금을 나눠 내고, 잔금 전에 점검하고, 남은 잔금으로 버티고, 하자보수를 요청하는 순서
+  defect: {
+    title: "잔금·하자 길잡이",
+    steps: [
+      { label: "중도금·잔금", href: "/blog/interior-payment-process-guide" },
+      { label: "준공 점검", href: "/blog/final-inspection-checklist" },
+      { label: "잔금 10%", href: "/blog/interior-delay-defect-final-payment-10-percent" },
+      { label: "하자보수", href: "/blog/interior-defect-as-guide" },
+    ],
+  },
 };
 
 /** 끼울 부품 */
 export type NextPart =
   | { kind: "budget" } // 공정별 예산 칸(홈 계산기 엔진)
-  | { kind: "ask" } // 내 공정 순서 물어보기 한 줄
+  // 물어보기 한 줄 — 기본은 "내 공정 순서 물어보기"(반셀프 글). 하자 글은 글자·말머리·측정 이름만 바꿔 쓴다(2026-12-25)
+  | { kind: "ask"; label?: string; place?: string; cat?: string }
+  | { kind: "report" } // 견적서 올려서 공정별 비교 한 줄(물어보기 견적서 비교, 2026-12-25)
   | { kind: "sise"; slugs: string[] } // 실제 견적 비교 카드(/sise 카드와 같은 모양)
   | { kind: "save" } // 저장 · 카톡 보내기(내려받기 단추 옆)
   | { kind: "path"; path: string } // 길잡이 띠
@@ -55,8 +67,9 @@ export type NextPart =
  * 자리
  *  - { guide: n }: 첫 금액 표가 끝난 뒤 처음 나오는 소제목(h2/h3) 바로 앞. 단 소제목(h2)이 n개 이상 지난 곳에서만 찾는다
  *    (글 중간 컨설팅 배너·실제 견적 분포 상자가 있는 첫 소제목 단락과 붙지 않게). 스포일러 상자 안은 건너뛴다.
+ *  - { spot: n }: { guide: n } 과 같고, 그 뒤에 표가 없는 글이면 소제목(h2) n+1개가 끝난 곳(다음 h2 바로 앞)(2026-12-25)
  */
-export type NextAt = string | { dl: number } | { guide: number } | "end";
+export type NextAt = string | { dl: number } | { guide: number } | { spot: number } | "end";
 
 export interface NextPlacement {
   at: NextAt;
@@ -110,6 +123,13 @@ export interface CalcGuide {
   icon: "calc" | "chart";
   /** 측정용 짧은 이름(wallpaper · flooring · tile · mortar · home · sise_window …) */
   to: string;
+}
+
+/** 실제 견적 비교 페이지 한 줄 상자(길잡이 상자와 같은 글자) — 공개 안 된 페이지면 null */
+export function siseGuide(slug: string, label: string, sisePage: (slug: string) => number | null): CalcGuide | null {
+  const n = sisePage(slug);
+  if (!n) return null;
+  return { line: `${label} 실제 견적서 ${n.toLocaleString("ko-KR")}건`, href: `/sise/${slug}`, cta: "비교하기", icon: "chart", to: `sise_${slug}` };
 }
 
 /**
@@ -187,8 +207,8 @@ export function guideFor(post: GuidePostInfo, sisePage: (slug: string) => number
   const hay = `${post.slug} ${post.title} ${post.tags.join(" ")}`;
   for (const g of SISE_GUIDES) {
     if (!g.words.some((w) => hay.includes(w))) continue;
-    const n = sisePage(g.slug);
-    if (n) return { line: `${g.label} 실제 견적서 ${n.toLocaleString("ko-KR")}건`, href: `/sise/${g.slug}`, cta: "비교하기", icon: "chart", to: `sise_${g.slug}` };
+    const box = siseGuide(g.slug, g.label, sisePage);
+    if (box) return box;
   }
   // 집 전체·평당·올수리 글과 맞는 공정 계산기가 없는 글은 모두 홈 견적 계산기(평형만 고르면 공정별 예산)
   return HOME_GUIDE;
@@ -201,6 +221,193 @@ export function guideFor(post: GuidePostInfo, sisePage: (slug: string) => number
 export function guidePlacements(post: GuidePostInfo, nearBanner: boolean, sisePage: (slug: string) => number | null): NextPlacement[] {
   if (!GUIDE_SLUGS.includes(post.slug) || NEXT_STEPS[post.slug]) return [];
   return [{ at: { guide: nearBanner ? 2 : 1 }, part: { kind: "guide", guide: guideFor(post, sisePage) } }];
+}
+
+// ──────────────────────────────────────────────
+// 비용 글·하자 글로 넓히기(2026-12-25) — 글마다 적지 않고 제목 규칙으로 붙인다.
+//   - NEXT_STEPS 에 적힌 글·계산기 길잡이 상자(GUIDE_SLUGS) 글은 건너뛴다(본문 안 다음 걸음이 이미 하나 있다).
+//   - 비용 글: 아래 COST_RULES 중 처음 맞는 규칙 하나만(글 하나에 본문 안 다음 행동은 하나).
+//     계산기 줄은 만들지 않는다 — 계산기가 붙은 글은 목차 아래·글 끝에 계산기 카드가 이미 있다.
+//   - 하자 글: 증상·하자 글은 본문에 "하자 사진 올려 물어보기"(말머리 하자·AS), 잔금·하자 순서 글은 글 끝에 잔금·하자 길잡이 띠.
+//   - 맞는 규칙이 없는 글에는 아무것도 붙이지 않는다.
+//   - 자리: 첫 금액 표 아래 다음 소제목 앞({ spot }), 표가 없으면 둘째 소제목 단락 끝. 컨설팅 배너 글은 한 단락 더 뒤.
+//   - 넓히는 법: 규칙의 낱말을 고치거나 규칙을 한 줄 더한다. 결과 목록은 시험(blog-next-steps.test.ts)이 확인한다.
+// ──────────────────────────────────────────────
+
+/** 비용 글 규칙이 붙이는 것 */
+export type CostNext =
+  | { kind: "sise_row"; slug: string; label: string } // 실제 견적 비교 한 줄(길잡이 상자 모양)
+  | { kind: "sise_cards"; slugs: string[] } // 실제 견적 비교 카드
+  | { kind: "budget" } // 공정별 예산 칸
+  | { kind: "report" }; // 견적서 올려서 공정별 비교
+
+export interface TopicRule {
+  /** 규칙 이름(시험·보고용) */
+  id: string;
+  /** 제목에 모두 맞아야 하는 낱말 묶음(묶음마다 하나 이상) */
+  all: RegExp[];
+  /** 제목에 있으면 뺀다 */
+  not?: RegExp;
+}
+
+export interface CostRule extends TopicRule {
+  next: CostNext;
+}
+
+/** 비용 글 규칙 — 위에서부터 처음 맞는 것 하나 */
+export const COST_RULES: CostRule[] = [
+  {
+    // 욕실 리모델링·덧방·철거 비용 → 욕실 실제 견적 비교 카드(30평대·20평대)
+    id: "bath_sise",
+    all: [/(욕실|화장실).*(리모델링|덧방|철거|건식|습식|공사|시공 과정|실제 견적)|욕조 철거/],
+    not: /수전|환풍기|히터|누전|선반|줄눈|젠다이|미러|깨짐|후회|청소|부분 인테리어/,
+    next: { kind: "sise_cards", slugs: ["bathroom-30py", "bathroom-20py"] },
+  },
+  {
+    // 샷시 전체·부분 교체, 브랜드·창 종류 비교 → 샷시 실제 견적 비교 한 줄
+    id: "window_sise",
+    all: [/샷시|창호|이중창|시스템창/, /교체|비용|가격|비교|만원|만 원/],
+    not: /방충망|필름|레일|롤러|유리|실측|동의|기간|창호 단열|방음창|차열|수명|도배/,
+    next: { kind: "sise_row", slug: "window", label: "샷시" },
+  },
+  {
+    // 시스템 에어컨 설치비·종류 비교 → 시스템 에어컨 실제 견적 비교 한 줄
+    id: "aircon_sise",
+    all: [/시스템 ?에어컨/, /비용|설치|가격|차이/],
+    not: /전기요금|청소|후회/,
+    next: { kind: "sise_row", slug: "system-aircon", label: "시스템 에어컨" },
+  },
+  {
+    // 예산으로 어디까지 되나·예산 배분·부분 인테리어 조합 → 공정별 예산 칸
+    id: "budget",
+    all: [/인테리어/, /예산|천만원(으로|이면)|어디까지|부분 인테리어/],
+    not: /^셀프|안내문|추가금|대출|예산별/,
+    next: { kind: "budget" },
+  },
+  {
+    // 견적서를 손에 쥔 사람이 읽는 글(견적서 보는 법·견적 비교·추가금·부가세·주간 실제 견적) → 견적서 올려서 공정별 비교
+    id: "report",
+    all: [
+      /견적|인테리어|공사/,
+      /견적서 (보는|읽는)|견적서 —|견적서 받고|견적서 줄|인테리어 견적 비교|견적 항목|정액 견적|추가 ?비용|추가금|저가 함정|견적 사이트|헤베당|실제 견적 \d+건 비교|부가세/,
+    ],
+    not: /커튼|블라인드|쉐이드|롤스크린|결함|지연/,
+    next: { kind: "report" },
+  },
+  {
+    // 평형별 집 전체(올수리) 비용 글 → 올수리 실제 견적 비교 카드(30평대·20평대)
+    id: "full_sise",
+    all: [/인테리어|리모델링|올수리|턴키/, /\d+평|\d+타입|평당|평형별/, /비용|가격|견적|만원|만 원|\d+억/],
+    not: /구옥|빌라|단독|부분 인테리어|살면서|거주|보관이사|대출|필름|도배|장판|타일|욕실|주방|전기|샷시|커튼|가구|목공|차음|소음|난방|단열|순서|컨설팅|돈 아끼면|줄이는|후회/,
+    next: { kind: "sise_cards", slugs: ["full-remodel-30py", "full-remodel-20py"] },
+  },
+];
+
+/** 하자 글 — 증상·하자 판별 글(본문에 하자 사진 물어보기) */
+export const DEFECT_ASK_RULE: TopicRule = {
+  id: "defect_ask",
+  all: [/하자|들뜸|들뜨|백화|AS 기준/],
+  not: /리스크|하자 책임|하자담보|하자 총정리/,
+};
+
+/** 하자 글 — 잔금·하자 순서 글(글 끝 잔금·하자 길잡이 띠). 길에 든 글은 규칙과 상관없이 붙는다 */
+export const DEFECT_PATH_RULE: TopicRule = {
+  id: "defect_path",
+  all: [/잔금|중도금|공사 지연|돈 주는 순서/],
+};
+
+/** 하자 사진 물어보기 한 줄 */
+export const DEFECT_ASK_PART: NextPart = { kind: "ask", label: "하자 사진 올려 물어보기", place: "ask_defect", cat: "defect" };
+
+export function matchRule(rule: TopicRule, title: string): boolean {
+  return rule.all.every((re) => re.test(title)) && !(rule.not && rule.not.test(title));
+}
+
+/** 보고·시험용 글 갈래(제목 기준) — 하자 글이 먼저, 그다음 비용 글, 둘 다 아니면 null */
+export const DEFECT_GROUP_RE = /하자|들뜸|들뜨|백화|AS|잔금|중도금|준공 (검수|점검|전)|분쟁|지연|환불|누수 책임|누수탐지|원상복구|누가 내나|피해|사기 수법/;
+export const COST_GROUP_RE = /비용|가격|단가|견적|얼마|금액|\d+만 ?원|만원|시세/;
+export function topicGroupOf(title: string): "defect" | "cost" | null {
+  if (DEFECT_GROUP_RE.test(title)) return "defect";
+  if (COST_GROUP_RE.test(title)) return "cost";
+  return null;
+}
+
+/** 이 글에 붙는 규칙 이름들(보고·시험용) */
+export function topicRulesOf(post: GuidePostInfo): string[] {
+  if (NEXT_STEPS[post.slug] || GUIDE_SLUGS.includes(post.slug)) return [];
+  const out: string[] = [];
+  // 본문 안 다음 걸음은 하나 — 하자 판별 글이면 하자 사진 물어보기가 먼저, 아니면 비용 글 규칙
+  if (matchRule(DEFECT_ASK_RULE, post.title)) out.push(DEFECT_ASK_RULE.id);
+  else {
+    const cost = COST_RULES.find((r) => matchRule(r, post.title));
+    if (cost) out.push(cost.id);
+  }
+  const onPath = NEXT_PATHS.defect.steps.some((s) => s.href === `/blog/${post.slug}`);
+  if (onPath || matchRule(DEFECT_PATH_RULE, post.title)) out.push(DEFECT_PATH_RULE.id);
+  return out;
+}
+
+/**
+ * 비용 글·하자 글 규칙으로 놓을 부품(없으면 빈 배열).
+ * @param nearBanner 첫 소제목 단락에 컨설팅 배너나 실제 견적 분포 상자가 들어가는 글이면 true
+ * @param sisePage 공개된 실제 견적 비교 페이지의 건수(없으면 null)
+ */
+export function topicPlacements(post: GuidePostInfo, nearBanner: boolean, sisePage: (slug: string) => number | null): NextPlacement[] {
+  const ids = topicRulesOf(post);
+  const at: NextAt = { spot: nearBanner ? 2 : 1 };
+  const out: NextPlacement[] = [];
+  for (const id of ids) {
+    const cost = COST_RULES.find((r) => r.id === id);
+    if (cost) {
+      const n = cost.next;
+      if (n.kind === "sise_row") {
+        const g = siseGuide(n.slug, n.label, sisePage);
+        if (g) out.push({ at, part: { kind: "guide", guide: g } });
+      } else if (n.kind === "sise_cards") {
+        const slugs = n.slugs.filter((s) => sisePage(s));
+        if (slugs.length) out.push({ at, part: { kind: "sise", slugs } });
+      } else if (n.kind === "budget") {
+        out.push({ at, part: { kind: "budget" } });
+      } else {
+        out.push({ at, part: { kind: "report" } });
+      }
+    } else if (id === DEFECT_ASK_RULE.id) {
+      out.push({ at, part: DEFECT_ASK_PART });
+    } else if (id === DEFECT_PATH_RULE.id) {
+      out.push({ at: "end", part: { kind: "path", path: "defect" } });
+    }
+  }
+  return out;
+}
+
+/**
+ * { spot: n } 자리 — 길잡이 상자 자리(findGuideSpot)를 먼저 찾고, 없으면(그 뒤에 표가 없는 글)
+ * 소제목(h2) n+1개가 끝난 곳 = n+2번째 h2 바로 앞(스포일러 밖). 본문 중간 관련 글 상자가 바로 앞에 붙어 있으면 그 앞.
+ * 그래도 없으면 -1(부품이 조용히 빠진다).
+ */
+export function findSpot(html: string, minH2: number): number {
+  const k = findGuideSpot(html, minH2);
+  if (k >= 0) return k;
+  let from = 0;
+  let seen = 0;
+  for (;;) {
+    const pos = html.indexOf("<h2", from);
+    if (pos < 0) return -1;
+    from = pos + 3;
+    if (!outsideSpoiler(html.slice(0, pos))) continue;
+    seen++;
+    if (seen < minH2 + 2) continue;
+    return beforeInlineRelated(html, pos);
+  }
+}
+
+/** 자리 바로 앞에 본문 중간 관련 글 상자가 붙어 있으면 그 상자 앞으로 */
+function beforeInlineRelated(html: string, pos: number): number {
+  const rel = html.lastIndexOf('<aside class="blog-inline-related">', pos);
+  if (rel >= 0 && html.slice(rel, pos).includes("</aside>") && !/<(p|h\d|div|ul|ol|table)[ >]/.test(html.slice(html.indexOf("</aside>", rel), pos))) {
+    return rel;
+  }
+  return pos;
 }
 
 /** 스포일러 상자 밖인가(열린 수 = 닫힌 수) */
@@ -257,8 +464,8 @@ export function markSlots(html: string, placements: NextPlacement[]): string {
   placements.forEach((pl, i) => {
     const at = pl.at;
     if (at === "end") return;
-    if (typeof at === "object" && "guide" in at) {
-      const k = findGuideSpot(out, at.guide);
+    if (typeof at === "object" && ("guide" in at || "spot" in at)) {
+      const k = "guide" in at ? findGuideSpot(out, at.guide) : findSpot(out, at.spot);
       if (k < 0) return;
       out = out.slice(0, k) + slotMark(i) + out.slice(k);
       return;

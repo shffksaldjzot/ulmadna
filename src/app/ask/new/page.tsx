@@ -11,14 +11,16 @@ import AskShell from '@/components/ask/AskShell';
 import AskNewForm from '@/components/ask/AskNewForm';
 import { blogPostRef } from '@/lib/ask/blogref';
 import { statsConsentOn } from '@/lib/ask/report/consent';
+// ?cat=말머리 — 글에서 말머리를 미리 골라 들어온다(하자 글 → 하자·AS, 2026-12-25). 목록에 없는 값은 무시
+import { normalizeCategory } from '@/lib/ask/constants';
 
 export const metadata: Metadata = {
   title: '질문하기 — 얼마드나 물어보기',
   robots: { index: false, follow: false },
 };
 
-export default async function AskNewPage({ searchParams }: { searchParams: Promise<{ from?: string; report?: string }> }) {
-  const { from, report } = await searchParams;
+export default async function AskNewPage({ searchParams }: { searchParams: Promise<{ from?: string; report?: string; cat?: string }> }) {
+  const { from, report, cat } = await searchParams;
   // ?report=1 — 내 견적서 비교(2026-12-22, 실제 견적 비교 페이지에서 들어옴)
   if (report === '1') {
     return (
@@ -32,7 +34,7 @@ export default async function AskNewPage({ searchParams }: { searchParams: Promi
   const blog = blogPostRef(safe);
   return (
     <AskShell>
-      <AskNewForm fromSlug={blog?.slug ?? null} fromTitle={blog?.title ?? null} consent={statsConsentOn()} />
+      <AskNewForm fromSlug={blog?.slug ?? null} fromTitle={blog?.title ?? null} initialCategory={normalizeCategory(cat)} consent={statsConsentOn()} />
     </AskShell>
   );
 }

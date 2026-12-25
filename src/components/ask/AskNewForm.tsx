@@ -47,18 +47,21 @@ export default function AskNewForm({
   fromTitle,
   report = false,
   consent = false,
+  initialCategory = null,
 }: {
   fromSlug: string | null;
   fromTitle: string | null;
   report?: boolean;
   consent?: boolean;
+  /** 글에서 미리 고른 말머리(?cat=, 2026-12-25). 바꿀 수 있다 */
+  initialCategory?: AskCategory | null;
 }) {
   const router = useRouter();
   const { status } = useSession();
   const [ready, setReady] = useState(false); // 로그인·닉네임 확인 끝났는지
 
   // 말머리(필수) — 처음엔 비어 있고, 안 고르면 올리기 단추가 잠긴다(견적서 비교는 처음부터 "견적서 봐주세요")
-  const [category, setCategory] = useState<AskCategory | null>(report ? 'estimate' : null);
+  const [category, setCategory] = useState<AskCategory | null>(report ? 'estimate' : initialCategory);
   // 견적서 비교: 공사 범위와 통계 동의
   const [scope, setScope] = useState<'full' | 'partial' | null>(null);
   const [statsOk, setStatsOk] = useState(STATS_CONSENT_DEFAULT);
@@ -86,7 +89,8 @@ export default function AskNewForm({
   const noQuota = quotaLocked(quota); // 전체 마감이거나 내 몫(하루 1개)을 다 썼으면 잠금
 
   // 이 화면 주소(로그인·닉네임 화면에서 돌아올 곳)
-  const selfUrl = report ? '/ask/new?report=1' : `/ask/new${fromSlug ? `?from=${encodeURIComponent(fromSlug)}` : ''}`;
+  const selfQs = [fromSlug ? `from=${encodeURIComponent(fromSlug)}` : '', initialCategory ? `cat=${initialCategory}` : ''].filter(Boolean).join('&');
+  const selfUrl = report ? '/ask/new?report=1' : `/ask/new${selfQs ? `?${selfQs}` : ''}`;
 
   // ── 1·2) 로그인·닉네임 확인 ──
   useEffect(() => {

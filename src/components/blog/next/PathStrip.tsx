@@ -14,7 +14,11 @@ export default function PathStrip({ path, slug }: { path: string; slug: string }
         <NxIcon name="route" size={18} />
         <span>{def.title}</span>
       </div>
-      <ol className="nx-steps">
+      {/* 걸음 수만큼 칸을 나눈다(기본 css 는 6칸 — 반셀프 길). 이은 선 끝 = 첫·끝 칸 가운데 */}
+      <ol
+        className="nx-steps"
+        style={def.steps.length === 6 ? undefined : ({ gridTemplateColumns: `repeat(${def.steps.length},1fr)`, "--nx-edge": `${50 / def.steps.length}%` } as React.CSSProperties)}
+      >
         {def.steps.map((s, i) => {
           const state = i === cur ? "cur" : i === cur + 1 ? "next" : i < cur ? "done" : "";
           const inner = (

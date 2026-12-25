@@ -159,3 +159,151 @@ describe('길잡이 상자 자리(findGuideSpot)', () => {
     expect(pieces.some((p) => 'slot' in p && p.dl === undefined)).toBe(true);
   });
 });
+
+// ── 비용 글·하자 글로 넓히기(2026-12-25) ──
+import {
+  COST_RULES,
+  DEFECT_ASK_PART,
+  findSpot,
+  topicGroupOf,
+  topicPlacements,
+  topicRulesOf,
+} from './blog-next-steps';
+import { getAllPostMeta, getPost } from './blog';
+
+const titleOf = (slug: string) => {
+  const raw = fs.readFileSync(path.join(BLOG, `${slug}.md`), 'utf8');
+  return String(matter(raw).data.title ?? slug);
+};
+const real = (slug: string) => ({ slug, title: titleOf(slug), tags: [], calculator: [] });
+
+describe('비용 글·하자 글 규칙(실제 글 제목)', () => {
+  const cases: [string, string[]][] = [
+    ['bathroom-remodel-cost', ['bath_sise']],
+    ['dry-vs-wet-bathroom-remodel-cost', ['bath_sise']],
+    ['double-window-vs-system-window', ['window_sise']],
+    ['partial-window-replacement-cost', ['window_sise']],
+    ['system-aircon-cost', ['aircon_sise']],
+    ['budget-4000-interior', ['budget']],
+    ['interior-budget-allocation-strategy', ['budget']],
+    ['partial-interior-cost', ['budget']],
+    ['reading-estimates', ['report']],
+    ['interior-additional-cost', ['report']],
+    ['real-estimate-electrical-2026-09-w3', ['report']],
+    ['apartment-interior-cost-2026', ['full_sise']],
+    ['59-type-interior-cost', ['full_sise']],
+    ['price-per-pyeong-by-size', ['full_sise']],
+    ['wallpaper-defect-repair-cost', ['defect_ask']],
+    ['tile-defect-hollow-efflorescence-causes-cost', ['defect_ask']],
+    ['interior-defect-as-guide', ['defect_ask', 'defect_path']],
+    ['final-inspection-checklist', ['defect_ask', 'defect_path']],
+    ['interior-payment-process-guide', ['defect_path']],
+    ['movein-schedule-delay-buffer-cost', ['defect_path']],
+  ];
+  for (const [slug, ids] of cases) it(slug, () => expect(topicRulesOf(real(slug))).toEqual(ids));
+
+  it('맞는 다음 걸음이 없는 글에는 안 붙는다', () => {
+    for (const slug of [
+      'toilet-clog-repair-vs-replacement-cost', // 소액 단일 수리
+      'custom-vs-readymade-curtain-cost', // 커튼 — 견적서 비교와 무관
+      'roman-blind-vs-roller-blind-cost',
+      'front-door-gasket',
+      'tenant-wallpaper-jangpan-negotiation-tips', // 임대차 분쟁(공사 하자 아님)
+      'leak-responsibility-guide',
+      'interior-consulting-when-you-need-it', // 컨설팅 기둥 글(배너와 겹침)
+      'interior-consulting-cost-what-you-get',
+      'carpentry-cost',
+      'paint-vs-wallpaper-cost', // 제목의 "하자"가 증상이 아님
+      'winter-window-insulation-film-cost',
+      'heating-bill-saving-cost',
+    ]) expect(topicRulesOf(real(slug)), slug).toEqual([]);
+  });
+  it('이미 다음 걸음·길잡이 상자가 있는 글은 건너뛴다', () => {
+    for (const slug of ['banself-interior-construction-order', 'interior-estimate-baseline', ...GUIDE_SLUGS])
+      expect(topicRulesOf(real(slug)), slug).toEqual([]);
+  });
+  it('비용 글은 본문 안 다음 걸음 하나(하자 판별 글이면 하자 물어보기가 먼저)', () => {
+    for (const p of getAllPostMeta()) {
+      const ids = topicRulesOf(p);
+      const inBody = ids.filter((id) => id !== 'defect_path');
+      expect(inBody.length, p.slug).toBeLessThanOrEqual(1);
+    }
+  });
+  it('글 갈래(제목)', () => {
+    expect(topicGroupOf('도배 하자 보수 비용')).toBe('defect');
+    expect(topicGroupOf('욕실 리모델링 비용')).toBe('cost');
+    expect(topicGroupOf('줄눈 색상 추천')).toBeNull();
+  });
+});
+
+describe('비용 글·하자 글 부품', () => {
+  it('견적 비교는 공개된 페이지만, 한 줄 글자는 길잡이 상자와 같다', () => {
+    const w = topicPlacements(real('double-window-vs-system-window'), false, siseN);
+    expect(w).toHaveLength(1);
+    expect(w[0].at).toEqual({ spot: 1 });
+    const g = w[0].part.kind === 'guide' ? w[0].part.guide : null;
+    expect(g?.href).toBe('/sise/window');
+    expect(g?.line).toMatch(/^샷시 실제 견적서 [\d,]+건$/);
+    expect(topicPlacements(real('double-window-vs-system-window'), false, () => null)).toEqual([]);
+    const b = topicPlacements(real('bathroom-remodel-cost'), true, siseN);
+    expect(b[0]).toEqual({ at: { spot: 2 }, part: { kind: 'sise', slugs: ['bathroom-30py', 'bathroom-20py'] } });
+  });
+  it('하자 글: 본문 하자 사진 물어보기 + 글 끝 잔금·하자 길잡이', () => {
+    const pl = topicPlacements(real('interior-defect-as-guide'), true, siseN);
+    expect(pl.map((p) => p.part)).toEqual([DEFECT_ASK_PART, { kind: 'path', path: 'defect' }]);
+    expect(pl[1].at).toBe('end');
+  });
+  it('규칙이 쓰는 실제 견적 비교 페이지가 모두 공개돼 있다', () => {
+    const pub = publishedPages().map((p) => p.slug);
+    for (const r of COST_RULES) {
+      if (r.next.kind === 'sise_row') expect(pub).toContain(r.next.slug);
+      if (r.next.kind === 'sise_cards') for (const s of r.next.slugs) expect(pub).toContain(s);
+    }
+  });
+  it('잔금·하자 길잡이 걸음은 4개이고 하자보수 글로 끝난다', () => {
+    expect(NEXT_PATHS.defect.steps).toHaveLength(4);
+    expect(NEXT_PATHS.defect.steps.at(-1)?.href).toBe('/blog/interior-defect-as-guide');
+  });
+  it('화면 글자에 금지 낱말이 없다', () => {
+    const bad = /도토리스튜디오|셀인|독점|정확한 견적|업계 최대|실거래가|고급|일반형|프리미엄|보급형|참고용|책임지지/;
+    const texts = [
+      DEFECT_ASK_PART.kind === 'ask' ? DEFECT_ASK_PART.label ?? '' : '',
+      NEXT_PATHS.defect.title,
+      ...NEXT_PATHS.defect.steps.map((s) => s.label),
+      '견적서 올려서 공정별 비교',
+      ...COST_RULES.flatMap((r) => (r.next.kind === 'sise_row' ? [r.next.label] : [])),
+    ];
+    for (const t of texts) expect(t).not.toMatch(bad);
+  });
+});
+
+describe('자리(findSpot) — 표가 없으면 소제목 단락 끝', () => {
+  const T = '<div class="blog-table-wrap"><table><tr><td>1</td></tr></table></div>';
+  it('표가 있으면 길잡이 상자 자리와 같다', () => {
+    const html = `<h2>1</h2><p>b</p>${T}<p>c</p><h2>2</h2><h2>3</h2>`;
+    expect(findSpot(html, 1)).toBe(findGuideSpot(html, 1));
+  });
+  it('표가 없으면 n+2번째 소제목 바로 앞(스포일러 안 소제목은 안 센다)', () => {
+    const html = `<p>a</p><h2>1</h2><p>b</p><div class="blog-spoiler"><h2>s</h2></div><label>x</label></div><h2>2</h2><p>c</p><h2>3</h2><p>d</p>`;
+    expect(html.slice(findSpot(html, 1)).startsWith('<h2>3</h2>')).toBe(true);
+    expect(findSpot(html, 2)).toBe(-1);
+  });
+});
+
+describe('규칙이 붙는 실제 글마다 본문 자리를 찾는다(조용히 빠지는 글 없음)', () => {
+  it('전체 글', async () => {
+    const missing: string[] = [];
+    for (const meta of getAllPostMeta()) {
+      const p = await getPost(meta.slug);
+      if (!p) continue;
+      for (const nearBanner of [false, true]) {
+        const pl = topicPlacements(p, nearBanner, siseN);
+        const marked = markSlots(p.html, pl);
+        pl.forEach((x, i) => {
+          if (x.at !== 'end' && !marked.includes(slotMark(i))) missing.push(`${p.slug}${nearBanner ? '(배너)' : ''}`);
+        });
+      }
+    }
+    expect(missing).toEqual([]);
+  }, 120_000);
+});

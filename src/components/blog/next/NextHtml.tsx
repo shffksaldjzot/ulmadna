@@ -7,6 +7,7 @@ import NextSise from "./NextSise";
 import PathStrip from "./PathStrip";
 import SaveKakao from "./SaveKakao";
 import CalcGuideBox from "./CalcGuideBox";
+import NextReport from "./NextReport";
 
 export interface NextCtx {
   slug: string;
@@ -22,7 +23,9 @@ export function NextPart({ ctx, index, dl }: { ctx: NextCtx; index: number; dl?:
     case "budget":
       return ctx.budget ? <BudgetBox table={ctx.budget.table} basisN={ctx.budget.basisN} slug={ctx.slug} /> : null;
     case "ask":
-      return <NextAsk slug={ctx.slug} />;
+      return <NextAsk slug={ctx.slug} label={part.label} place={part.place} cat={part.cat} />;
+    case "report":
+      return <NextReport />;
     case "sise":
       return <NextSise slugs={part.slugs} />;
     case "path":

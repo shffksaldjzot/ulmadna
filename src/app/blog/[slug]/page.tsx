@@ -38,7 +38,8 @@ import SiseBlogBox from "@/components/sise/SiseBlogBox";
 import { SISE_BLOG_BOX } from "@/lib/sise/data";
 // 글 안 "다음 걸음"(예산 칸·물어보기·견적 비교·저장·길잡이) — 글 주소별 설정은 lib/blog-next-steps.ts (2026-12-22)
 // 계산기 길잡이 상자(조회 상위 비용 글, 2026-12-23) — 규칙은 같은 파일 guidePlacements
-import { nextStepsOf, markSlots, budgetTable, BUDGET_BASIS_N, guidePlacements } from "@/lib/blog-next-steps";
+// 비용 글·하자 글 규칙(견적 비교·예산 칸·견적서 비교·하자 사진 물어보기·잔금·하자 길잡이, 2026-12-25) — 같은 파일 topicPlacements
+import { nextStepsOf, markSlots, budgetTable, BUDGET_BASIS_N, guidePlacements, topicPlacements } from "@/lib/blog-next-steps";
 import { getPage, isPublished } from "@/lib/sise/data";
 // 구역별 머문 시간·내려받기 클릭 측정(화면엔 안 그림, 2026-12-23)
 import BlogBehavior from "@/components/blog/BlogBehavior";
@@ -210,9 +211,11 @@ export default async function BlogPost({
   // 계산기 길잡이 상자: 첫 소제목 단락에 컨설팅 배너(컨설팅 성격 글)나 실제 견적 분포 상자가 들어가는 글은
   // 둘째 소제목 단락부터 자리를 찾는다(배너와 상자 사이에 본문 한 구역 이상)
   const nearBanner = isConsultingPost(post) || !!SISE_BLOG_BOX[post.slug];
+  const sisePage = (s: string) => (isPublished(s) ? getPage(s)?.n ?? null : null);
   const nextPlacements = [
     ...nextStepsOf(post.slug),
-    ...guidePlacements(post, nearBanner, (s) => (isPublished(s) ? getPage(s)?.n ?? null : null)),
+    ...guidePlacements(post, nearBanner, sisePage),
+    ...topicPlacements(post, nearBanner, sisePage),
   ];
   const nextCtx: NextCtx | null =
     nextPlacements.length > 0
