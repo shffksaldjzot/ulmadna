@@ -39,7 +39,7 @@ import { SISE_BLOG_BOX } from "@/lib/sise/data";
 // 글 안 "다음 걸음"(예산 칸·물어보기·견적 비교·저장·길잡이) — 글 주소별 설정은 lib/blog-next-steps.ts (2026-12-22)
 // 계산기 길잡이 상자(조회 상위 비용 글, 2026-12-23) — 규칙은 같은 파일 guidePlacements
 // 비용 글·하자 글 규칙(견적 비교·예산 칸·견적서 비교·하자 사진 물어보기·잔금·하자 길잡이, 2026-12-25) — 같은 파일 topicPlacements
-import { nextStepsOf, markSlots, budgetTable, BUDGET_BASIS_N, guidePlacements, topicPlacements } from "@/lib/blog-next-steps";
+import { nextStepsOf, markSlots, budgetTable, BUDGET_BASIS_N, guidePlacements, topicPlacements, bodyHasAsk } from "@/lib/blog-next-steps";
 import { getPage, isPublished } from "@/lib/sise/data";
 // 구역별 머문 시간·내려받기 클릭 측정(화면엔 안 그림, 2026-12-23)
 import BlogBehavior from "@/components/blog/BlogBehavior";
@@ -239,6 +239,8 @@ export default async function BlogPost({
       ? insertInlineRelated(post.html, post.headings.length, inlinePick, primaryCat?.label ?? "")
       : post.html
   ), nextPlacements);
+  // 본문 안에 물어보기가 놓인 글이면 글 끝 물어보기 카드를 빼서 한 번만 권한다(2026-12-26)
+  const askInBody = bodyHasAsk(bodyHtml, nextPlacements);
   // 본문을 첫 소제목(h2) 뒤에서 둘로 나눈다 — 그 사이에 공정 스폰서 광고 자리(AD-P)를 끼운다.
   // 두 덩어리는 display:contents 로 감싸서, 나누기 전과 화면 배치가 똑같다(광고 자리가 비면 차이 없음).
   // 소제목이 없거나 전부 스포일러 상자 안이면 나누지 않는다(null).
@@ -456,8 +458,9 @@ export default async function BlogPost({
             <NationalHouseSlot place="blog-end" wide />
 
             {/* 본문 끝 — "이 글 보고 궁금한 게 있나요?" 물어보기 카드(이어서 볼 글 앞, 2026년 10월 03일)
-                누르면 이 글을 맥락으로 붙인 질문하기 화면(/ask/new?from=글주소)으로 간다 */}
-            <AskCta slug={post.slug} />
+                누르면 이 글을 맥락으로 붙인 질문하기 화면(/ask/new?from=글주소)으로 간다.
+                본문 안에 물어보기가 이미 있는 글은 그리지 않는다(카드에 딸린 휴대폰 떠 있는 단추도 함께, 2026-12-26) */}
+            {!askInBody && <AskCta slug={post.slug} />}
 
             {/* 본문(글 자체)이 끝나는 지점 — 스크롤이 여기 들어오면 "이어서 볼 만한 글"이 뜸 */}
             <ReadMoreAtEnd candidates={readMoreCandidates} calc={readMoreCalc} />

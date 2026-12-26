@@ -483,6 +483,16 @@ export function markSlots(html: string, placements: NextPlacement[]): string {
   return out;
 }
 
+/**
+ * 본문 안에 물어보기 다음 걸음이 실제로 놓였는가(2026-12-26).
+ *   놓였으면 글 끝 물어보기 카드(AskCta)를 그리지 않는다 — 같은 일을 두 번 권하지 않게.
+ *   설정만 있고 본문에서 자리를 못 찾아 빠진 글은 false 라서 글 끝 카드가 그대로 남는다(물어보기가 하나도 없는 글이 안 생긴다).
+ * @param marked markSlots 를 거친 본문 html
+ */
+export function bodyHasAsk(marked: string, placements: NextPlacement[]): boolean {
+  return placements.some((p, i) => p.part.kind === "ask" && marked.includes(slotMark(i)));
+}
+
 /** 한 덩어리 html 을 자리 표시에서 나눈 조각 — html 조각과 부품 번호가 번갈아 온다 */
 export type Piece = { html: string } | { slot: number; dl?: string };
 

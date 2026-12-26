@@ -307,3 +307,32 @@ describe('규칙이 붙는 실제 글마다 본문 자리를 찾는다(조용히
     expect(missing).toEqual([]);
   }, 120_000);
 });
+
+// ── 물어보기는 글 하나에 한 번(2026-12-26) ──
+import { bodyHasAsk, nextStepsOf } from './blog-next-steps';
+
+describe('본문 안 물어보기가 있는 글은 글 끝 물어보기 카드를 뺀다', () => {
+  const ask = [{ at: '<!--x-->', part: { kind: 'ask' as const } }];
+  it('본문에 놓였을 때만 true, 자리를 못 찾으면 false(글 끝 카드가 남는다)', () => {
+    expect(bodyHasAsk(markSlots('<p>a</p><!--x-->', ask), ask)).toBe(true);
+    expect(bodyHasAsk(markSlots('<p>a</p>', ask), ask)).toBe(false);
+    const budget = [{ at: '<!--x-->', part: { kind: 'budget' as const } }];
+    expect(bodyHasAsk(markSlots('<p>a</p><!--x-->', budget), budget)).toBe(false);
+    expect(bodyHasAsk('<p>a</p>', [])).toBe(false);
+  });
+  it('실제 글: 물어보기 설정이 있는 글과 카드가 빠지는 글이 똑같다', async () => {
+    const planned: string[] = [];
+    const removed: string[] = [];
+    for (const meta of getAllPostMeta()) {
+      const p = await getPost(meta.slug);
+      if (!p) continue;
+      const pl = [...nextStepsOf(p.slug), ...guidePlacements(p, false, siseN), ...topicPlacements(p, false, siseN)];
+      if (pl.some((x) => x.part.kind === 'ask')) planned.push(p.slug);
+      if (bodyHasAsk(markSlots(p.html, pl), pl)) removed.push(p.slug);
+    }
+    expect(removed).toEqual(planned);
+    for (const s of ['interior-defect-as-guide', 'banself-interior-construction-order', 'banself-finding-tradespeople']) expect(removed).toContain(s);
+    // 본문 물어보기가 없는 글은 카드가 그대로
+    for (const s of ['banself-payment-by-trade', 'toilet-replacement-cost', 'bathroom-remodel-cost']) expect(removed).not.toContain(s);
+  }, 120_000);
+});
