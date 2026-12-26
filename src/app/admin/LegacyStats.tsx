@@ -188,14 +188,7 @@ export default function LegacyStats() {
 
       {/* 퀵 링크 */}
       <h3 className="font-semibold text-gray-800 mb-3">관리 메뉴</h3>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="bg-white rounded-xl p-6 border border-gray-100">
-          <h3 className="font-semibold text-gray-800 mb-2">단가 관리</h3>
-          <p className="text-sm text-gray-400 mb-3">
-            {stats.processCount}개 공정, {stats.totalOptions}개 옵션의 단가를 확인합니다.
-          </p>
-          <a href="/admin/pricing" className="text-sm text-gold hover:text-brown transition-colors">관리하기 →</a>
-        </div>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="bg-white rounded-xl p-6 border border-gray-100">
           <h3 className="font-semibold text-gray-800 mb-2">배너 광고</h3>
           <p className="text-sm text-gray-400 mb-3">파트너 배너를 등록하고 노출을 관리합니다.</p>
