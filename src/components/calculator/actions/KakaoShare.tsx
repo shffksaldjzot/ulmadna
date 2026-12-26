@@ -25,7 +25,7 @@ export default function KakaoShare({ input, output }: KakaoShareProps) {
         content: {
           title,
           description,
-          imageUrl: `${window.location.origin}/og-image.png`,
+          imageUrl: `${window.location.origin}/opengraph-image.png`,
           link: { mobileWebUrl: link, webUrl: link },
         },
         buttons: [
