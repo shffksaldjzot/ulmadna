@@ -14,6 +14,8 @@ import type { AskListItem } from '@/lib/ask/constants';
 import { askHref, timeAgo } from '@/lib/ask/format';
 import AskCard from './AskCard';
 import AskAccountBox from './AskAccountBox';
+import AskDeleteButton from './AskDeleteButton';
+import { showAskToast } from './AskToast';
 import { readSaved, type SavedAsk } from './saved';
 import { isIdUser } from '@/lib/account/validate';
 
@@ -78,7 +80,19 @@ export default function AskMyClient() {
         ) : (
           <div className="list">
             {mine.map((it) => (
-              <AskCard key={it.id} item={it} hideNick extraTag={it.status === 'hidden' ? '숨김' : undefined} />
+              // 카드 전체가 링크라 휴지통은 카드 밖에 두고 오른쪽 위에 겹친다
+              <div key={it.id} className="q-own">
+                <AskCard item={it} hideNick extraTag={it.status === 'hidden' ? '숨김' : undefined} />
+                <AskDeleteButton
+                  postId={it.id}
+                  slug={it.slug}
+                  onDeleted={() => {
+                    setMine((list) => (list ?? []).filter((x) => x.id !== it.id));
+                    setSaved(readSaved());
+                    showAskToast('삭제했어요');
+                  }}
+                />
+              </div>
             ))}
           </div>
         )

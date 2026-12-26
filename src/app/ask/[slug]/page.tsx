@@ -235,7 +235,7 @@ export default async function AskPostPage({ params }: { params: Promise<{ slug: 
             {post.region && <span>{post.region}</span>}
             {post.trades.length > 0 && <span>{post.trades.join(' · ')}</span>}
           </div>
-          <AskPostActions postId={post.id} slug={post.slug} title={titleWithCategory(post.category, post.title)} />
+          <AskPostActions postId={post.id} slug={post.slug} title={titleWithCategory(post.category, post.title)} canDelete={isAuthor} />
         </article>
 
         {/* 내 견적서 비교 리포트 — 답변 위. 좌우 여백은 답변 상자와 같게 */}

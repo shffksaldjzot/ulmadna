@@ -8,7 +8,7 @@
 // ──────────────────────────────────────────────
 import { NextResponse } from 'next/server';
 import { currentUserId, fail } from '@/lib/ask/session';
-import { adminOrNull } from '@/lib/ask/server';
+import { adminOrNull, livePostOfAnswer } from '@/lib/ask/server';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,6 +27,8 @@ export async function POST(req: Request) {
   const answerId = Number(input.answerId);
   const kind = input.kind === 'helpful' || input.kind === 'wrong' ? input.kind : null;
   if (!Number.isSafeInteger(answerId) || answerId <= 0 || !kind) return fail(400, '잘못된 요청이에요');
+
+  if (!(await livePostOfAnswer(answerId))) return fail(404, '답변을 찾지 못했어요'); // 삭제된 글(2026-12-26)
 
   try {
     const { error } = await sb

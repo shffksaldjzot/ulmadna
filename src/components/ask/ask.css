@@ -124,9 +124,9 @@
 .ask-scope .post .meta{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink-2);flex-wrap:wrap}
 .ask-scope .post .meta .rt{height:34px;padding:0 12px;border-radius:999px;background:var(--soft);border:1px solid var(--line-2);color:var(--ink-2);font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:4px} /* 2026-10-29: "AI 답변 N분" 강조색 → 회색 칩 */
 .ask-scope .post .acts{display:flex;gap:10px;margin:16px 0 0}
-.ask-scope .post .acts button{width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--ink-2)}
-.ask-scope .post .acts button.on{color:var(--accent);border-color:var(--accent)}
-.ask-scope .post .acts button.txt{width:auto;padding:0 16px;border-radius:999px;font-size:14px}
+.ask-scope .post .acts > button{width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--ink-2)}
+.ask-scope .post .acts > button.on{color:var(--accent);border-color:var(--accent)}
+.ask-scope .post .acts > button.txt{width:auto;padding:0 16px;border-radius:999px;font-size:14px}
 .ask-scope .post .body{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;font-size:16px;line-height:1.75;white-space:pre-line}
 .ask-scope .photos{display:flex;gap:8px;margin-top:12px}
 .ask-scope .photos > *{flex:1;min-width:0;aspect-ratio:4/3;border-radius:12px;background:var(--soft);border:1px solid var(--line-2);display:grid;place-items:center;font-size:12.5px;color:var(--ink-3);text-align:center;line-height:1.3;overflow:hidden}
@@ -331,3 +331,13 @@
 .ask-scope .ask-scope-pick button svg{color:var(--ink-3)}
 .ask-scope .ask-scope-pick button.sel{border-color:var(--accent);background:var(--accent-wash);color:var(--accent)}
 .ask-scope .ask-scope-pick button.sel svg{color:var(--accent)}
+/* ---------- 내 글 삭제(2026-12-26): 휴지통 단추 + 화면 안 확인 상자 ---------- */
+.ask-scope .post .acts > button.del{margin-left:auto}
+.ask-scope .q-own{position:relative}
+.ask-scope .q-own .q .tags{padding-right:36px;min-height:26px}
+.ask-scope .q-own .del{position:absolute;top:9px;right:8px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--ink-2)}
+.ask-scope .q-own .del svg{width:20px;height:20px}
+.ask-scope .ask-confirm{margin:auto;width:min(320px,calc(100vw - 40px));padding:24px 20px 20px;border:0;border-radius:16px;background:var(--surface);color:var(--ink);text-align:center}
+.ask-scope .ask-confirm::backdrop{background:rgba(12,10,8,.45)}
+.ask-scope .ask-confirm p{margin:0 0 20px;font-size:17px;font-weight:700}
+.ask-scope .ask-confirm .two .btn{height:48px;min-width:0}

@@ -3,7 +3,7 @@
 //
 // GET  /api/ask/posts?cursor=번호&category=말머리key&trade=도배&mine=1  (옛 kind=estimate|cost 도 동작)
 //      → { items, next } (next = 다음 쪽 커서, 더 없으면 null)
-//      mine=1 이면 로그인한 사람의 질문만(숨김 상태여도 내 글은 보인다).
+//      mine=1 이면 로그인한 사람의 질문만(숨김 상태여도 내 글은 보인다. 삭제한 글은 안 보인다).
 // POST /api/ask/posts  (로그인 + 닉네임 필요)
 //      → 검사 · 하루 제한(전체 10개 선착순 + 회원당 1개) · 주소(slug) 만들기 · status=queued 로 저장 → { slug }
 //      저장 뒤엔 집컴 답변기가 5분마다 새 글을 찾아 답을 쓴다(이 API는 답을 안 씀).
@@ -46,8 +46,8 @@ export async function GET(req: Request) {
   if (res.failed) {
     return NextResponse.json({ items: [], next: null, failed: true }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
   }
-  // 공개 목록은 짧게(60초) 캐시해도 된다 — 목록 화면도 60초마다 새로 그린다
-  return NextResponse.json(res, { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120' } });
+  // 공개 목록은 짧게(60초) 캐시해도 된다. 지난 응답 재사용(stale-while-revalidate)은 뺐다 — 삭제한 글이 60초 넘게 남지 않게(2026-12-26)
+  return NextResponse.json(res, { headers: { 'Cache-Control': 'public, s-maxage=60' } });
 }
 
 /** 들어온 값 하나를 글자로 다듬기(앞뒤 공백 제거, 글자 아니면 빈 글자) */

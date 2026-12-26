@@ -7,13 +7,14 @@
 //   확인하려고, 이 파일이 쓰는 만큼만 흉내 낸 가짜 클라이언트를 둔다.
 //   (실제 supabase-js 의 모든 기능을 흉내 내지 않는다 — 시험이 쓰는 select·insert·update·eq·neq·is·in·limit·order·
 //    single·maybeSingle·rpc·storage.upload/getPublicUrl/download 만)
+//   2026-12-26(물어보기 삭제): lt·not(…,'is',null)·delete 뒤 select·storage.list/move/remove·beforeUpdate 추가
 // ─────────────────────────────────────────────────────────────
 
 type Row = Record<string, unknown>;
 type Filter = (r: Row) => boolean;
 
-/** 가짜 클라이언트를 만든다. tables 는 처음 넣어 둘 줄, rpc 는 이름별 답 */
-export function makeFakeSupabase(opts: { tables?: Record<string, Row[]>; rpc?: Record<string, unknown> } = {}) {
+/** 가짜 클라이언트를 만든다. tables 는 처음 넣어 둘 줄, rpc 는 이름별 답, beforeUpdate 는 DB 장치(트리거) 흉내 */
+export function makeFakeSupabase(opts: { tables?: Record<string, Row[]>; rpc?: Record<string, unknown>; beforeUpdate?: Record<string, (old: Row, next: Row) => Row> } = {}) {
   const tables: Record<string, Row[]> = {};
   for (const [k, v] of Object.entries(opts.tables ?? {})) tables[k] = v.map((r) => ({ ...r }));
   /** 보관함: "통이름/경로" → 바이트 */
@@ -21,7 +22,7 @@ export function makeFakeSupabase(opts: { tables?: Record<string, Row[]>; rpc?: R
   /** 올리기 호출 기록(몇 번 올렸는지 보기 위해) */
   const uploads: { bucket: string; path: string; upsert: boolean }[] = [];
   /** 다음 올리기를 일부러 실패시킬지(시험용 스위치) */
-  const fail = { upload: false, insertTable: '' as string };
+  const fail = { upload: false, insertTable: '' as string, move: '' as string, remove: false }; // move: 이 글자가 든 경로만 실패
   const nextId: Record<string, number> = {};
 
   const tableOf = (name: string) => (tables[name] = tables[name] ?? []);
@@ -51,12 +52,15 @@ export function makeFakeSupabase(opts: { tables?: Record<string, Row[]>; rpc?: R
       }
       let rows = t.filter((r) => filters.every((f) => f(r)));
       if (op === 'update') {
-        for (const r of rows) Object.assign(r, payload as Row);
+        for (const r of rows) {
+          const next = { ...r, ...(payload as Row) };
+          Object.assign(r, opts.beforeUpdate?.[name]?.({ ...r }, next) ?? next);
+        }
         return wantRows ? finish(rows.map((r) => ({ ...r }))) : { data: null, error: null };
       }
       if (op === 'delete') {
         tables[name] = t.filter((r) => !rows.includes(r));
-        return { data: null, error: null };
+        return wantRows ? finish(rows.map((r) => ({ ...r }))) : { data: null, error: null };
       }
       if (limitN != null) rows = rows.slice(0, limitN);
       if (head) return { data: null, error: null, count: rows.length };
@@ -81,7 +85,9 @@ export function makeFakeSupabase(opts: { tables?: Record<string, Row[]>; rpc?: R
       neq(k: string, v: unknown) { filters.push((r) => r[k] !== v); return q; },
       is(k: string, v: unknown) { filters.push((r) => (v === null ? r[k] == null : r[k] === v)); return q; },
       in(k: string, vs: unknown[]) { filters.push((r) => vs.includes(r[k])); return q; },
-      lt() { return q; }, lte() { return q; }, gte() { return q; }, not() { return q; }, or() { return q; },
+      lt(k: string, v: unknown) { filters.push((r) => r[k] != null && String(r[k]) < String(v)); return q; },
+      not(k: string, op2: string, v: unknown) { if (op2 === 'is' && v === null) filters.push((r) => r[k] != null); return q; },
+      lte() { return q; }, gte() { return q; }, or() { return q; },
       order() { return q; },
       limit(n: number) { limitN = n; return q; },
       single() { single = 'one'; return q; },
@@ -109,6 +115,26 @@ export function makeFakeSupabase(opts: { tables?: Record<string, Row[]>; rpc?: R
         download: async (path: string) => {
           const b = files.get(`${bucket}/${path}`);
           return b ? { data: new Blob([new Uint8Array(b)]), error: null } : { data: null, error: { message: 'missing' } };
+        },
+        list: async (dir: string) => {
+          const head = `${bucket}/${dir}/`;
+          const names = [...files.keys()].filter((k) => k.startsWith(head) && !k.slice(head.length).includes('/')).map((k) => k.slice(head.length));
+          return { data: names.map((name) => ({ name })), error: null };
+        },
+        remove: async (paths: string[]) => {
+          if (fail.remove) return { data: null, error: { message: 'remove failed' } };
+          for (const p of paths) files.delete(`${bucket}/${p}`);
+          return { data: [], error: null };
+        },
+        move: async (from: string, to: string, o?: { destinationBucket?: string }) => {
+          if (fail.move && from.includes(fail.move)) return { data: null, error: { message: 'move failed' } };
+          const src = `${bucket}/${from}`;
+          const dst = `${o?.destinationBucket ?? bucket}/${to}`;
+          const b = files.get(src);
+          if (!b || files.has(dst)) return { data: null, error: { message: b ? 'exists' : 'missing' } };
+          files.delete(src);
+          files.set(dst, b);
+          return { data: { message: 'ok' }, error: null };
         },
         getPublicUrl: (path: string) => ({ data: { publicUrl: `https://fake.storage/${bucket}/${path}` } }),
       }),

@@ -22,6 +22,6 @@ export async function GET(req: Request) {
   const [stats, posts] = await Promise.all([getStats(), safeFrom ? postsFromBlog(safeFrom, 2) : Promise.resolve([])]);
   return NextResponse.json(
     { stats, posts: posts.map((p) => ({ slug: p.slug, title: titleWithCategory(p.category, p.title) })) },
-    { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' } },
+    { headers: { 'Cache-Control': 'public, s-maxage=60' } }, // 삭제한 글이 60초 넘게 남지 않게(2026-12-26)
   );
 }

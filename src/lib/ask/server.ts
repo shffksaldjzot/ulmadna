@@ -207,10 +207,13 @@ export async function listPosts(q: ListQuery = {}): Promise<{ items: AskListItem
   if (!sb) return { items: [], next: null, failed: true };
   const limit = Math.min(50, q.limit ?? LIMITS.pageSize);
   try {
-    const { data, error } = await withCategoryFallback<Record<string, unknown>[]>((cols, hasCat) => {
+    const read = (skipDeleted: boolean) => withCategoryFallback<Record<string, unknown>[]>((cols, hasCat) => {
       let query = sb.from('ask_posts').select(cols).order('id', { ascending: false }).limit(limit + 1);
-      if (q.userId) query = query.eq('user_id', q.userId);
-      else query = query.neq('status', 'hidden');
+      if (q.userId) {
+        query = query.eq('user_id', q.userId);
+        // 내 질문은 숨김 글도 보이므로 삭제 글을 따로 뺀다(공개 목록은 삭제 글의 status 가 늘 hidden 이라 저절로 빠진다)
+        if (skipDeleted) query = query.is('deleted_at', null);
+      } else query = query.neq('status', 'hidden');
       if (q.cursor) query = query.lt('id', q.cursor);
       if (q.kind) query = query.eq('kind', q.kind);
       if (q.category) {
@@ -222,6 +225,9 @@ export async function listPosts(q: ListQuery = {}): Promise<{ items: AskListItem
       if (q.trade) query = query.contains('trades', [q.trade]);
       return query as unknown as PromiseLike<{ data: Record<string, unknown>[] | null; error: unknown }>;
     });
+    let { data, error } = await read(true);
+    // 삭제 칸(SQL 20261226)이 아직 없는 DB 면 그 조건 없이 다시 읽는다
+    if (error && q.userId && isMissingColumn(error, 'deleted_at')) ({ data, error } = await read(false));
     if (error) {
       warn('list', error);
       return { items: [], next: null, failed: true };
@@ -279,7 +285,7 @@ export async function popularPosts(limit = 5): Promise<AskListItem[]> {
   }
 }
 
-/** 질문 하나(번호로) — 없거나 표가 없으면 null */
+/** 질문 하나(번호로) — 없거나, 삭제됐거나(글쓴이에게도 없는 글), 표가 없으면 null */
 export async function getPostById(id: number): Promise<AskPost | null> {
   const sb = adminOrNull();
   if (!sb) return null;
@@ -289,7 +295,7 @@ export async function getPostById(id: number): Promise<AskPost | null> {
       warn('post', error);
       return null;
     }
-    if (!data) return null;
+    if (!data || (data as { deleted_at?: string | null }).deleted_at) return null;
     return {
       ...(data as AskPost),
       category: categoryOf(data as Record<string, unknown>), // 칸이 없으면 kind로
@@ -302,6 +308,13 @@ export async function getPostById(id: number): Promise<AskPost | null> {
     warn('post', e);
     return null;
   }
+}
+
+/** 답변 번호로 온 요청(평가)이 살아 있는 글의 것인지 — 글쓴이 번호도 함께. 없거나 삭제·읽기 실패면 null */
+export async function livePostOfAnswer(answerId: number): Promise<{ id: number; user_id: string } | null> {
+  const { data, error } = (await adminOrNull()?.from('ask_answers').select('post_id').eq('id', answerId).maybeSingle()) ?? { data: null, error: null };
+  if (error) warn('answer-post', error);
+  return data ? getPostById(Number(data.post_id)) : null;
 }
 
 /** 질문의 가장 최근 답변 */

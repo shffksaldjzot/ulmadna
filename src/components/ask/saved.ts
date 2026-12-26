@@ -42,3 +42,8 @@ export function toggleSaved(slug: string, title: string): boolean {
   }
   return !has;
 }
+
+/** 저장 목록에서 빼기(내 글을 지웠을 때) */
+export function removeSaved(slug: string) {
+  if (isSaved(slug)) toggleSaved(slug, '');
+}

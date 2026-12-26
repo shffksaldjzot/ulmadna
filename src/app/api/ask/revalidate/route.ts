@@ -10,8 +10,9 @@
 //    신청이 없는 글·이미 보낸 글·기능 꺼짐이면 아무 일도 안 한다. 실패해도 응답은 그대로 ok.)
 // ──────────────────────────────────────────────
 import { NextResponse } from 'next/server';
-import { revalidatePath } from 'next/cache';
 import { adminOrNull } from '@/lib/ask/server';
+import { lockDeletedPhotos, retryPendingPhotos } from '@/server/ask/deletion';
+import { revalidateAsk } from '@/server/ask/revalidateAsk';
 import { notifyAnswered, supabaseNotifyStore } from '@/server/notify/askNotify';
 
 export const dynamic = 'force-dynamic';
@@ -23,9 +24,7 @@ export async function POST(req: Request) {
   if (req.headers.get('authorization') !== `Bearer ${secret}`) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
-  revalidatePath('/ask');
-  revalidatePath('/ask/[slug]', 'page');
-  revalidatePath('/sitemap.xml');
+  revalidateAsk();
 
   // 답변 알림(질문자가 신청했을 때만, 한 번만)
   let notify: string | undefined;
@@ -34,6 +33,11 @@ export async function POST(req: Request) {
     const postId = Number(input?.postId);
     if (Number.isSafeInteger(postId) && postId > 0) {
       const sb = adminOrNull();
+      // 답변기가 답을 쓰는 사이 지워진 글이면, 방금 올린 가린 사진을 도로 잠근다(2026-12-26)
+      if (sb) {
+        await lockDeletedPhotos(sb, postId);
+        await retryPendingPhotos(sb);
+      }
       notify = await notifyAnswered(sb ? supabaseNotifyStore(sb) : null, postId, 'ai_answer');
     }
   } catch {

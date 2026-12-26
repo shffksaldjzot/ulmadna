@@ -87,3 +87,11 @@ export function IcZoomOut() {
     </svg>
   );
 }
+/** 휴지통(내 글 삭제) — 2026-12-26 */
+export function IcTrash() {
+  return (
+    <svg className="i" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13M10.5 11v5M13.5 11v5" />
+    </svg>
+  );
+}

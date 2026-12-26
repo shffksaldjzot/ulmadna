@@ -100,6 +100,9 @@ export const ASK_DAILY_GLOBAL = 10;
 export const ASK_DAILY_PER_USER = 1;
 export const ASK_DAILY_COMMENTS_PER_USER = 3;
 
+/** 삭제한 글을 서버에 보관하는 날수(운영자 결정 2026년 12월 26일: 1년). 관리자 화면의 남은 날도 이 값으로 센다 */
+export const ASK_DELETED_KEEP_DAYS = 365;
+
 /** 제한값 — 서버 검사와 화면 안내가 같은 숫자를 쓰게 한 곳에 둔다 */
 export const LIMITS = {
   titleMax: 60,

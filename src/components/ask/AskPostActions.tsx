@@ -4,17 +4,19 @@
 // 저장: 이 브라우저에 보관(내 질문 화면 "저장한 질문"에 모임)
 // 공유: 휴대폰이면 공유 창, 아니면 주소 복사
 // 신고: 한 번 확인 뒤 /api/ask/report 로 보냄(글 상태는 그대로)
+// 삭제: 글쓴이에게만 보이는 휴지통(2026-12-26, AskDeleteButton)
 // 작성일: 2026년 10월 03일
 // ──────────────────────────────────────────────
 'use client';
 
 import { useEffect, useState } from 'react';
+import AskDeleteButton from './AskDeleteButton';
 import { showAskToast } from './AskToast';
 import { isSaved, toggleSaved } from './saved';
 import { IcBookmark, IcShare } from './icons';
 import { withShareUtm } from '@/lib/share-utm';
 
-export default function AskPostActions({ postId, slug, title }: { postId: number; slug: string; title: string }) {
+export default function AskPostActions({ postId, slug, title, canDelete = false }: { postId: number; slug: string; title: string; canDelete?: boolean }) {
   const [saved, setSaved] = useState(false);
   const [reported, setReported] = useState(false);
 
@@ -74,6 +76,8 @@ export default function AskPostActions({ postId, slug, title }: { postId: number
       <button type="button" className="txt" onClick={onReport}>
         신고
       </button>
+      {/* 글쓴이에게만. 지운 뒤엔 이 주소가 없는 글이 되므로 내 질문으로 옮긴다(뒤로 가기에도 안 남게 replace) */}
+      {canDelete && <AskDeleteButton postId={postId} slug={slug} onDeleted={() => window.location.replace('/ask/my')} />}
     </div>
   );
 }

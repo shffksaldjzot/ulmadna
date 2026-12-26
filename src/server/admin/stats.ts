@@ -10,7 +10,8 @@
 // ──────────────────────────────────────────────
 import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { adminOrNull } from '@/lib/ask/server';
+import { adminOrNull, isMissingColumn } from '@/lib/ask/server';
+import { keepDaysLeft } from '@/server/ask/deletion';
 import { kstDay, readAll } from '@/server/metrics/adminDash';
 import { fillDays, groupSum, type Counted } from './format';
 
@@ -135,17 +136,17 @@ export interface AskAdminRow {
   helpful: boolean | null;
 }
 
-/** 실제 글(예시 seed 제외) 최근 200건. 숨김 글도 포함(되돌릴 수 있게). 실패하면 null */
+/** 실제 글(예시 seed 제외) 최근 200건. 숨김 글도 포함(되돌릴 수 있게), 삭제 글은 listDeletedAskForAdmin 에서. 실패하면 null */
 export async function listAskForAdmin(sbIn?: SupabaseClient | null): Promise<AskAdminRow[] | null> {
   const sb = sbIn === undefined ? adminOrNull() : sbIn;
   if (!sb) return null;
   try {
-    const { data, error } = await sb
-      .from('ask_posts')
-      .select('id,slug,title,nickname,status,view_count,comment_count,created_at')
-      .not('user_id', 'like', 'seed:%')
-      .order('created_at', { ascending: false })
-      .limit(200);
+    const read = (skipDeleted: boolean) => {
+      const q = sb.from('ask_posts').select('id,slug,title,nickname,status,view_count,comment_count,created_at').not('user_id', 'like', 'seed:%');
+      return (skipDeleted ? q.is('deleted_at', null) : q).order('created_at', { ascending: false }).limit(200);
+    };
+    let { data, error } = await read(true);
+    if (error && isMissingColumn(error, 'deleted_at')) ({ data, error } = await read(false)); // SQL 20261226 적용 전
     if (error) throw error;
     const posts = (data ?? []) as { id: number; slug: string; title: string; nickname: string; status: AskAdminRow['status']; view_count: number; comment_count: number; created_at: string }[];
     const ids = posts.map((p) => p.id);
@@ -189,11 +190,50 @@ export async function listAskForAdmin(sbIn?: SupabaseClient | null): Promise<Ask
   }
 }
 
-/** 글 숨김/표시. 표시로 되돌릴 땐 답변이 있으면 answered, 없으면 queued. 성공 여부를 돌려줌 */
+export interface AskDeletedRow {
+  id: number;
+  title: string;
+  nickname: string;
+  created_at: string;
+  deleted_at: string;
+  deleted_by: 'author' | 'admin';
+  /** 보관 만료까지 남은 날 */
+  daysLeft: number;
+  /** 공개 사진을 비공개로 다 옮겼나 */
+  photosLocked: boolean;
+}
+
+/** 보관 중인 삭제 글(최근에 지운 순, 예시 글 포함). 삭제 칸이 아직 없으면 빈 목록, 실패하면 null */
+export async function listDeletedAskForAdmin(now: Date = new Date(), sbIn?: SupabaseClient | null): Promise<AskDeletedRow[] | null> {
+  const sb = sbIn === undefined ? adminOrNull() : sbIn;
+  if (!sb) return null;
+  const { data, error } = await sb
+    .from('ask_posts')
+    .select('id,title,nickname,created_at,deleted_at,deleted_by,photos_archived_at')
+    .not('deleted_at', 'is', null)
+    .order('deleted_at', { ascending: false })
+    .limit(500);
+  if (error) {
+    if (isMissingColumn(error, 'deleted_at')) return [];
+    console.warn('[admin][ask-deleted]', error.message);
+    return null;
+  }
+  return ((data ?? []) as (Omit<AskDeletedRow, 'daysLeft' | 'photosLocked'> & { photos_archived_at: string | null })[]).map(({ photos_archived_at, ...p }) => ({
+    ...p,
+    id: Number(p.id),
+    daysLeft: keepDaysLeft(p.deleted_at, now),
+    photosLocked: !!photos_archived_at,
+  }));
+}
+
+/** 글 숨김/표시(삭제된 글은 안 받는다 — 복구로만 되돌린다). 표시로 되돌릴 땐 답변이 있으면 answered, 없으면 queued. 성공 여부를 돌려줌 */
 export async function setAskHidden(postId: number, hidden: boolean, sbIn?: SupabaseClient | null): Promise<boolean> {
   const sb = sbIn === undefined ? adminOrNull() : sbIn;
   if (!sb || !Number.isInteger(postId) || postId <= 0) return false;
   try {
+    const cur = await sb.from('ask_posts').select('*').eq('id', postId).maybeSingle();
+    if (cur.error) throw cur.error;
+    if (!cur.data || cur.data.deleted_at) return false;
     let status: 'hidden' | 'answered' | 'queued' = 'hidden';
     if (!hidden) {
       const { data, error } = await sb.from('ask_answers').select('id').eq('post_id', postId).limit(1);

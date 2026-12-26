@@ -8,7 +8,7 @@
 // ──────────────────────────────────────────────
 import { NextResponse } from 'next/server';
 import { currentUserId, fail } from '@/lib/ask/session';
-import { adminOrNull } from '@/lib/ask/server';
+import { adminOrNull, livePostOfAnswer } from '@/lib/ask/server';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,12 +29,9 @@ export async function POST(req: Request) {
 
   try {
     // 이 답변이 달린 글의 주인이 지금 로그인한 사람인지 확인
-    const { data: ans, error: e1 } = await sb.from('ask_answers').select('post_id').eq('id', answerId).maybeSingle();
-    if (e1) throw e1;
-    if (!ans) return fail(404, '답변을 찾지 못했어요');
-    const { data: post, error: e2 } = await sb.from('ask_posts').select('user_id').eq('id', ans.post_id).maybeSingle();
-    if (e2) throw e2;
-    if (!post || post.user_id !== uid) return fail(403, '글쓴이만 고를 수 있어요');
+    const post = await livePostOfAnswer(answerId);
+    if (!post) return fail(404, '답변을 찾지 못했어요');
+    if (post.user_id !== uid) return fail(403, '글쓴이만 고를 수 있어요');
 
     const { error } = await sb.from('ask_answers').update({ helpful: input.helpful, helpful_at: new Date().toISOString() }).eq('id', answerId);
     if (error) throw error;

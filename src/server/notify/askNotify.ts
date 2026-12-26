@@ -135,8 +135,10 @@ export function supabaseNotifyStore(sb: SupabaseClient): NotifyStore {
       await sb.from('ask_notify_subs').update({ notified_at: atIso, purge_after: purgeAfterIso }).eq('post_id', postId);
     },
     async getPost(postId) {
-      const { data } = await sb.from('ask_posts').select('id,user_id,title,slug,status').eq('id', postId).maybeSingle();
-      return (data as { id: number; user_id: string; title: string; slug: string; status: string } | null) ?? null;
+      // 삭제된 글은 없는 글로 본다 — 밤에 보류한 알림도 아침에 안 나간다(2026-12-26). '*'는 삭제 칸이 없는 DB 에서도 읽히게
+      const { data } = await sb.from('ask_posts').select('*').eq('id', postId).maybeSingle();
+      const post = data as { id: number; user_id: string; title: string; slug: string; status: string; deleted_at?: string | null } | null;
+      return post && !post.deleted_at ? post : null;
     },
     async getAccountPhone(userId) {
       const { data, error } = await sb.from('ask_account_phones').select('phone').eq('user_id', userId).maybeSingle();

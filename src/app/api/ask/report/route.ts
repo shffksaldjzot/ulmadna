@@ -9,7 +9,7 @@
 // ──────────────────────────────────────────────
 import { NextResponse } from 'next/server';
 import { currentUserId, fail } from '@/lib/ask/session';
-import { adminOrNull } from '@/lib/ask/server';
+import { adminOrNull, getPostById } from '@/lib/ask/server';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,6 +24,7 @@ export async function POST(req: Request) {
   }
   const postId = Number(input.postId);
   if (!Number.isSafeInteger(postId) || postId <= 0) return fail(400, '잘못된 요청이에요');
+  if (!(await getPostById(postId))) return fail(404, '글을 찾을 수 없어요'); // 삭제된 글(2026-12-26)
   const reason = typeof input.reason === 'string' ? input.reason.trim().slice(0, 300) : null;
   const uid = await currentUserId();
 
