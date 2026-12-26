@@ -25,6 +25,7 @@
 'use client';
 
 import { withShareUtm } from '@/lib/share-utm';
+import { trackShare } from '@/lib/share-track';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import TopNav from '@/components/v1/TopNav';
@@ -223,12 +224,13 @@ export default function TileProCalculator() {
 
   /** 링크 복사 */
   const onShare = async () => {
-    track('calc_cta_click', { process: 'tile_pro', target: 'share' });
+    const sent = trackShare({ process: 'tile_pro', place: 'calc_input', method: 'copy' });
     const url = new URL(window.location.href);
     url.searchParams.set('d', encodeTileProForm(form));
     url.searchParams.set('c', encodeCost(cost, shareWithPrices));
     try {
       await navigator.clipboard.writeText(withShareUtm(url.toString(), 'copy', 'calc')); // 2026-12-25 출처 표시(utm)
+      sent.done();
       flash('링크를 복사했어요');
     } catch {
       flash('주소창의 링크를 복사해 주세요');

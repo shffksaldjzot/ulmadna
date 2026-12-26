@@ -493,6 +493,7 @@ export default async function BlogPost({
             </div>
 
             <ShareButtons
+              slug={post.slug}
               url={`${SITE}/blog/${post.slug}`}
               title={post.title}
               description={post.description}

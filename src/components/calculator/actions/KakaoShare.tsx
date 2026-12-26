@@ -4,6 +4,7 @@ import type { EstimateInput as CalculatorInput, EstimateOutput as CalculatorOutp
 import { formatWon } from '@/lib/format';
 import { encodeToUrl } from '@/lib/url-params';
 import { withShareUtm } from '@/lib/share-utm';
+import { trackShare } from '@/lib/share-track';
 
 interface KakaoShareProps {
   input: CalculatorInput;
@@ -18,7 +19,9 @@ export default function KakaoShare({ input, output }: KakaoShareProps) {
 
     // 카카오 SDK가 로드되어 있으면 카카오 공유, 아니면 클립보드 복사
     // 2026-12-25: 보내는 주소에 출처 표시(utm, lib/share-utm.ts) — 홈 계산기라 campaign=home
-    if (typeof window !== 'undefined' && (window as any).Kakao?.Share) {
+    const byKakao = typeof window !== 'undefined' && !!(window as any).Kakao?.Share;
+    const sent = trackShare({ process: 'home', place: 'home', method: byKakao ? 'kakao' : 'copy' });
+    if (byKakao) {
       const link = withShareUtm(url, 'kakao', 'home');
       (window as any).Kakao.Share.sendDefault({
         objectType: 'feed',
@@ -35,6 +38,7 @@ export default function KakaoShare({ input, output }: KakaoShareProps) {
     } else {
       // 폴백: 클립보드 복사
       navigator.clipboard.writeText(withShareUtm(url, 'copy', 'home')).then(() => {
+        sent.done();
         alert('링크가 복사되었어요. 카카오톡에 붙여넣기 해주세요!');
       });
     }
@@ -43,8 +47,6 @@ export default function KakaoShare({ input, output }: KakaoShareProps) {
   return (
     <button
       onClick={handleShare}
-      // 누른 횟수(GA, 루트 DataTrack 이 보냄)
-      data-track="calc_cta_click" data-track-process="home" data-track-target="share"
       className="flex-1 min-w-[140px] px-4 py-3 bg-[#FEE500] text-[#3C1E1E] rounded-lg text-sm font-medium hover:bg-[#FEE500]/90 transition-colors"
     >
       카카오톡으로 공유

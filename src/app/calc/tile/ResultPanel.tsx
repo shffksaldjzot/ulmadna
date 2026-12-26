@@ -15,6 +15,7 @@
 'use client';
 
 import { withShareUtm } from '@/lib/share-utm';
+import { trackShare } from '@/lib/share-track';
 import { useEffect, useState, type ReactNode } from 'react';
 import Card from '@/components/v1/Card';
 import Button from '@/components/v1/Button';
@@ -74,19 +75,22 @@ export default function ResultPanel({ result, loading, error, stale, allDone, fo
   const canShare = allDone && !error && !dimsAssumed;
 
   async function handleShare() {
-    track('calc_cta_click', { process: 'tile', target: 'share' });
     const url = `${window.location.origin}/calc/tile/result?d=${encodeTileForm(form)}&ref=share&c=tile`; // 2026-10-27: 공유 유입 표식(ref=share, c=공정) — 받은 사람이 열면 '공유로 들어옴'으로 센다
     const nav = navigator as Navigator & { share?: (data: ShareData) => Promise<void> };
+    const sent = trackShare({ process: 'tile', place: 'calc_input', method: typeof nav.share === 'function' ? 'native' : 'copy' });
     if (nav.share) {
       try {
         await nav.share({ title: '얼마드나 타일 견적 결과', url: withShareUtm(url, 'webshare', 'calc') }); // 2026-12-25 출처 표시(utm)
+        sent.done();
         return;
       } catch (e) {
+        sent.failed(e);
         if (e instanceof DOMException && e.name === 'AbortError') return;
       }
     }
     try {
       await navigator.clipboard.writeText(withShareUtm(url, 'copy', 'calc'));
+      sent.done('copy');
       showToast(setToast, '링크를 복사했어요');
     } catch {
       showToast(setToast, '복사에 실패했어요');

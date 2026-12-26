@@ -14,6 +14,7 @@ import AskDeleteButton from './AskDeleteButton';
 import { showAskToast } from './AskToast';
 import { isSaved, toggleSaved } from './saved';
 import { IcBookmark, IcShare } from './icons';
+import { trackShare } from '@/lib/share-track';
 import { withShareUtm } from '@/lib/share-utm';
 
 export default function AskPostActions({ postId, slug, title, canDelete = false }: { postId: number; slug: string; title: string; canDelete?: boolean }) {
@@ -33,15 +34,18 @@ export default function AskPostActions({ postId, slug, title, canDelete = false 
 
   async function onShare() {
     const url = window.location.href;
+    const sent = trackShare({ process: 'ask', place: 'ask_post', method: typeof navigator.share === 'function' ? 'native' : 'copy', post_id: postId });
     try {
       if (navigator.share) {
         await navigator.share({ title, url: withShareUtm(url, 'webshare', 'ask') }); // 2026-12-25 출처 표시(utm)
+        sent.done();
         return;
       }
       await navigator.clipboard.writeText(withShareUtm(url, 'copy', 'ask'));
+      sent.done();
       showAskToast('링크를 복사했어요');
-    } catch {
-      /* 공유 창을 닫은 경우 등 — 아무것도 안 함 */
+    } catch (e) {
+      sent.failed(e); // 공유 창을 닫은 경우 등 — 화면에는 아무것도 안 함
     }
   }
 

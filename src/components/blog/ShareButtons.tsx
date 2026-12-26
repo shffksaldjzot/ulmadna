@@ -2,6 +2,7 @@
 // 블로그 글 외부 공유 버튼 — 카카오톡 + 모바일 기본공유(Web Share) + 링크복사 + X + 페이스북
 import { useEffect, useState } from "react";
 import { withShareUtm, type ShareCampaign } from "@/lib/share-utm";
+import { trackShare, type ShareMethod } from "@/lib/share-track";
 
 // 카카오 SDK 최소 타입 (window.Kakao)
 type KakaoSDK = {
@@ -76,11 +77,13 @@ export function useKakaoShare({ url, title, description, image, campaign = "blog
 }
 
 export function ShareButtons({
+  slug,
   url,
   title,
   description,
   image,
 }: {
+  slug: string; // 글 주소 이름(공유 측정용)
   url: string;
   title: string;
   description?: string;
@@ -95,21 +98,27 @@ export function ShareButtons({
     setCanNativeShare(typeof navigator !== "undefined" && !!navigator.share);
   }, []);
   const { ready: kakaoReady, share: onKakao } = useKakaoShare({ url, title, description, image });
-
+  // 공유 단추 누름(GA calc_cta_click target=share, 2026-12-26) — 이름 규칙은 lib/share-track.ts
+  const press = (method: ShareMethod) => trackShare({ process: "blog", place: "blog_end", method, slug });
 
   // 모바일 기본 공유창(카톡·쓰레드·인스타 등 폰에 깔린 앱으로 공유)
   const onNativeShare = async () => {
+    const sent = press("native");
     try {
       await navigator.share({ title, url: withShareUtm(url, "webshare", "blog") });
-    } catch {
+      sent.done();
+    } catch (e) {
+      sent.failed(e);
       /* 사용자가 취소하면 무시 */
     }
   };
 
   // 링크 복사
   const onCopy = async () => {
+    const sent = press("copy");
     try {
       await navigator.clipboard.writeText(withShareUtm(url, "copy", "blog"));
+      sent.done();
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
     } catch {
@@ -126,7 +135,7 @@ export function ShareButtons({
       <span className="blog-share-label">이 글 공유하기</span>
       <div className="blog-share-btns">
         {kakaoReady && (
-          <button type="button" className="blog-share-btn kakao" onClick={onKakao} aria-label="카카오톡으로 공유">
+          <button type="button" className="blog-share-btn kakao" onClick={() => { press("kakao"); onKakao(); }} aria-label="카카오톡으로 공유">
             <span aria-hidden>💬</span> 카카오톡
           </button>
         )}
@@ -141,6 +150,7 @@ export function ShareButtons({
         <a
           className="blog-share-btn"
           href={xUrl}
+          onClick={() => press("x")}
           target="_blank"
           rel="noopener noreferrer"
           aria-label="X에 공유"
@@ -150,6 +160,7 @@ export function ShareButtons({
         <a
           className="blog-share-btn"
           href={fbUrl}
+          onClick={() => press("facebook")}
           target="_blank"
           rel="noopener noreferrer"
           aria-label="페이스북에 공유"

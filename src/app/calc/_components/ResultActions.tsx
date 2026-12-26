@@ -23,6 +23,7 @@ import Fab from '@/components/v1/Fab';
 import Toast, { showToast } from '@/components/v1/Toast';
 import { IconLockClosed } from '@/components/v1/icons';
 import { withShareUtm } from '@/lib/share-utm';
+import { trackShare } from '@/lib/share-track';
 
 export function PostToBoardCheckbox() {
   // "게시판에 올리기"는 지금은 저장 동작이 없다(설계 정본 화면 상 표시만).
@@ -72,17 +73,21 @@ export function ResultFab({ shareText }: ResultFabProps) {
       if (proc) u.searchParams.set('c', proc);
     }
     const url = u.toString();
+    // 카카오 SDK 가 있으면 복사와 함께 카카오톡 공유도 뜬다 — 한 번 누른 것이므로 method 는 하나로 센다
+    const kakaoKey = process.env.NEXT_PUBLIC_KAKAO_JS_KEY;
+    const kakao = (window as unknown as { Kakao?: { isInitialized: () => boolean; init: (k: string) => void; Share: { sendDefault: (opts: unknown) => void } } }).Kakao;
+    const byKakao = !!(kakaoKey && kakao);
+    const sent = trackShare({ process: u.pathname.split('/')[2] ?? '', place: 'calc_result', method: byKakao ? 'kakao' : 'copy' });
     try {
       // 2026-12-25: 복사본·카톡 보낸 주소에 출처 표시(utm, lib/share-utm.ts) — ref=share·c 는 그대로
       await navigator.clipboard.writeText(withShareUtm(url, 'copy', 'calc'));
+      if (!byKakao) sent.done();
       showToast(setToast, '링크를 복사했어요');
     } catch {
       showToast(setToast, '복사에 실패했어요');
     }
 
     // 카카오 공유 — 키가 있고 SDK가 이미 로드돼 있을 때만 시도(없어도 링크 복사는 됨)
-    const kakaoKey = process.env.NEXT_PUBLIC_KAKAO_JS_KEY;
-    const kakao = (window as unknown as { Kakao?: { isInitialized: () => boolean; init: (k: string) => void; Share: { sendDefault: (opts: unknown) => void } } }).Kakao;
     if (kakaoKey && kakao) {
       try {
         if (!kakao.isInitialized()) kakao.init(kakaoKey);
