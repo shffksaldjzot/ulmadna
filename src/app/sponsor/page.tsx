@@ -12,7 +12,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { headers } from 'next/headers';
 import type { ReactNode } from 'react';
-import BusinessInfo, { LiabilityNote } from '@/components/layout/BusinessInfo';
+import BusinessInfo, { InquiryNote } from '@/components/layout/BusinessInfo';
 import { PARTNER_UNITS } from '@/lib/partner/rules';
 import { getBoard, remaining } from '@/server/ads/store';
 import { firstFreeInfo } from '@/server/partner/store';
@@ -402,8 +402,8 @@ export default async function SponsorPage() {
             summary="판매자 정보"
             summaryClassName="font-semibold text-cream/80 hover:text-cream"
           />
-          {/* 2026년 11월 23일: 결제사 심사 요청 — 민원 책임 문구 */}
-          <LiabilityNote className="text-cream/70" />
+          {/* 문의처 한 줄 — 접지 않고 항상 보이게 */}
+          <InquiryNote className="text-cream/70" />
           <p>© 2026 얼마드나 · ulmadna.com</p>
         </div>
       </footer>

@@ -18,7 +18,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import Container from './Container';
 import BottomTabs from './BottomTabs';
-import BusinessInfo, { LiabilityNote } from './BusinessInfo';
+import BusinessInfo, { InquiryNote } from './BusinessInfo';
 
 /** 지금 보고 있는 사람 수 — blog.css에 기대지 않고 이 컴포넌트 안에서 직접 그린다 */
 function LiveNow() {
@@ -82,15 +82,17 @@ export default function SiteFooter() {
           </nav>
           {/* 안내 한 줄: 참고용 예상 금액 · 업체 등록 확인
               2026년 09월 28일 형아 결정으로 "계약 당사자가 아닙니다"는 뺐다(직접 문의 버튼과 어긋나서) */}
-          <p className="t-sub text-ink-2 max-w-[460px] leading-relaxed">
-            얼마드나의 견적은 참고용 예상 금액입니다. 시공 전 업체의 사업자·건설업 등록 여부를 꼭 확인하세요.
+          {/* 문장마다 한 묶음(block) + 낱말 안 끊기 + 줄 길이 고르게 — "확인하세요."만 떨어지지 않게 */}
+          <p className="t-sub text-ink-2 max-w-[560px] leading-relaxed break-keep">
+            <span className="block text-balance">얼마드나의 견적은 참고용 예상 금액입니다.</span>{' '}
+            <span className="block text-balance">시공 전 업체의 사업자·건설업 등록 여부를 꼭 확인하세요.</span>
           </p>
           {/* 사업자 정보(결제사 심사 대비) — 정본은 src/lib/business.ts */}
           {/* 2026-10-29 형아 요청: 푸터에선 접어서 한 줄만(누르면 펼침) */}
           {/* 2026-12-25: 접힌 한 줄은 "사업자정보 ▾"만(운영사 이름은 펼쳐야 보임) */}
           <BusinessInfo className="max-w-[560px] text-[12px]" collapsed summary="사업자정보" />
-          {/* 2026년 11월 23일: 결제사 심사 요청 — 민원 책임 문구는 접지 않고 항상 보이게 */}
-          <LiabilityNote className="max-w-[560px] text-[12px] text-ink-2" />
+          {/* 문의처 한 줄 — 접지 않고 항상 보이게 */}
+          <InquiryNote className="max-w-[560px] text-[12px] text-ink-2" />
           {/* 2026-10-29: 흐린 글자(/70) → 보조 글자색 그대로(대비 확보) */}
           <p className="t-sub text-ink-2">© 2026 얼마드나</p>
         </Container>
