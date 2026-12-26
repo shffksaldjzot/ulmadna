@@ -31,7 +31,8 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/favicon.ico", sizes: "32x32" },
+      // /favicon.ico 는 src/app/favicon.ico 파일이 자동으로 <head>에 붙으므로 여기 안 적음
+      // (public/ 에 같은 이름을 또 두면 어느 그림이 나가는지 헷갈림 — 두지 말 것)
       { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
       { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
     ],
