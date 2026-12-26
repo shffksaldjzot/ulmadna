@@ -41,10 +41,14 @@ function Lines() {
  */
 export function LiabilityNote({ className = '' }: { className?: string }) {
   return (
-    <p className={`t-sub leading-relaxed ${className}`}>
-      모든 거래에 대한 책임과 배송, 교환, 환불 민원 등의 처리는 {B.name}에서 진행합니다.
-      <br />
-      자세한 문의는 Email: {B.email}, 유선: {B.phone} 로 가능합니다.
+    // 줄바꿈: 문장마다 한 묶음 + 줄 길이 고르게, "유선: 번호 로"는 중간에서 안 끊기게
+    <p className={`t-sub leading-relaxed break-keep ${className}`}>
+      <span className="block text-balance">
+        모든 거래에 대한 책임과 배송, 교환, 환불 민원 등의 처리는 {B.name}에서 진행합니다.
+      </span>{' '}
+      <span className="block text-balance">
+        자세한 문의는 Email: {B.email}, <span className="whitespace-nowrap">유선: {B.phone} 로</span> 가능합니다.
+      </span>
     </p>
   );
 }

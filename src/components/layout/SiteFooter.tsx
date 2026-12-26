@@ -82,8 +82,10 @@ export default function SiteFooter() {
           </nav>
           {/* 안내 한 줄: 참고용 예상 금액 · 업체 등록 확인
               2026년 09월 28일 형아 결정으로 "계약 당사자가 아닙니다"는 뺐다(직접 문의 버튼과 어긋나서) */}
-          <p className="t-sub text-ink-2 max-w-[460px] leading-relaxed">
-            얼마드나의 견적은 참고용 예상 금액입니다. 시공 전 업체의 사업자·건설업 등록 여부를 꼭 확인하세요.
+          {/* 문장마다 한 묶음(block) + 낱말 안 끊기 + 줄 길이 고르게 — "확인하세요."만 떨어지지 않게 */}
+          <p className="t-sub text-ink-2 max-w-[560px] leading-relaxed break-keep">
+            <span className="block text-balance">얼마드나의 견적은 참고용 예상 금액입니다.</span>{' '}
+            <span className="block text-balance">시공 전 업체의 사업자·건설업 등록 여부를 꼭 확인하세요.</span>
           </p>
           {/* 사업자 정보(결제사 심사 대비) — 정본은 src/lib/business.ts */}
           {/* 2026-10-29 형아 요청: 푸터에선 접어서 한 줄만(누르면 펼침) */}
