@@ -17,7 +17,7 @@ export const MAX_AREA = 80;
 
 /**
  * 주소 쿼리의 평형(?a=34)을 읽는다 — 블로그 예산 칸의 "세부 항목까지 조정하기"가 이 값으로 계산기를 연다.
- * (공유 주소 encodeToUrl 도 같은 a 를 쓴다.) 범위 밖·숫자 아님이면 null.
+ * (공유 주소도 같은 a 를 쓰고 decodeFromUrl 이 이 함수로 읽는다.) 범위 밖·숫자 아님이면 null.
  */
 export function areaFromQuery(search: string): number | null {
   const v = Number(new URLSearchParams(search).get('a'));
