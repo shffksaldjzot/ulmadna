@@ -78,6 +78,8 @@ export interface OrderRow extends AdOrder {
   advertiser_name: string;
   impressions: number;
   clicks: number;
+  /** 카드 결제 완료 기록이 묶여 있는지(못 읽었으면 null) */
+  card_paid: boolean | null;
 }
 
 /** 배너 파일 경로 → 공개 주소(네트워크 호출 없이 문자열만 만든다) */
@@ -120,8 +122,15 @@ export async function listOrders(limit = 300): Promise<{ orders: OrderRow[]; ban
       clk.set(k, (clk.get(k) ?? 0) + Number(e.clicks));
     }
   }
+  // 카드로 결제 완료된 주문(새 광고·연장) — 환불 확인창 글자용. 못 읽으면 모름(null)
+  let carded: Set<number> | null = new Set();
+  if (ids.length) {
+    const { data: pays, error: pe } = await sb.from('partner_payments').select('order_id').in('order_id', ids).eq('status', 'paid').limit(20000);
+    carded = pe ? null : new Set((pays ?? []).map((p) => Number(p.order_id)));
+  }
   const orders: OrderRow[] = rows.map((r) => ({
     ...r,
+    card_paid: carded ? carded.has(r.id) : null,
     // DB 의 'AD-P + 토탈 인테리어' 주문은 화면에서 AD-T 로 보인다(pricing.ts toDbSlot 설명)
     slot_kind: fromDbSlot(r.slot_kind, r.process),
     advertiser_name: names.get(r.advertiser_id) ?? `#${r.advertiser_id}`,
@@ -234,7 +243,10 @@ export async function createOrder(input: Record<string, unknown>): Promise<Res> 
   return { ok: true, id: Number(data.id) };
 }
 
-/** 입금 확인(paid) / 되돌리기(pending) / 환불(refunded). 환불이면 게재도 중지 */
+/**
+ * 입금 확인(paid) / 되돌리기(pending) / 환불(refunded). 환불이면 게재도 중지.
+ *   장부만 바꾼다 — 관리자 환불은 카드 취소까지 하는 server/admin/refundOrder.ts 를 쓸 것(2026-12-26)
+ */
 export async function setPayStatus(id: number, status: 'pending' | 'paid' | 'refunded', ref?: string | null): Promise<Res> {
   const sb = adminOrNull();
   if (!sb) return { ok: false, error: '저장소에 연결하지 못했어요' };

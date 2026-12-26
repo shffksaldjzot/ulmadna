@@ -64,10 +64,19 @@ export async function fetchPayment(paymentId: string): Promise<PortOnePayment | 
   }
 }
 
-/** 결제 취소(전액 또는 일부). 성공하면 true */
+/** 결제 취소(전액 또는 일부). 성공하면 true — 이유가 필요 없는 곳용 */
 export async function cancelPayment(paymentId: string, reason: string, amount?: number): Promise<boolean> {
+  return (await cancelPaymentResult(paymentId, reason, amount)).ok;
+}
+
+/**
+ * 결제 취소 + 실패 이유(2026년 12월 26일, 관리자 환불 단추에 이유를 보여 주려고).
+ *   - 포트원은 200 으로 답해도 취소 상태가 FAILED·REQUESTED 일 수 있어 SUCCEEDED 가 아니면 실패로 본다.
+ *   - 이미 전액 취소된 결제(PAYMENT_ALREADY_CANCELLED)는 돈이 돌아간 상태라 성공으로 본다(장부만 못 고친 건을 다시 맞출 때).
+ */
+export async function cancelPaymentResult(paymentId: string, reason: string, amount?: number): Promise<{ ok: true } | { ok: false; error: string }> {
   const key = secret();
-  if (!key) return false;
+  if (!key) return { ok: false, error: '포트원 연결 값이 없어요' };
   try {
     const res = await fetch(`${API}/payments/${encodeURIComponent(paymentId)}/cancel`, {
       method: 'POST',
@@ -75,8 +84,17 @@ export async function cancelPayment(paymentId: string, reason: string, amount?: 
       body: JSON.stringify(amount != null ? { reason, amount } : { reason }),
       cache: 'no-store',
     });
-    return res.ok;
+    const j = (await res.json().catch(() => null)) as { type?: string; message?: string; pgMessage?: string; cancellation?: { status?: string } } | null;
+    if (!res.ok) {
+      if (j?.type === 'PAYMENT_ALREADY_CANCELLED') return { ok: true };
+      return { ok: false, error: String(j?.pgMessage || j?.message || j?.type || `오류 ${res.status}`).slice(0, 200) };
+    }
+    const st = j?.cancellation?.status;
+    if (st === 'FAILED') return { ok: false, error: '카드사가 취소를 거절했어요' };
+    if (st === 'REQUESTED') return { ok: false, error: '취소 요청은 들어갔지만 아직 끝나지 않았어요. 잠시 뒤 다시 눌러 주세요' };
+    return { ok: true };
   } catch {
-    return false;
+    // 답을 못 받은 경우 — 취소가 됐는지 알 수 없다. 다시 눌러도 이미 취소된 결제면 두 번 나가지 않는다
+    return { ok: false, error: '포트원에서 답을 받지 못했어요. 잠시 뒤 다시 눌러 주세요' };
   }
 }

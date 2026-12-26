@@ -14,8 +14,7 @@ import crypto from 'crypto';
 import { adminOrNull } from '@/lib/ask/server';
 import { fromDbSlot } from '@/lib/ads/pricing';
 import { hashPassword } from '@/server/partner/crypto';
-import { refundPayment } from '@/server/partner/pay';
-import { setPayStatus } from '@/server/ads/store';
+import { refundOrder } from '@/server/admin/refundOrder';
 
 // ── 타입 ─────────────────────────────────────
 /** 목록 한 줄 */
@@ -182,9 +181,9 @@ export async function getAdminAdvertiser(id: number): Promise<AdvDetail | null> 
       clk.set(k, (clk.get(k) ?? 0) + num(e.clicks));
     }
   }
-  // 주문별 카드 결제 번호(새 광고 결제 중 paid 인 것)
+  // 주문별 카드 결제 번호(결제 완료인 것 — 30일 연장만 카드로 낸 주문도 환불 때 카드가 취소되므로 함께 센다)
   const payOf = new Map<number, string>();
-  for (const p of payments) if (p.order_id != null && p.kind === 'new' && p.status === 'paid') payOf.set(p.order_id, p.payment_id);
+  for (const p of payments) if (p.order_id != null && p.status === 'paid') payOf.set(p.order_id, p.payment_id);
   const orderList: AdvOrderRow[] = ordRows.map((o) => ({
     id: num(o.id),
     slot_kind: fromDbSlot(String(o.slot_kind), (o.process as string | null) ?? null),
@@ -291,24 +290,18 @@ export async function resetPassword(id: number): Promise<Res<{ mailed: boolean; 
 }
 
 /**
- * 주문 반려: 카드 결제 주문이면 결제 전액 취소(refundPayment), 계좌이체 주문이면 환불 처리만 한다.
+ * 주문 반려: 카드 결제 주문이면 결제 전액 취소, 계좌이체 주문이면 환불 처리만 한다(refundOrder — /admin/ads 환불과 같은 함수).
  *  어느 쪽이든 주문은 환불·중지가 된다. 광고주 소유 주문인지 먼저 확인한다.
  */
 export async function rejectOrder(advertiserId: number, orderId: number, reason: string): Promise<Res<{ card: boolean }>> {
   const sb = adminOrNull();
   if (!sb) return { ok: false, error: '저장소에 연결하지 못했어요' };
-  const { data: o } = await sb.from('ad_orders').select('id,pay_status,pay_method').eq('id', orderId).eq('advertiser_id', advertiserId).maybeSingle();
+  const { data: o } = await sb.from('ad_orders').select('id').eq('id', orderId).eq('advertiser_id', advertiserId).maybeSingle();
   if (!o) return { ok: false, error: '주문을 찾지 못했어요' };
-  if (o.pay_status === 'refunded') return { ok: false, error: '이미 환불된 주문이에요' };
   const why = reason.trim().slice(0, 200) || '관리자 반려';
-  const { data: p } = await sb.from('partner_payments').select('payment_id').eq('order_id', orderId).eq('kind', 'new').eq('status', 'paid').maybeSingle();
-  if (p) {
-    const r = await refundPayment(String(p.payment_id), why);
-    return r.ok ? { ok: true, data: { card: true } } : { ok: false, error: r.error };
-  }
-  // 카드 결제 기록이 없으면(계좌이체·무료) 주문만 환불·중지 처리
-  const r = await setPayStatus(orderId, 'refunded', undefined);
-  if (!r.ok) return { ok: false, error: r.error };
+  const r = await refundOrder(orderId, why);
+  if (!r.ok || r.data.card) return r;
+  // 카드 결제가 없던 주문(계좌이체·무료)은 반려 사유를 메모에 남긴다
   await sb.from('ad_orders').update({ note: `반려: ${why}`.slice(0, 300) }).eq('id', orderId);
   return { ok: true, data: { card: false } };
 }

@@ -140,9 +140,11 @@ export function OrderForm({ advertisers, sidos }: { advertisers: AdvOpt[]; sidos
 
 /** 주문 한 줄의 단추 모음 */
 export function OrderActions({
-  id, kind, payStatus, runStatus, hasBanner, hasDesktopBanner = false, clickUrl, phone,
+  id, kind, payStatus, cardPaid, runStatus, hasBanner, hasDesktopBanner = false, clickUrl, phone,
 }: {
   id: number; kind: SlotKind; payStatus: string; runStatus: string; hasBanner: boolean;
+  /** 카드로 결제 완료된 주문인지(환불 때 카드가 취소됨). 결제 기록을 못 읽었으면 null */
+  cardPaid: boolean | null;
   /** PC 그림(선택)이 올라가 있는지 — AD-H·AD-F 만 뜻이 있다 */
   hasDesktopBanner?: boolean;
   clickUrl: string | null; phone: string | null;
@@ -192,6 +194,14 @@ export function OrderActions({
     await act({ action: 'link', click_url: url, phone: tel });
   }
 
+  /** 환불 — 광고주 화면 "반려(환불)"과 같은 방식(사유 창). 카드 결제면 서버가 포트원 전액 취소까지 한다 */
+  async function refund() {
+    const what = cardPaid ? '카드 결제가 전액 취소돼요.' : cardPaid === null ? '카드 결제가 있으면 전액 취소돼요.' : '환불 처리돼요(카드 결제 없음).';
+    const reason = window.prompt(`환불 사유(선택). ${what} 게재도 중지돼요.`, '');
+    if (reason === null) return;
+    await act({ action: 'pay', status: 'refunded', reason });
+  }
+
   // 작은 단추: 2026-10-30 마우스를 올리면 바탕·테두리·글자가 함께 진해진다
   const b = 'px-2 py-1 rounded-md text-xs border border-gray-200 text-gray-600 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-900 whitespace-nowrap disabled:opacity-50';
   return (
@@ -200,7 +210,7 @@ export function OrderActions({
         <button className={`${b} !border-brown !text-brown`} disabled={busy} onClick={() => act({ action: 'pay', status: 'paid' }, '입금을 확인했나요? 결제 상태가 "입금 확인"으로 바뀌어요')}>입금 확인</button>
       )}
       {payStatus === 'paid' && <button className={b} disabled={busy} onClick={() => act({ action: 'pay', status: 'pending' }, '입금 확인을 취소할까요?')}>입금 취소</button>}
-      {payStatus !== 'refunded' && <button className={`${b} !text-red-700`} disabled={busy} onClick={() => act({ action: 'pay', status: 'refunded' }, '환불 처리할까요? 게재도 중지돼요')}>환불</button>}
+      {payStatus !== 'refunded' && <button className={`${b} !text-red-700`} disabled={busy} onClick={refund}>환불</button>}
       {SLOT_INFO[kind].width > 0 && (
         <>
           <button className={b} disabled={busy} onClick={() => fileRef.current?.click()}>{hasBanner ? '배너 교체' : '배너 올리기'}</button>

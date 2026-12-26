@@ -15,6 +15,7 @@ import {
   setPayStatus,
   setRunStatus,
 } from '@/server/ads/store';
+import { refundOrder } from '@/server/admin/refundOrder';
 import { ensureAutoBanner } from '@/server/banner/bannerAuto';
 
 export const dynamic = 'force-dynamic';
@@ -41,6 +42,11 @@ export async function POST(req: Request) {
       const st = body.status;
       if (!Number.isInteger(id) || (st !== 'paid' && st !== 'pending' && st !== 'refunded')) {
         return NextResponse.json({ error: '요청 형식이 달라요' }, { status: 400 });
+      }
+      // 환불: 카드 결제가 있으면 포트원 전액 취소가 성공한 뒤에만 상태를 바꾼다(2026-12-26, 광고주 화면 반려와 같은 함수)
+      if (st === 'refunded') {
+        r = await refundOrder(id, typeof body.reason === 'string' ? body.reason : '');
+        break;
       }
       r = await setPayStatus(id, st, typeof body.ref === 'string' ? body.ref.slice(0, 100) : undefined);
       break;

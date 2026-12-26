@@ -209,7 +209,7 @@ export default async function AdsPage() {
                         {fmt(o.impressions)} · {fmt(o.clicks)}<br /><span className="text-gray-400">클릭률 {ctr}{ctr === '-' ? '' : '%'}</span>
                       </td>
                       <td className="py-2 px-2 min-w-[220px]">
-                        <OrderActions id={o.id} kind={o.slot_kind} payStatus={o.pay_status} runStatus={o.run_status}
+                        <OrderActions id={o.id} kind={o.slot_kind} payStatus={o.pay_status} cardPaid={o.card_paid} runStatus={o.run_status}
                           hasBanner={!!o.banner_path} hasDesktopBanner={!!o.banner_desktop_path} clickUrl={o.click_url} phone={o.phone} />
                       </td>
                     </tr>

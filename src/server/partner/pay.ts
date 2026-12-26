@@ -19,7 +19,7 @@ import crypto from 'crypto';
 import { adminOrNull } from '@/lib/ask/server';
 import { AD_PROCESS_GROUPS, SLOT_INFO, addDaysStr, calcOrder, checkBanner, fromDbSlot, normalizeClickUrl, kstToday, toDbSlot, UNIT_DAYS, type SlotKind } from '@/lib/ads/pricing';
 import { BRIEF_MAX, EXTEND_TOO_EARLY, PARTNER_SLOTS, PARTNER_UNITS, badgeOf, briefProblem, canManage, cleanBrief, cleanPhone, extendSpanOk, imageKind, isPartnerRegion, newPaymentId, orderStartDay, quote, quoteNew, regionName } from '@/lib/partner/rules';
-import { cancelPayment, fetchPayment, payConfig } from './portone';
+import { cancelPayment, cancelPaymentResult, fetchPayment, payConfig } from './portone';
 import { BUCKET, firstFreeInfo, myOrder } from './store';
 import type { AutoResult } from '@/server/banner/bannerAuto';
 
@@ -321,9 +321,9 @@ export async function finalizePayment(paymentId: string, advertiserId: number | 
 }
 
 /**
- * 환불(관리자가 반려할 때) — 뼈대.
+ * 환불(관리자가 반려·환불할 때). 관리자 화면 두 곳은 server/admin/refundOrder.ts 를 거쳐 이 함수를 부른다.
  *   포트원 결제 전액 취소 → 결제 기록 'refunded' → 새 광고면 주문 환불·중지, 연장이면 늘린 기간을 되돌린다.
- *   TODO: 관리자 화면(광고 주문 반려 단추)에 연결은 관리자 화면 담당 작업자가 한다.
+ *   취소가 실패하면 아무것도 바꾸지 않고 이유를 돌려준다.
  */
 export async function refundPayment(paymentId: string, reason: string): Promise<Res<null>> {
   const sb = adminOrNull();
@@ -331,13 +331,22 @@ export async function refundPayment(paymentId: string, reason: string): Promise<
   const { data: row } = await sb.from('partner_payments').select('*').eq('payment_id', paymentId).maybeSingle();
   if (!row) return { ok: false, error: '결제를 찾지 못했어요' };
   if (row.status !== 'paid') return { ok: false, error: '결제 완료 건만 환불할 수 있어요' };
-  const ok = await cancelPayment(paymentId, reason.slice(0, 200) || '광고 반려');
-  if (!ok) return { ok: false, error: '포트원 결제 취소에 실패했어요' };
+  const c = await cancelPaymentResult(paymentId, reason.slice(0, 200) || '광고 반려');
+  if (!c.ok) return { ok: false, error: `카드 취소에 실패했어요: ${c.error}` };
   const nowIso = new Date().toISOString();
-  await sb.from('partner_payments').update({ status: 'refunded', refunded_at: nowIso }).eq('payment_id', paymentId);
+  // 'paid' → 'refunded' 를 먼저 잡는다. 바뀐 줄이 없으면 동시에 누른 다른 요청이 이미 처리한 것(연장 기간을 두 번 빼지 않게)
+  const { data: claimed, error: e1 } = await sb
+    .from('partner_payments')
+    .update({ status: 'refunded', refunded_at: nowIso })
+    .eq('payment_id', paymentId)
+    .eq('status', 'paid')
+    .select('payment_id');
+  if (e1) return { ok: false, error: '카드는 취소됐지만 결제 기록을 저장하지 못했어요. 다시 눌러 주세요' };
+  if (!claimed?.length) return { ok: false, error: '이미 환불된 결제예요' };
   if (row.order_id) {
     if (row.kind === 'new') {
-      await sb.from('ad_orders').update({ pay_status: 'refunded', run_status: 'stopped', note: `카드 환불: ${reason}`.slice(0, 300) }).eq('id', row.order_id);
+      const { error: e2 } = await sb.from('ad_orders').update({ pay_status: 'refunded', run_status: 'stopped', note: `카드 환불: ${reason}`.slice(0, 300) }).eq('id', row.order_id);
+      if (e2) return { ok: false, error: '카드는 취소됐지만 주문 상태를 저장하지 못했어요. 다시 눌러 주세요' };
     } else {
       const o = await myOrder(Number(row.advertiser_id), Number(row.order_id));
       if (o) {
