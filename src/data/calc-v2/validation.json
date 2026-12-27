@@ -1,12 +1,12 @@
 {
- "builtAt": "2026-12-22",
+ "builtAt": "2026-12-27",
  "known": {
   "n": 259,
   "homes": 249,
   "medianError": 15.8,
-  "bias": 0.0,
-  "under20": 17.2,
-  "over20": 24.1
+  "bias": 0.1,
+  "under20": 17.4,
+  "over20": 23.7
  },
  "before": {
   "medianError": 17.7,
@@ -15,18 +15,18 @@
   "over20": 16.6
  },
  "first": {
-  "n": 307,
-  "medianError": 18.9,
-  "bias": -5.3
+  "n": 308,
+  "medianError": 19.1,
+  "bias": -5.1
  },
  "asWritten": {
   "addOnly": {
-   "medianError": 18.9,
-   "bias": 12.0
+   "medianError": 18.8,
+   "bias": 11.9
   },
   "both": {
-   "medianError": 17.5,
-   "bias": 1.2
+   "medianError": 17.6,
+   "bias": 1.4
   }
  },
  "range": {
@@ -34,11 +34,11 @@
   "p25": 0.87,
   "p75": 1.27,
   "p90": 1.53,
-  "inside50": 49,
+  "inside50": 50,
   "inside80": 79
  },
  "bands": {
-  "30평대": 142,
+  "30평대": 143,
   "10평대": 16,
   "40평대": 28,
   "20평대": 121,
