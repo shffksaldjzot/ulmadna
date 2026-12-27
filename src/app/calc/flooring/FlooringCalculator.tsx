@@ -36,7 +36,8 @@ import {
   type FlooringProductOption,
 } from '@/lib/v1/flooringQuery';
 import { useFlooringCalc } from '@/lib/v1/useFlooringCalc';
-import { MIN_EXCLUSIVE_SQM, MAX_EXCLUSIVE_SQM } from '@/lib/v1/flooringEngineInput';
+import { MIN_EXCLUSIVE_SQM, MAX_EXCLUSIVE_SQM, toEngineInput } from '@/lib/v1/flooringEngineInput';
+import { useProductCosts } from '@/lib/v1/useProductCosts';
 import { MIN_SUPPLY_PYEONG, MAX_SUPPLY_PYEONG, isWithinRange, isRoomDimValid } from '../_components/inputRanges';
 import { formatManRange } from '@/lib/v1/money';
 // GA4 — 계산기 화면 진입 이벤트(마운트 1번만)
@@ -326,6 +327,14 @@ export default function FlooringCalculator({ products }: FlooringCalculatorProps
   // 면적 가정(assumed에 'area')으로 계산된 것이면 새 결과가 올 때까지 그것도 숨긴다.
   const areaChosen = view === 'simple' ? !!touchedMap.area && simpleAreaInRange : !!touchedMap.measure;
   const areaPending = !areaChosen || assumed.includes('area');
+  // 제품 시트의 "우리 집 기준 차액" — 시트를 열었을 때만 지금 조건으로 제품마다의 총액을 받는다(2026-12-27)
+  const areaTouched = { area: touchedMap.area && simpleAreaInRange, bay: true, scope: true };
+  const costRequest = sheetOpen
+    ? toEngineInput({ ...formForCalc, productCode: undefined, product: undefined, thicknessMm: undefined }, products, { touched: areaTouched })
+    : null;
+  const productCosts = useProductCosts('flooring', costRequest);
+  const costBasis =
+    costRequest?.mode === '실측' ? '잰 방' : costRequest?.exclusiveSqm ? `${costRequest.exclusiveSqm}㎡ 집` : `${costRequest?.pyeong ?? 34}평 집`;
   // 금액 자리에 대신 보여 줄 한 줄(설명글 최소화 — 캡션 한 줄)
   const areaPendingText = view === 'simple' ? '면적을 고르면 바로 나와요' : '실측을 넣으면 바로 나와요';
 
@@ -436,6 +445,10 @@ export default function FlooringCalculator({ products }: FlooringCalculatorProps
           touched={touchedMap.product}
           sheetOpen={sheetOpen}
           onSheetOpenChange={setSheetOpen}
+          costs={productCosts}
+          costBasis={costBasis}
+          showTotals={areaChosen}
+          thicknessMm={form.thicknessMm}
         />
       ),
     },

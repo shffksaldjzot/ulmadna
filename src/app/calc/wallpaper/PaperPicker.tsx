@@ -40,6 +40,8 @@ import type { WallpaperProductOption } from '@/lib/v1/wallpaperQuery';
 import { isShowableWallpaperProduct } from '@/lib/v1/wallpaperProductOptions';
 import ProductSheet, { PRODUCT_SHEET_CUSTOM, PRODUCT_SHEET_UNDECIDED } from '../_components/flow/ProductSheet';
 import type { PickerItem } from '../_components/flow/types';
+import type { ProductCosts } from '@/lib/v1/useProductCosts';
+import { diffText, midOf, totalText } from '../_components/productCostText';
 
 /** 직접 입력한 벽지 한 개의 모양 (폼 상태 product 칸과 같은 모양) */
 type CustomProduct = { rollPrice: number; widthCm: number; lengthM: number; repeatCm?: number };
@@ -131,6 +133,13 @@ export interface PaperPickerProps {
    * 보여줄지 판단하는 데 쓴다). 아직 한 번도 안 골랐으면 false.
    */
   touched?: boolean;
+
+  /** 목록 제품마다의 우리 집 총액 — 차액 표시용. 아직 못 받았으면 null */
+  costs?: ProductCosts | null;
+  /** 차액이 무엇 기준인지 — "34평 집" */
+  costBasis?: string;
+  /** 면적을 골랐는지 — 고르기 전에는 총액을 안 보인다(차액만) */
+  showTotals?: boolean;
 }
 
 /** 롤당 가격(원) → 화면 표기 "4.4만/롤". 만 단위 소수 첫째 자리까지, .0이면 떼고 보여 준다 */
@@ -140,20 +149,9 @@ function formatRollPrice(won: number): string {
   return `${text}만/롤`;
 }
 
-/** 만 단위 숫자 하나를 문자열로("2.6" 또는 "3") — formatRollPriceRange 전용 도우미 */
-function manText(won: number): string {
-  const man = Math.round((won / 10000) * 10) / 10;
-  return Number.isInteger(man) ? String(man) : man.toFixed(1);
-}
-
-/**
- * "아직 안 정했어요" 줄에 붙일 가격대 — "0.4만~2.6만/롤"(최저=최고면 "2.6만/롤" 하나만).
- * 이미 화면에 내려온 제품 목록의 값만 쓰고, 서버는 새로 안 부른다(2026-09-27 검수 지적 11번).
- */
-function formatRollPriceRange(minWon: number, maxWon: number): string {
-  const min = manText(minWon);
-  const max = manText(maxWon);
-  return min === max ? `${min}만/롤` : `${min}만~${max}만/롤`;
+/** 소폭(폭 60cm 이하)인가 — 방 하나 정도에 쓰는 좁은 롤 */
+function isNarrow(p: WallpaperProductOption): boolean {
+  return (p.widthCm ?? 0) > 0 && (p.widthCm as number) <= 60;
 }
 
 /** 바깥에서 받은 직접 입력 값 → 화면 칸 네 개 */
@@ -175,6 +173,9 @@ export default function PaperPicker({
   product,
   onSelect,
   touched = false,
+  costs = null,
+  costBasis,
+  showTotals = false,
 }: PaperPickerProps) {
   // "직접 입력" 폼 안에서 고르는 벽지 종류 — 이미 정해진 종류가 있으면 그걸로, 없으면 합지로 시작
   const [customKind, setCustomKind] = useState<PaperKind>(paperType ?? '합지');
@@ -287,39 +288,38 @@ export default function PaperPicker({
    * 같은 규칙 — 목록과 서버 "종류 전체 범위" 계산이 같은 제품 집합을 봐야 한다).
    * 2026-09-27 검수 지적 10번: 방 전용 소폭(53cm) 제품이 광폭 제품 사이에 브랜드순으로
    * 섞여 있어서 헷갈렸다 — 광폭(거실·일반용)을 먼저, 소폭(방 전용)은 뒤로 묶는다. 각 묶음
-   * 안에서는 원래 정렬(브랜드순 → 같은 브랜드면 싼 것부터)을 그대로 유지한다.
+   * 안에서는 싼 것부터 — 우리 집 총액을 받았으면 그 순서, 아직이면 롤 값 순서(2026-12-27).
    */
   function listOf(kind: PaperKind) {
     return products
       .filter((p) => p.kind === kind && isShowableWallpaperProduct(p))
       .sort((a, b) => {
-        const aNarrow = (a.widthCm ?? 0) > 0 && (a.widthCm as number) <= 60 ? 1 : 0;
-        const bNarrow = (b.widthCm ?? 0) > 0 && (b.widthCm as number) <= 60 ? 1 : 0;
-        if (aNarrow !== bNarrow) return aNarrow - bNarrow;
-        return a.brand.localeCompare(b.brand, 'en') || (a.price as number) - (b.price as number);
+        if (isNarrow(a) !== isNarrow(b)) return isNarrow(a) ? 1 : -1;
+        const [ca, cb] = [costs?.get(a.code), costs?.get(b.code)];
+        return ca && cb ? midOf(ca) - midOf(cb) : (a.price as number) - (b.price as number);
       });
   }
 
   // 종류별 목록 — 합지 먼저, 실크 다음(KIND_ORDER)
   const listsByKind = KIND_ORDER.map((kind) => ({ kind, list: listOf(kind) }));
 
-  // 맨 위 "[종류] 아직 안 정했어요" 줄들 — 오른쪽에 그 종류 전체 가격대(이미 화면에 내려온
-  // 목록의 최저~최고가만 쓴다, 서버를 새로 부르지 않는다 — 검수 지적 11번)
+  // 맨 위 "[종류] 아직 안 정했어요" 줄들 — 고르면 나올 총액 범위(합지는 광폭만, 계산과 같은 기준)
   const undecidedItems: PickerItem[] = listsByKind.map(({ kind, list }) => ({
     code: `${UNDECIDED_PREFIX}${kind}`,
     title: `[${kind}] 아직 안 정했어요`,
-    priceLabel:
-      list.length > 0
-        ? formatRollPriceRange(Math.min(...list.map((p) => p.price as number)), Math.max(...list.map((p) => p.price as number)))
-        : undefined,
+    priceLabel: showTotals ? totalText(list.filter((p) => !isNarrow(p)).map((p) => p.code), costs) : undefined,
   }));
 
-  // 실제 제품 줄들 — 이름 앞에 [합지]/[실크]를 붙인다
+  // 실제 제품 줄들 — 이름 앞에 [합지]/[실크]. 오른쪽은 맨 위 제품(가장 싼 광폭 합지)과의 차액이고
+  // 롤 값은 아랫줄로 내렸다: 롤 넓이가 제각각이라 롤 값끼리는 비교가 안 된다(2026-12-27)
+  const baseCode = listsByKind[0].list[0]?.code;
+  const baseCost = baseCode ? costs?.get(baseCode) : undefined;
   const productItems: PickerItem[] = listsByKind.flatMap(({ kind, list }) =>
     list.map((p) => ({
       code: p.code,
       title: `[${kind}] ${p.brand} ${p.name}`,
-      priceLabel: formatRollPrice(p.price as number),
+      subtitle: `${formatRollPrice(p.price as number)} · 폭 ${p.widthCm}cm`,
+      priceLabel: diffText(costs?.get(p.code), baseCost, p.code === baseCode),
     })),
   );
 
@@ -365,6 +365,7 @@ export default function PaperPicker({
         onSelect={onSheetSelect}
         // "아직 안 정했어요"는 종류마다 한 줄씩 items 맨 위에 직접 넣었으므로 시트 기본 줄은 숨긴다
         hideUndecided
+        note={costBasis ? `${costBasis} 기준` : undefined}
         customForm={
           <>
             {/* 직접 입력한 벽지의 종류 — 시공비가 종류마다 달라 엔진에 꼭 넘겨야 한다 */}

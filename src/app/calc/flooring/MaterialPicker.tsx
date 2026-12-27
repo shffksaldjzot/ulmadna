@@ -31,6 +31,8 @@ import type { FlooringDirectProduct, FlooringKind, FlooringProductOption } from 
 import { isShowableFlooringProduct } from '@/lib/v1/flooringProductOptions';
 import ProductSheet, { PRODUCT_SHEET_CUSTOM, PRODUCT_SHEET_UNDECIDED } from '../_components/flow/ProductSheet';
 import type { PickerItem } from '../_components/flow/types';
+import type { ProductCosts } from '@/lib/v1/useProductCosts';
+import { diffText, manOne, midOf, totalText } from '../_components/productCostText';
 
 /** 직접 입력 칸 전부(박스형·롤형 칸을 한 번에 들고 있는다)의 화면 값 — 빈 칸을 허용해야 해서 number | '' 로 든다 */
 type CustomFields = {
@@ -105,42 +107,30 @@ export interface MaterialPickerProps {
    */
   sheetOpen: boolean;
   onSheetOpenChange: (v: boolean) => void;
+
+  /** 목록 제품마다의 우리 집 총액 — 차액 표시용. 아직 못 받았으면 null */
+  costs?: ProductCosts | null;
+  /** 차액이 무엇 기준인지 — "34평 집" */
+  costBasis?: string;
+  /** 면적을 골랐는지 — 고르기 전에는 총액을 안 보인다(차액만) */
+  showTotals?: boolean;
+  /** 장판 — 제품을 안 정했을 때의 두께(mm) */
+  thicknessMm?: number;
 }
 
-/** 박스형은 "박스당 가격"이 판매가. 화면 표기 "4.4만/박스" */
-function formatBoxPrice(won: number): string {
-  const man = Math.round((won / 10000) * 10) / 10;
-  const text = Number.isInteger(man) ? String(man) : man.toFixed(1);
-  return `${text}만/박스`;
+/** 1평 = 3.3058㎡ */
+const SQM_PER_PYEONG = 3.3058;
+
+/** 까는 바닥 1평에 드는 자재값(원). 박스마다 담긴 면적이 달라 박스 값끼리는 비교가 안 된다 */
+function pricePerPyeong(p: FlooringProductOption): number {
+  const sqmPerUnit = p.saleUnit === '박스' ? (p.sqmPerBox as number) : (p.rollWidthM as number); // 롤은 1m 길이의 면적 = 폭
+  return ((p.price as number) / sqmPerUnit) * SQM_PER_PYEONG;
 }
 
-/** 롤형(장판)은 "m당 가격"이 판매가. 화면 표기 "1.2만/m" */
-function formatRollPrice(won: number): string {
-  const man = Math.round((won / 10000) * 10) / 10;
-  const text = Number.isInteger(man) ? String(man) : man.toFixed(1);
-  return `${text}만/m`;
-}
-
-/** 종류에 맞는 판매가 표기 문자열 */
-function formatPrice(p: FlooringProductOption): string {
-  return p.saleUnit === '박스' ? formatBoxPrice(p.price as number) : formatRollPrice(p.price as number);
-}
-
-/** 만 단위 숫자 하나를 문자열로("2.6" 또는 "3") — formatPriceRange 전용 도우미 */
-function manText(won: number): string {
-  const man = Math.round((won / 10000) * 10) / 10;
-  return Number.isInteger(man) ? String(man) : man.toFixed(1);
-}
-
-/**
- * "아직 안 정했어요" 줄에 붙일 가격대 — "1.2만~4.4만/박스"(최저=최고면 하나만).
- * 이미 화면에 내려온 제품 목록의 값만 쓰고, 서버는 새로 안 부른다(도배와 같은 규칙).
- */
-function formatPriceRange(minWon: number, maxWon: number, saleUnit: '박스' | 'm'): string {
-  const min = manText(minWon);
-  const max = manText(maxWon);
-  const suffix = saleUnit === '박스' ? '만/박스' : '만/m';
-  return min === max ? `${min}${suffix}` : `${min}만~${max}${suffix}`;
+/** 이름 아랫줄 — "95×800 · 7만/박스 · 3.19㎡" / 장판 "2.2만/m" */
+function specLine(p: FlooringProductOption): string {
+  const unit = p.saleUnit === '박스' ? [`${manOne(p.price as number)}/박스`, `${p.sqmPerBox}㎡`] : [`${manOne(p.price as number)}/m`];
+  return [p.variant, ...unit].filter(Boolean).join(' · ');
 }
 
 /** 바깥에서 받은 직접 입력 값 → 화면 칸 전부(빈 값은 '') */
@@ -167,6 +157,10 @@ export default function MaterialPicker({
   touched = false,
   sheetOpen,
   onSheetOpenChange,
+  costs = null,
+  costBasis,
+  showTotals = false,
+  thicknessMm,
 }: MaterialPickerProps) {
   // "직접 입력" 줄을 눌러서 그 아래 입력 폼을 펼쳐 둔 상태인지 — 값이 있으면 처음부터 펼친 채 시작한다.
   const [customFormOpen, setCustomFormOpen] = useState(product !== undefined);
@@ -291,30 +285,27 @@ export default function MaterialPicker({
   // 제품 집합이어야 한다(isShowableFlooringProduct, flooringProductOptions.ts 참고).
   const list = products
     .filter((p) => p.kind === kind && isShowableFlooringProduct(p))
-    .sort((a, b) => a.brand.localeCompare(b.brand, 'en') || (a.price as number) - (b.price as number));
+    // 싼 것부터 — 우리 집 총액을 받았으면 그 순서로, 아직이면 평당 자재값으로(2026-12-27)
+    .sort((a, b) => {
+      const [ca, cb] = [costs?.get(a.code), costs?.get(b.code)];
+      return ca && cb ? midOf(ca) - midOf(cb) : pricePerPyeong(a) - pricePerPyeong(b);
+    });
 
-  // 2026-09-27 저녁 지휘관 3차 검수 지적 9번: 이름+규격을 한 줄에 붙이니 이름이 길 때
-  // 가격표와 겹쳐 보였다("동화자연마루 나투스진 소폭 퓨어/어반 98×815 7.5만/박스").
-  // 이름은 title(한 줄 말줄임, ProductSheet가 이미 truncate 처리한다)로, 규격(98×815
-  // 같은 숫자 꼬리)은 subtitle(아랫줄 t-sub)로 내린다. 정렬 기준(브랜드 가나다 → 같은
-  // 브랜드 안 가격 낮은 순)은 이미 위 list 정렬과 같다.
-  const items: PickerItem[] = list.map((p) => ({
+  // 한 줄 = 이름 / 규격·박스 값 | 평당 값 / 기준(가장 싼 제품)과의 차액
+  const baseCost = list[0] ? costs?.get(list[0].code) : undefined;
+  const items: PickerItem[] = list.map((p, i) => ({
     code: p.code,
     title: `${p.brand} ${p.name}`,
-    subtitle: p.variant || undefined,
-    priceLabel: formatPrice(p),
+    subtitle: specLine(p),
+    priceLabel: `${manOne(pricePerPyeong(p))}/평`,
+    priceSub: diffText(costs?.get(p.code), baseCost, i === 0),
   }));
 
-  // "아직 안 정했어요" 줄 오른쪽에 붙일 그 종류 전체 가격대 — 이미 화면에 내려온 제품
-  // 목록(list)의 최저~최고가만 쓴다(서버를 새로 부르지 않는다, 도배와 같은 규칙)
-  const undecidedPriceLabel =
-    list.length > 0
-      ? formatPriceRange(
-          Math.min(...list.map((p) => p.price as number)),
-          Math.max(...list.map((p) => p.price as number)),
-          list[0].saleUnit,
-        )
-      : undefined;
+  // "아직 안 정했어요" — 고르면 나올 총액 범위(장판은 지금 두께 제품만)
+  const sameThickness = kind === '장판' && thicknessMm ? list.filter((p) => p.thicknessMm === thicknessMm) : [];
+  const undecidedPriceLabel = showTotals
+    ? totalText((sameThickness.length > 0 ? sameThickness : list).map((p) => p.code), costs)
+    : undefined;
 
   // 시트 안에서 강조 표시할 줄
   const selectedCode = customFormOpen
@@ -358,6 +349,8 @@ export default function MaterialPicker({
         selectedCode={selectedCode}
         onSelect={onSheetSelect}
         undecidedPriceLabel={undecidedPriceLabel}
+        // "/평"이 집 평형이 아니라 까는 바닥 넓이라는 것까지 한 줄로
+        note={`${costBasis ? `${costBasis} 기준 · ` : ''}평 = 까는 바닥`}
         customForm={
           kind === '장판' ? (
             <>

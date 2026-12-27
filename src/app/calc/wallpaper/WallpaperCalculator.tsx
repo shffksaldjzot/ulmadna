@@ -40,7 +40,8 @@ import {
   type WallpaperProductOption,
 } from '@/lib/v1/wallpaperQuery';
 import { useWallpaperCalc } from '@/lib/v1/useWallpaperCalc';
-import { describePreciseInput, MIN_EXCLUSIVE_SQM, MAX_EXCLUSIVE_SQM } from '@/lib/v1/wallpaperEngineInput';
+import { describePreciseInput, toEngineInput, MIN_EXCLUSIVE_SQM, MAX_EXCLUSIVE_SQM } from '@/lib/v1/wallpaperEngineInput';
+import { useProductCosts } from '@/lib/v1/useProductCosts';
 import {
   MIN_SUPPLY_PYEONG,
   MAX_SUPPLY_PYEONG,
@@ -439,6 +440,20 @@ export default function WallpaperCalculator({ products }: WallpaperCalculatorPro
   // 잠깐) 그것도 금액을 숨긴다. 그래야 사용자가 고른 면적과 다른 금액이 한순간도 안 보인다.
   const areaChosen = view === 'simple' ? !!touchedMap.area && simpleAreaInRange : !!touchedMap.measure;
   const areaPending = !areaChosen || assumed.includes('area');
+  // 제품 시트의 "우리 집 기준 차액" — 시트를 열었을 때만 지금 조건으로 제품마다의 총액을 받는다(2026-12-27).
+  // 벽지 종류를 고르기 전에도 열리는 시트라 종류 칸은 아무 값이나 채운다(서버가 두 종류를 다 낸다)
+  const costInput = sheetOpen
+    ? toEngineInput({ ...formForCalc, paperType: '실크', productCode: undefined, product: undefined }, products, {
+        touched: { area: touchedMap.area && simpleAreaInRange, bay: true, scope: true },
+      })
+    : null;
+  const productCosts = useProductCosts('wallpaper', costInput?.base ?? null);
+  const costBasis =
+    costInput?.base.mode === '평형'
+      ? costInput.base.exclusiveSqm
+        ? `${costInput.base.exclusiveSqm}㎡ 집`
+        : `${costInput.base.pyeong ?? 34}평 집`
+      : '잰 방';
   // 금액 자리에 대신 보여 줄 한 줄(설명글 최소화 — 캡션 한 줄)
   const areaPendingText = view === 'simple' ? '면적을 고르면 바로 나와요' : '실측을 넣으면 바로 나와요';
 
@@ -508,6 +523,9 @@ export default function WallpaperCalculator({ products }: WallpaperCalculatorPro
           product={form.product}
           onSelect={selectPaper}
           touched={touchedMap.product}
+          costs={productCosts}
+          costBasis={costBasis}
+          showTotals={areaChosen}
         />
       ),
     },

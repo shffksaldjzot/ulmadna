@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { calcFlooring } from '../flooring';
 import { calcWallpaper } from '../wallpaper';
-import { flooringSwitches, sheetThicknessCosts, wallpaperSwitches } from '../options';
+import { flooringProductCosts, flooringSwitches, sheetThicknessCosts, wallpaperProductCosts, wallpaperSwitches } from '../options';
 
 const F = { mode: '평형', pyeong: 34, bay: 3, scope: '전체' } as const;
 const W = { mode: '평형', pyeong: 34, bay: 3, isOld: true, removeOld: true } as const;
@@ -36,6 +36,26 @@ describe('장판 두께마다의 총액', () => {
       expect([t.min, t.max]).toEqual([min, max]);
     }
     expect(sheetThicknessCosts({ ...F, kind: '마루' })).toBeUndefined();
+  });
+});
+
+describe('제품마다의 총액', () => {
+  it('합치면 "아직 안 정했어요" 범위와 같다', () => {
+    for (const kind of ['마루', '장판', '데코타일'] as const) {
+      const list = flooringProductCosts({ ...F, kind, baseboard: false });
+      const { min, max } = calcFlooring({ ...F, kind, baseboard: false }).cost;
+      expect([Math.min(...list.map((c) => c.min)), Math.max(...list.map((c) => c.max))]).toEqual([min, max]);
+    }
+    const paper = wallpaperProductCosts({ ...W });
+    const all = (['합지', '실크'] as const).map((paperType) => calcWallpaper({ ...W, paperType }).cost);
+    expect(Math.min(...paper.map((c) => c.min))).toBe(Math.min(...all.map((c) => c.min)));
+    expect(Math.max(...paper.map((c) => c.max))).toBe(Math.max(...all.map((c) => c.max)));
+  });
+
+  it('박스 값이 싸 보여도 한 박스 넓이가 작으면 총액은 더 비싸다(이건 165폭 vs LX 강그린)', () => {
+    const list = flooringProductCosts({ ...F, kind: '마루', baseboard: false });
+    const of = (code: string) => list.find((c) => c.code === code)!;
+    expect(of('igeonmaru_geurin_165pok').min - of('lx_z_in_ganggeurin_peuro_daepyo_gyugyeok').min).toBeGreaterThan(1_000_000);
   });
 });
 

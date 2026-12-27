@@ -77,6 +77,8 @@ export interface ProductSheetProps {
    * 기본 false — 바닥재 등 다른 계산기는 예전과 똑같이 보인다.
    */
   hideUndecided?: boolean;
+  /** 제목 옆 작은 글자 — 값이 무엇 기준인지(예: "34평 집 기준") */
+  note?: string;
 }
 
 export default function ProductSheet({
@@ -89,6 +91,7 @@ export default function ProductSheet({
   customForm,
   undecidedPriceLabel,
   hideUndecided = false,
+  note,
 }: ProductSheetProps) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -177,9 +180,12 @@ export default function ProductSheet({
       >
         {/* 손잡이(모바일 전용 — 아래에서 올라오는 시트라는 느낌) */}
         <span className="w-10 h-1 rounded-full bg-line self-center md:hidden" />
-        <h3 id={titleId} className="t-section text-ink px-1 pt-2 pb-1">
-          {title}
-        </h3>
+        <div className="flex items-baseline justify-between gap-3 px-1 pt-2 pb-1">
+          <h3 id={titleId} className="t-section text-ink flex-none">
+            {title}
+          </h3>
+          {note && <span className="t-sub text-ink-2 truncate">{note}</span>}
+        </div>
 
         {/* 줄 사이에 1px --line 구분선 — 2026-09-27 검수 지적 10번.
             처음엔 Tailwind의 divide-y를 썼는데 버튼 기본 스타일(테두리 0 리셋)에 눌려
@@ -206,6 +212,7 @@ export default function ProductSheet({
               title={item.title}
               subtitle={item.subtitle}
               priceLabel={item.priceLabel}
+              priceSub={item.priceSub}
               // 기본 "아직 안 정했어요" 줄을 숨겼으면 목록 첫 줄이 맨 위라 위 구분선을 안 그린다
               topDivider={!(hideUndecided && i === 0)}
             />
@@ -243,6 +250,7 @@ function SheetRow({
   title,
   subtitle,
   priceLabel,
+  priceSub,
   topDivider = true,
 }: {
   selected: boolean;
@@ -250,6 +258,7 @@ function SheetRow({
   title: string;
   subtitle?: string;
   priceLabel?: string;
+  priceSub?: string;
   /** 위쪽에 1px --line 구분선을 그릴지 — 맨 첫 줄만 false로 넘긴다 */
   topDivider?: boolean;
 }) {
@@ -266,7 +275,12 @@ function SheetRow({
           <span className="t-body font-semibold text-ink truncate">{title}</span>
           {subtitle && <span className="t-sub text-ink-2 truncate">{subtitle}</span>}
         </span>
-        {priceLabel && <span className="t-sub text-ink-2 flex-none">{priceLabel}</span>}
+        {(priceLabel || priceSub) && (
+          <span className="flex-none flex flex-col items-end tabular-nums">
+            {priceLabel && <span className="t-body font-semibold text-ink">{priceLabel}</span>}
+            {priceSub && <span className="t-sub text-ink-2">{priceSub}</span>}
+          </span>
+        )}
         {selected && (
           <span className="flex-none w-5 h-5 rounded-full bg-accent text-white flex items-center justify-center">
             <IconCheck />
