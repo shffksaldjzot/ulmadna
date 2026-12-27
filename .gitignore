@@ -56,3 +56,5 @@ v2 data/
 # 단가표 생성기의 중간 산출물(후보 파일·표·변환한 엔진 코드)
 /scripts/calc-pricebook/out/
 __pycache__/
+# 견적 자료 주간 갱신기의 실행 기록
+/scripts/refresh-estimates/out/
