@@ -1,0 +1,19 @@
+/* 욕실 타일 3D 시험판 전용 스타일 (2026년 12월 27일)
+   이 폴더에서만 쓰는 유틸리티 클래스가 모든 페이지의 공용 CSS 에 섞여 무거워지지 않게 따로 만든다.
+   짝: src/app/globals.css 의 @source not 줄. 정식 화면으로 올릴 때 두 곳을 함께 지우면 된다.
+   globals.css 를 @reference 하면 그 안의 @source not 까지 따라와 아무 클래스도 안 만들어지므로 색 이름만 옮겨 적었다. */
+@import "tailwindcss/theme.css" layer(theme) theme(reference);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "./";
+
+@theme reference inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-press: var(--accent-press);
+  --color-danger: var(--red);
+  --color-v1-card-soft: var(--v1-card-soft);
+}
