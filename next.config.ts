@@ -51,6 +51,10 @@ const nextConfig: NextConfig = {
       { source: "/blog/exposed-vs-embedded-wiring-cost", destination: "/blog/outlet-add-embedded-vs-exposed-cost", permanent: true },
       { source: "/blog/system-aircon-vs-wall-aircon-cost", destination: "/blog/system-aircon-vs-wall-stand-comparison", permanent: true },
       { source: "/blog/electrical-panel-breaker-capacity-upgrade-cost", destination: "/blog/electrical-panel-breaker-upgrade-cost", permanent: true },
+      // 블로그 겹치는 글 합치기(2026-12-27)
+      { source: "/blog/old-house-wiring-replacement-vs-partial", destination: "/blog/old-apartment-rewiring-full-vs-partial", permanent: true },
+      { source: "/blog/refrigerator-cabinet-brand-vs-factory", destination: "/blog/refrigerator-cabinet-cost", permanent: true },
+      { source: "/blog/window-insulation-film-area-pricing", destination: "/blog/winter-window-insulation-film-cost", permanent: true },
       {
         // 옛 허브 홈 (정확히 /v1 인 경우만)
         source: "/v1",
