@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* 타일 3D 시험판은 자기 CSS(lab.css)를 따로 만든다 — 다른 페이지가 무거워지지 않게 여기서는 뺀다 */
+@source not "./calc/tile-3d-lab";
 
 :root {
   /* ── 정본 디자인 토큰(2026-09-15, 디자인 통일 작업 A) ──

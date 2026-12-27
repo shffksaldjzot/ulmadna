@@ -30,6 +30,7 @@
     "remark-rehype": "^11.1.2",
     "server-only": "0.0.1",
     "sharp": "^0.34.5",
+    "three": "^0.188.0",
     "unified": "^11.0.5",
     "xlsx": "^0.18.5"
   },
@@ -38,6 +39,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.188.0",
     "eslint": "^9",
     "eslint-config-next": "16.2.2",
     "tailwindcss": "^4",
