@@ -46,7 +46,7 @@ import { CALC_AD_PROCESS } from '@/lib/ads/pricing';
 // 2026-09-27 배포 전 검사관 지적 7번: 롤 수 범위·"제품 미정" 표시도 즉답 화면과 같은
 // 함수(formatRollsText·describeWallpaperAreaAssumptionLine)로 맞춘다 — 안 그러면 공유
 // 링크를 받은 사람이 보낸 사람과 다른 정보를 보게 된다.
-import { formatCostLineAmount, formatRollsText } from '../../_components/costLineFormat';
+import { formatCostLineWithQty, formatRollsText } from '../../_components/costLineFormat';
 import { describeWallpaperAreaAssumptionLine } from '../../_components/assumptionText';
 // 2026-09-30 지휘관 긴급 전달(중요 1 남은 부분) — 이 화면이 API(route.ts)와 같은 검증을
 // 거치게 한다. 공유 링크에 서버가 거절할 값(범위 밖 등)이 들어 있으면 계산 자체를 안 하고
@@ -225,7 +225,7 @@ export default async function WallpaperResultPage({ searchParams }: PageProps) {
   }
 
   const { result, assumed } = outcome;
-  const { quantity, cost } = result;
+  const { quantity, submaterials, cost } = result;
   // 로스 근거 라벨: 실제/추정/면적 기준으로 문구가 달라진다(설계 정본 카드1 규칙)
   const lossLabel =
     quantity.lossMode === '실제'
@@ -319,7 +319,7 @@ export default async function WallpaperResultPage({ searchParams }: PageProps) {
                 <div key={line.key} className={`py-[10px] ${i === cost.breakdown.length - 1 ? '' : 'border-b border-v1-line-2'}`}>
                   <div className="flex items-center justify-between">
                     <span className="text-[14px] text-ink-2">{line.name}</span>
-                    <span className="text-[14px] font-medium text-ink-2 tabular-nums">{formatCostLineAmount(line)}</span>
+                    <span className="text-[14px] font-medium text-ink-2 tabular-nums">{formatCostLineWithQty(line, submaterials.map((m) => m.key))}</span>
                   </div>
                   <p className="text-[12.5px] text-v1-text-disabled tabular-nums">{line.note}</p>
                 </div>

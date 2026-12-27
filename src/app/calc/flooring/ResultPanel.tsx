@@ -7,7 +7,8 @@
 //   2. 수량 한 줄 — 제품 미정(assumed에 'product')이면 수량도 범위로 보여준다(unitsRange)
 //   3. 면적·가정 한 줄(있을 때만) — "34평 · 84㎡ · 제품 미정" 또는 "34평 가정 · 제품 미정" 등
 //   4. 기준 줄
-//   5. 실별 보기(접힘) · 부자재 · 구성 보기(접힘)
+//   (금액 바로 아래) 철거·걸레받이 스위치와 차액
+//   5. 실별 보기(접힘) · 내역(접힘, 부자재 포함)
 //   6. 공유·문의
 //
 // 공유 버튼 규칙(도배와 같음): 3단계(자재·제품·면적)가 전부 완료됐고, 'area'·'measuring'
@@ -28,7 +29,6 @@ import { trackShare } from '@/lib/share-track';
 import { useEffect, useState, type ReactNode } from 'react';
 import Card from '@/components/v1/Card';
 import Collapsible from '@/components/v1/Collapsible';
-import Toggle from '@/components/v1/Toggle';
 import Button from '@/components/v1/Button';
 import Disclaimer from '@/components/v1/Disclaimer';
 import Toast, { showToast } from '@/components/v1/Toast';
@@ -38,7 +38,8 @@ import { type FlooringFormState, encodeFlooringForm } from '@/lib/v1/flooringQue
 import { trimFormForShare, describeAreaPair, type FlooringAssumption } from '@/lib/v1/flooringEngineInput';
 import type { FlooringCalcResultDTO, FlooringRange } from '@/lib/v1/useFlooringCalc';
 import { describeFlooringAreaAssumptionLine } from '../_components/assumptionText';
-import { formatCostLineAmount, formatUnitsRangeText } from '../_components/costLineFormat';
+import { formatCostLineWithQty, formatUnitsRangeText } from '../_components/costLineFormat';
+import CostSwitches from '../_components/CostSwitches';
 import { dimTransitionStyle } from '../_components/dimTransition';
 // GA4 — 결과 노출/구성 보기 펼침/공유 버튼 클릭 이벤트
 import { track } from '@/lib/analytics';
@@ -58,9 +59,9 @@ export interface ResultPanelProps {
   allDone: boolean;
   /** "결과 공유" 버튼이 링크를 만들 때 쓰는 현재 폼 상태 */
   form: FlooringFormState;
-  /** 구성 보기의 "기존 바닥재 철거" 토글 */
+  /** 금액 아래 "기존 바닥재 철거" 토글 */
   onRemoveOldChange: (v: boolean) => void;
-  /** 구성 보기의 "걸레받이 교체" 토글 */
+  /** 금액 아래 "걸레받이 교체" 토글 */
   onBaseboardChange: (v: boolean) => void;
   /** 결과 카드 바로 아래 광고 자리(AD-P 공정 스폰서). 결과가 보일 때만 계산기 화면이 넘긴다(2026-10-29) */
   adAfterCard?: ReactNode;
@@ -159,12 +160,33 @@ export default function ResultPanel({
           )}
         </p>
 
+        {/* 무엇이 든 금액인지 — 스위치와 차액(2026-12-27) */}
+        <CostSwitches
+          items={[
+            {
+              key: 'removeOld',
+              label: '기존 바닥 철거',
+              on: form.removeOld ?? true,
+              onChange: onRemoveOldChange,
+              amount: result.switches?.removeOld,
+            },
+            {
+              key: 'baseboard',
+              label: '걸레받이 교체',
+              // 값이 없는 옛 공유 링크는 보낸 사람이 본 대로 "켬"
+              on: form.baseboard ?? true,
+              onChange: onBaseboardChange,
+              amount: result.switches?.baseboard,
+            },
+          ]}
+        />
+
         {/* 2. 수량 한 줄 — 제품 미정이면 범위로("19~46박스"), 최소=최대면 하나만.
             2026-09-27 저녁 지휘관 3차 검수 지적 8번: 면적은 정수로("68.1㎡" → "68㎡"),
             장 수 앞의 "총"은 뺀다("총 816장" → "816장"). */}
         {/* 2026-10-03 사장 지적 1번: 수량 요약 줄이 접힘 속 세부보다 흐려 보이던 문제 —
             크기(15px)·색(ink)은 그대로, 수량 숫자라 굵기만 600으로 올렸다 */}
-        <p className="t-body font-semibold text-ink tabular-nums pt-2 border-t border-v1-line-2 flex flex-wrap gap-x-1">
+        <p className="t-body font-semibold text-ink tabular-nums pt-1 flex flex-wrap gap-x-1">
           {[
             formatUnitsRangeText(quantity.units, quantity.unitsRange, unitLabel),
             `바닥 ${Math.round(quantity.floorSqm)}㎡`,
@@ -205,60 +227,16 @@ export default function ResultPanel({
           </div>
         </Collapsible>
 
-        {/* 5. 부자재 */}
-        <h2 className="text-[14px] font-semibold text-ink-2 border-t border-v1-line-2 pt-3 mt-1">부자재</h2>
-        <div className="flex flex-col">
-          {submaterials.map((s, i) => (
-            <div key={s.key} className={`py-[10px] ${i === submaterials.length - 1 ? '' : 'border-b border-v1-line-2'}`}>
-              <div className="flex items-center justify-between">
-                <span className="text-[14px] text-ink-2">{s.name}</span>
-                <span className="text-[14px] font-medium text-ink-2 tabular-nums">
-                  {formatNum(s.qty)}
-                  {s.unit}
-                </span>
-              </div>
-              <p className="text-[12.5px] text-v1-text-disabled tabular-nums">
-                {s.basis}
-                {s.grade === 'C' && !s.basis.includes('추정') ? ' · 추정' : ''}
-              </p>
-            </div>
-          ))}
-        </div>
-
-        {/* 구성 보기 — 기본으로 전부 펼쳐 보여준다. 견적은 전부 구축 기준이라 맨 위에
-            토글 2개(기존 바닥재 철거 · 걸레받이 교체)를 두고 사용자가 보고 판단한다. */}
-        <Collapsible title="구성 보기" defaultOpen onOpen={() => track('calc_detail_open', { process: 'flooring' })}>
+        {/* 내역 — 접어 둔다(2026-12-27). 부자재는 여기에 수량까지 있어 따로 한 번 더 적지 않는다.
+            스위치는 금액 바로 아래(CostSwitches)로 올렸다 */}
+        <Collapsible title="내역" onOpen={() => track('calc_detail_open', { process: 'flooring' })}>
           <div className="flex flex-col">
-            <div className="py-[10px] border-b border-v1-line-2 flex items-center justify-between gap-3">
-              <div className="flex flex-col gap-[2px] min-w-0">
-                <span className="text-[14px] text-ink-2">기존 바닥재 철거</span>
-                <span className="text-[12.5px] text-v1-text-disabled">구축 기준 견적 · 끄면 철거비를 뺍니다</span>
-              </div>
-              <Toggle
-                checked={form.removeOld ?? true}
-                onChange={onRemoveOldChange}
-                label="기존 바닥재 철거 포함"
-                className="flex-none"
-              />
-            </div>
-            <div className="py-[10px] border-b border-v1-line-2 flex items-center justify-between gap-3">
-              <div className="flex flex-col gap-[2px] min-w-0">
-                <span className="text-[14px] text-ink-2">걸레받이 교체</span>
-                <span className="text-[12.5px] text-v1-text-disabled">끄면 걸레받이 비용을 뺍니다</span>
-              </div>
-              <Toggle
-                checked={form.baseboard ?? true}
-                onChange={onBaseboardChange}
-                label="걸레받이 교체 포함"
-                className="flex-none"
-              />
-            </div>
             {cost.breakdown.map((line, i) => (
               <div key={line.key} className={`py-[10px] ${i === cost.breakdown.length - 1 ? '' : 'border-b border-v1-line-2'}`}>
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-[14px] text-ink-2 min-w-0 truncate">{line.name}</span>
                   <span className="text-[14px] font-medium text-ink-2 tabular-nums whitespace-nowrap flex-none">
-                    {formatCostLineAmount(line)}
+                    {formatCostLineWithQty(line, submaterials.map((m) => m.key))}
                   </span>
                 </div>
                 <p className="text-[12.5px] text-v1-text-disabled tabular-nums">{line.note}</p>

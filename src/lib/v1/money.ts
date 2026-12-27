@@ -24,3 +24,10 @@ export function formatManRange(min: number, max: number): string {
 export function formatNum(n: number): string {
   return n.toLocaleString('ko-KR');
 }
+
+/** 자리가 좁은 곳의 범위 표기 → "60~78만원" (같으면 "60만원") */
+export function formatManShort(min: number, max: number): string {
+  const a = toMan(min).toLocaleString('ko-KR');
+  const b = toMan(max).toLocaleString('ko-KR');
+  return a === b ? `${a}만원` : `${a}~${b}만원`;
+}

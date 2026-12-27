@@ -90,6 +90,16 @@ export function formatCostLineAmount(line: CostLineLike): string {
 }
 
 /**
+ * 내역 한 줄(2026-12-27) — 부자재 목록을 따로 안 그리는 대신, 단가가 범위인 부자재도 수량을 앞에 붙인다.
+ * 예: "70.4m · 61만~101만원". 자재·시공·철거·경비 줄은 수량이 제품에 따라 갈리거나 뜻이 없어 그대로 둔다.
+ */
+export function formatCostLineWithQty(line: CostLineLike, submaterialKeys: readonly string[]): string {
+  const text = formatCostLineAmount(line);
+  const hidden = submaterialKeys.includes(line.key) && line.unitPriceMin !== line.unitPriceMax;
+  return hidden ? `${formatNum(line.qty)}${line.unit} · ${text}` : text;
+}
+
+/**
  * 수량 줄의 대표 수량 표기 — "19~46롤"(제품 미정이라 범위일 때, 최소=최대면 하나만) 또는
  * "46롤"(제품을 골라서 값이 하나일 때). 단위 이름(롤·박스·m 등)을 인자로 받아 도배·바닥재
  * 둘 다 이 함수 하나로 쓴다.

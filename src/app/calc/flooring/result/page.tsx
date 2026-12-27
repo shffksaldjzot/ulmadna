@@ -46,7 +46,7 @@ import AdSlot from '@/components/ads/AdSlot';
 import { CALC_AD_PROCESS } from '@/lib/ads/pricing';
 // 만 원 미만 원 단위 표기 + 수량 범위 표기 — 즉답 화면(ResultPanel.tsx)과 완전히 같은
 // 규칙을 쓰려고 공용 파일(원래 도배 전용이었으나 9장 작업으로 _components/로 옮김)에서 가져온다
-import { formatCostLineAmount, formatUnitsRangeText } from '../../_components/costLineFormat';
+import { formatCostLineWithQty, formatUnitsRangeText } from '../../_components/costLineFormat';
 import { describeFlooringAreaAssumptionLine } from '../../_components/assumptionText';
 // 2026-09-30 지휘관 긴급 전달(중요 1 남은 부분) — 이 화면이 API(route.ts)와 같은 검증을
 // 거치게 한다(도배와 같은 이유).
@@ -187,7 +187,7 @@ export default async function FlooringResultPage({ searchParams }: PageProps) {
   }
 
   const { result, assumed } = outcome;
-  const { quantity, cost } = result;
+  const { quantity, submaterials, cost } = result;
   const unitLabel = quantity.unit === '박스' ? '박스' : 'm';
   const lossLabel = quantity.lossMode === '실제' ? `실제 로스 ${quantity.lossPct}%` : `추정 로스 ${quantity.lossPct}%`;
 
@@ -276,7 +276,7 @@ export default async function FlooringResultPage({ searchParams }: PageProps) {
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-[14px] text-ink-2 min-w-0 truncate">{line.name}</span>
                     <span className="text-[14px] font-medium text-ink-2 tabular-nums whitespace-nowrap flex-none">
-                      {formatCostLineAmount(line)}
+                      {formatCostLineWithQty(line, submaterials.map((m) => m.key))}
                     </span>
                   </div>
                   <p className="text-[12.5px] text-v1-text-disabled tabular-nums">{line.note}</p>
