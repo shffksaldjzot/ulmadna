@@ -2,7 +2,7 @@
   <title>시스템 에어컨 후회 4가지가 드러나는 시점 — 위치·소음·누수·결로</title>
   <rect width="800" height="400" fill="#fbf8f4"/>
   <text x="400" y="38" text-anchor="middle" font-size="20" font-weight="700" fill="#2b2b2b">시스템 에어컨 후회, 언제 드러나나</text>
-  <text x="400" y="60" text-anchor="middle" font-size="12" fill="#7a7a7a">늦게 드러날수록 되돌리는 비용이 커집니다 · 실제 견적 빅데이터 1,000건+ 기준</text>
+  <text x="400" y="60" text-anchor="middle" font-size="12" fill="#7a7a7a">늦게 드러날수록 되돌리는 비용이 커집니다 · 실제 견적서 기준</text>
 
   <!-- timeline axis -->
   <line x1="60" y1="120" x2="740" y2="120" stroke="#d9d2c8" stroke-width="3"/>

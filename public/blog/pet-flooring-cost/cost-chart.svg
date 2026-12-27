@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" font-family="Pretendard, Apple SD Gothic Neo, Malgun Gothic, sans-serif">
   <rect width="800" height="520" fill="#fffdf9"/>
   <text x="400" y="38" text-anchor="middle" font-size="20" font-weight="700" fill="#2b2b2b">펫장판 가격 — 강아지 미끄럼 방지 바닥 방법별 총액 (34평/84타입, 만원)</text>
-  <text x="400" y="60" text-anchor="middle" font-size="12" fill="#777">실제 바닥 시공면적 24~25평 기준 · 자재+시공비 · 철거·부가세 별도 · 실제 견적 데이터 1,000건+</text>
+  <text x="400" y="60" text-anchor="middle" font-size="12" fill="#777">실제 바닥 시공면적 24~25평 기준 · 자재+시공비 · 철거·부가세 별도 · 실제 견적서</text>
   <!-- axis -->
   <line x1="150" y1="90" x2="150" y2="460" stroke="#ccc"/>
   <line x1="150" y1="460" x2="760" y2="460" stroke="#ccc"/>

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 520" font-family="'Pretendard','Apple SD Gothic Neo',sans-serif" role="img" aria-label="구옥 리모델링 비용 30평 기준 공사 범위별 가격 범위 — 부분수리 2,500만~4,500만, 실거주형 5,000만~8,000만, 내외부 전체 8,000만~1억2,000만, 비교용 30평대 구축 아파트 올수리 4,600만~6,900만">
   <rect width="860" height="520" fill="#ffffff"/>
   <text x="40" y="46" font-size="25" font-weight="700" fill="#2b2b2b">구옥 리모델링 비용 — 30평 단독주택 공사 범위별 (단위: 만원)</text>
-  <text x="40" y="74" font-size="15" fill="#8a8a8a">실제 견적 빅데이터 기준 · 지붕 골조·기초·정화조·마당은 별도 · 부가세 포함 여부 확인</text>
+  <text x="40" y="74" font-size="15" fill="#8a8a8a">실제 견적서 기준 · 지붕 골조·기초·정화조·마당은 별도 · 부가세 포함 여부 확인</text>
 
   <!-- axis grid: 0 ~ 13,000 mapped to x 250 ~ 820 -->
   <g stroke="#e6e6e6" stroke-width="1">

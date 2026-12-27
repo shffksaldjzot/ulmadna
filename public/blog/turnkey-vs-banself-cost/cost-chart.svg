@@ -10,7 +10,7 @@
   </style>
   <rect width="800" height="460" fill="#fbf8f4"/>
   <text x="40" y="38" class="t h">턴키 vs 반셀프 — 공사 범위별 비용 범위 (34평/84타입)</text>
-  <text x="40" y="58" class="t s">단위: 만원 · 실제 견적 빅데이터 기준 · 막대 = 최소~최대 범위</text>
+  <text x="40" y="58" class="t s">단위: 만원 · 실제 견적서 기준 · 막대 = 최소~최대 범위</text>
 
   <!-- legend -->
   <rect x="560" y="28" width="14" height="14" rx="3" fill="#c96a4a"/>

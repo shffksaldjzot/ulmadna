@@ -9,7 +9,7 @@
   </style>
   <rect width="800" height="470" fill="#fbf8f4"/>
   <text x="32" y="38" class="t title">식기세척기 설치 비용 — 우리 집은 어느 구간?</text>
-  <text x="32" y="60" class="t sub">12~14인용 빌트인 기준 · 제품값 제외 · 실제 견적 빅데이터 1,000건+ 정리</text>
+  <text x="32" y="60" class="t sub">12~14인용 빌트인 기준 · 제품값 제외 · 실제 견적서 정리</text>
 
   <!-- axis: 0 ~ 35만 → x 260..760 -->
   <g class="t axis">

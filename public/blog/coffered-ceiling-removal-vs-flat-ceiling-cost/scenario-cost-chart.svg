@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" font-family="-apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
   <rect width="800" height="560" fill="#fffdf9"/>
   <text x="40" y="44" font-size="22" font-weight="700" fill="#2b2b2b">우물천장 철거 비용 vs 그대로 두기 — 34평/84타입 거실 1곳 총액</text>
-  <text x="40" y="68" font-size="13" fill="#7a7a7a">단위: 만원 · 실제 견적 빅데이터 1,000건+ 기준 · 목공+도배+조명 이설까지 합친 금액</text>
+  <text x="40" y="68" font-size="13" fill="#7a7a7a">단위: 만원 · 실제 견적서 기준 · 목공+도배+조명 이설까지 합친 금액</text>
 
   <!-- axis -->
   <g stroke="#e6e0d8" stroke-width="1">

@@ -10,7 +10,7 @@
   </style>
   <rect width="800" height="520" fill="#fbf8f4"/>
   <text x="32" y="38" class="t title">냉장고장 제작 비용 — 구성별 실제 가격 범위</text>
-  <text x="32" y="60" class="t sub">일반 업체 기준 · 냉장고 제품값 제외 · 실제 견적 빅데이터 1,000건+ 정리</text>
+  <text x="32" y="60" class="t sub">일반 업체 기준 · 냉장고 제품값 제외 · 실제 견적서 정리</text>
 
   <!-- axis: 0 ~ 700만 → x 250..740 (0.7px/만) -->
   <g class="t axis">

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" font-family="'Apple SD Gothic Neo','Noto Sans KR',sans-serif">
   <rect width="800" height="520" fill="#fdfaf7"/>
   <text x="40" y="46" font-size="22" font-weight="700" fill="#2d2a26">TV 벽걸이 vs 스탠드 — 초기 설치비 + 이사 1회 이전비</text>
-  <text x="40" y="72" font-size="13" fill="#8a8378">실제 견적 빅데이터 기준 · TV 본체 가격 제외 (단위: 만원)</text>
+  <text x="40" y="72" font-size="13" fill="#8a8378">실제 견적서 기준 · TV 본체 가격 제외 (단위: 만원)</text>
 
   <!-- legend -->
   <rect x="560" y="86" width="14" height="14" rx="3" fill="#c96f4a"/>

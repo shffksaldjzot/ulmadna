@@ -9,7 +9,7 @@
   </style>
   <rect width="800" height="360" fill="#fbf8f4"/>
   <text x="32" y="38" class="t title">팬트리 선반 비용 — 방식별 실제 가격 범위</text>
-  <text x="32" y="60" class="t sub">자재+설치 총액 기준 · 실제 견적 빅데이터 1,000건+ 정리</text>
+  <text x="32" y="60" class="t sub">자재+설치 총액 기준 · 실제 견적서 정리</text>
 
   <!-- axis: 0 ~ 160만 → x 250..730 (3px/만) -->
   <g class="t axis">

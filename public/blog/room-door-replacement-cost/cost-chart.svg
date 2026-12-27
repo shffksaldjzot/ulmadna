@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" font-family="'Apple SD Gothic Neo','Malgun Gothic',sans-serif">
   <rect width="800" height="400" fill="#FDFBF8"/>
   <text x="30" y="42" font-size="22" font-weight="700" fill="#3D3833">방문 교체 비용 비교 — 방법별 (1짝·1세트 기준)</text>
-  <text x="30" y="66" font-size="13" fill="#8A8177">실제 견적 빅데이터 1,000건+ 기준 · 철거·시공비 포함 가격대</text>
+  <text x="30" y="66" font-size="13" fill="#8A8177">실제 견적서 기준 · 철거·시공비 포함 가격대</text>
 
   <!-- grid -->
   <g stroke="#E8E1D8" stroke-width="1">

@@ -9,7 +9,7 @@
   </style>
   <rect width="800" height="470" fill="#fbf8f4"/>
   <text x="32" y="38" class="t title">보관이사 비용 — 평형별 총액 (1차 이사 + 1개월 보관 + 2차 이사)</text>
-  <text x="32" y="60" class="t sub">사다리차 왕복 포함 · 부가세 별도 · 실제 견적 빅데이터 1,000건+ 정리</text>
+  <text x="32" y="60" class="t sub">사다리차 왕복 포함 · 부가세 별도 · 실제 견적서 정리</text>
 
   <!-- axis: 0 ~ 500만 → x 260..760 (1px = 1만) -->
   <g class="t axis">

@@ -80,5 +80,5 @@
   <!-- warning -->
   <rect x="40" y="375" width="720" height="44" rx="10" fill="#fdf1ec" stroke="#f0c9b8"/>
   <text x="400" y="393" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b3532f">①을 목공 뒤로 미루면 천장을 다시 뜯습니다 — 목공·도배 복구 50만~200만원+, 배관 노출·단내림 추가</text>
-  <text x="400" y="410" text-anchor="middle" font-size="11" fill="#8a6a5a">실제 견적 빅데이터 1,000건+ 기준 · 샷시 교체 시 철거 → 샷시 → 에어컨 ① 순서</text>
+  <text x="400" y="410" text-anchor="middle" font-size="11" fill="#8a6a5a">실제 견적서 기준 · 샷시 교체 시 철거 → 샷시 → 에어컨 ① 순서</text>
 </svg>

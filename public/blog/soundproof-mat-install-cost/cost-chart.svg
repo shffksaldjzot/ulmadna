@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460" font-family="Pretendard, Apple SD Gothic Neo, Malgun Gothic, sans-serif">
   <rect width="800" height="460" fill="#fffdf9"/>
   <text x="400" y="38" text-anchor="middle" font-size="20" font-weight="700" fill="#2b2b2b">층간소음매트 시공 비용 — 거실+복도+주방 기준 (만원)</text>
-  <text x="400" y="60" text-anchor="middle" font-size="12" fill="#777">시공형 TPU 조립매트(전문 시공) vs 셀프 롤·퍼즐매트 · 실제 견적 데이터 1,000건+</text>
+  <text x="400" y="60" text-anchor="middle" font-size="12" fill="#777">시공형 TPU 조립매트(전문 시공) vs 셀프 롤·퍼즐매트 · 실제 견적서</text>
   <!-- axis -->
   <line x1="150" y1="90" x2="150" y2="400" stroke="#ccc"/>
   <line x1="150" y1="400" x2="760" y2="400" stroke="#ccc"/>

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 440" font-family="'Apple SD Gothic Neo','Noto Sans KR',sans-serif">
   <rect width="800" height="440" fill="#fdfaf7"/>
   <text x="40" y="46" font-size="22" font-weight="700" fill="#2d2a26">인테리어 필름 자재 등급별 m²당 단가</text>
-  <text x="40" y="72" font-size="13" fill="#8a8378">실제 견적 빅데이터 기준 · 자재 단가 (단위: 만원/m²)</text>
+  <text x="40" y="72" font-size="13" fill="#8a8378">실제 견적서 기준 · 자재 단가 (단위: 만원/m²)</text>
 
   <!-- grid : x = 190 + 만원*100 -->
   <g stroke="#e8e2da" stroke-width="1">

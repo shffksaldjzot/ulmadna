@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" font-family="-apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
   <rect width="800" height="560" fill="#fffdf9"/>
   <text x="40" y="44" font-size="22" font-weight="700" fill="#2b2b2b">디아망 도배 가격 vs 일반 실크 — 평형별 전체 도배 견적 범위</text>
-  <text x="40" y="68" font-size="13" fill="#7a7a7a">단위: 만원 · 자재+시공 포함 · 실제 견적 빅데이터 1,000건+ 기준 · 천장·밑작업 조건에 따라 변동</text>
+  <text x="40" y="68" font-size="13" fill="#7a7a7a">단위: 만원 · 자재+시공 포함 · 실제 견적서 기준 · 천장·밑작업 조건에 따라 변동</text>
 
   <!-- legend -->
   <rect x="40" y="86" width="14" height="14" rx="3" fill="#cfc4b8"/>

@@ -48,5 +48,5 @@
   <text x="752" y="440" font-size="13" font-weight="600" fill="#ffffff" text-anchor="end">140~210</text>
 
   <text x="40" y="520" font-size="13" fill="#a0a0a0">※ 셀프는 벽지·풀·초배지·부자재·기본 도구 합계, 시간과 실패 비용은 제외. 업체는 자재+시공 표준 조건.</text>
-  <text x="40" y="542" font-size="13" fill="#a0a0a0">※ 실제 견적 빅데이터 1,000건+와 공개 단가 자료 교차 기준. 벽 상태·천장·거주 중 시공에 따라 달라집니다.</text>
+  <text x="40" y="542" font-size="13" fill="#a0a0a0">※ 실제 견적서와 공개 단가 자료 교차 기준. 벽 상태·천장·거주 중 시공에 따라 달라집니다.</text>
 </svg>

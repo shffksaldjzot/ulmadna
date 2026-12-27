@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 380" font-family="'Pretendard','Apple SD Gothic Neo',sans-serif" role="img" aria-label="34평 84타입 기준 전기 배선 부분 보수와 전체 교체 비용 범위 비교 막대그래프">
   <rect width="860" height="380" fill="#ffffff"/>
   <text x="40" y="46" font-size="24" font-weight="700" fill="#2b2b2b">34평/84타입 — 부분 보수 vs 전체 교체 비용 범위</text>
-  <text x="40" y="72" font-size="15" fill="#8a8a8a">단위: 만원 · 실제 견적 빅데이터 기준 · 부가세 별도 견적 포함</text>
+  <text x="40" y="72" font-size="15" fill="#8a8a8a">단위: 만원 · 실제 견적서 기준 · 부가세 별도 견적 포함</text>
 
   <!-- axis -->
   <line x1="230" y1="110" x2="230" y2="330" stroke="#dddddd" stroke-width="1.5"/>

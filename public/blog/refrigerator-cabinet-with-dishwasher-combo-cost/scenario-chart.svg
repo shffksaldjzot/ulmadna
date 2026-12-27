@@ -31,5 +31,5 @@
   <text x="680" y="470" font-size="12" fill="#999" text-anchor="middle">매립 전용선+증설 35~100</text>
   <text x="680" y="488" font-size="12" fill="#999" text-anchor="middle">배관 철거·재배관 10~15</text>
 
-  <text x="40" y="512" font-size="13" fill="#a0a0a0">※ 실제 견적 빅데이터 1,000건+ 및 설치 단가표 기준. 한전 계약전력 증설(30~50만원)은 세대 용량 부족 시에만 추가.</text>
+  <text x="40" y="512" font-size="13" fill="#a0a0a0">※ 실제 견적서 및 설치 단가표 기준. 한전 계약전력 증설(30~50만원)은 세대 용량 부족 시에만 추가.</text>
 </svg>

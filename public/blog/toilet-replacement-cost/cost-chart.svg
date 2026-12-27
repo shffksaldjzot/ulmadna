@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" font-family="'Apple SD Gothic Neo','Noto Sans KR',sans-serif">
   <rect width="800" height="470" fill="#fdfaf7"/>
   <text x="40" y="46" font-size="22" font-weight="700" fill="#2d2a26">변기 교체 비용 — 종류별 범위</text>
-  <text x="40" y="72" font-size="13" fill="#8a8378">실제 견적 빅데이터 기준 · 제품+시공 총액 (단위: 만원)</text>
+  <text x="40" y="72" font-size="13" fill="#8a8378">실제 견적서 기준 · 제품+시공 총액 (단위: 만원)</text>
 
   <!-- grid : x = 150 + 만원*5.4 -->
   <g stroke="#e8e2da" stroke-width="1">

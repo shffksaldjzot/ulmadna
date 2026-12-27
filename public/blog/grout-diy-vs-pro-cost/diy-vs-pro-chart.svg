@@ -9,7 +9,7 @@
   </style>
   <rect width="720" height="420" fill="#fff"/>
   <text x="24" y="34" class="t title">줄눈 셀프 시공 vs 업체 시공 — 욕실 바닥 1칸 비용 범위</text>
-  <text x="24" y="54" class="t sub">가로 막대 = 최소~최대 금액 (원). 실제 구매가·견적 빅데이터 기준.</text>
+  <text x="24" y="54" class="t sub">가로 막대 = 최소~최대 금액 (원). 실제 구매가·실제 견적서 기준.</text>
 
   <!-- axis grid: 0 ~ 400,000원, x from 200 to 680 (480px) -->
   <g class="axis">

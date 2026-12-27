@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" font-family="-apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" role="img" aria-label="필름 시공 후회 부위별 이중지출 비교 — 필름 비용, 처음부터 교체 비용, 필름 후 교체 이중지출">
   <rect width="720" height="400" fill="#faf7f4"/>
   <text x="24" y="38" font-size="20" font-weight="700" fill="#2b2b2b">필름 후회 부위 — 처음부터 교체 vs 필름 후 교체(이중지출)</text>
-  <text x="24" y="60" font-size="13" fill="#8a8175">단위: 만원 · 범위 중간값 기준 · 실제 견적 빅데이터 1,000건+ 추출</text>
+  <text x="24" y="60" font-size="13" fill="#8a8175">단위: 만원 · 범위 중간값 기준 · 실제 견적서 추출</text>
 
   <!-- legend -->
   <g font-size="12" fill="#3a3a3a">

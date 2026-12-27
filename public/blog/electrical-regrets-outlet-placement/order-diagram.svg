@@ -54,7 +54,7 @@
     <text x="715" y="316" text-anchor="middle" font-size="11" fill="#4f8a67">→ 목공·도배</text>
   </g>
 
-  <text x="40" y="390" font-size="12" fill="#a0a0a0">※ 전기 공정은 벽·천장이 열려 있을 때 한 번에 끝내야 하는 뼈대 공정입니다. 실제 견적 빅데이터 기준.</text>
+  <text x="40" y="390" font-size="12" fill="#a0a0a0">※ 전기 공정은 벽·천장이 열려 있을 때 한 번에 끝내야 하는 뼈대 공정입니다. 실제 견적서 기준.</text>
 
   <defs>
     <marker id="arrow1" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#c9a1a1"/></marker>
