@@ -11,6 +11,9 @@ import SiteHeader from '@/components/layout/SiteHeader';
 import SiteFooter from '@/components/layout/SiteFooter';
 import Container from '@/components/layout/Container';
 import { STORAGE_KEY } from '@/hooks/useCalculator';
+// 도배·바닥재 계산 결과도 같은 목록에 담긴다(2026-12-27)
+import { isSavedCalcInput, savedCalcHref } from '@/lib/v1/savedCalc';
+import { formatManRange } from '@/lib/v1/money';
 
 interface SavedEstimate {
   id: string;
@@ -82,6 +85,11 @@ export default function MyEstimatesPage() {
   }
 
   function handleLoad(estimate: SavedEstimate) {
+    // 도배·바닥재 계산 결과 — 저장한 조건 그대로 결과 화면을 연다
+    if (isSavedCalcInput(estimate.input)) {
+      router.push(savedCalcHref(estimate.input));
+      return;
+    }
     // 저장 당시 구조(예전 v4 또는 새 v5) 그대로 넣어 두면, 홈 계산기가 열 때 새 구조로 바꿔서 읽는다(src/lib/calc-v2/migrate.ts)
     localStorage.setItem(STORAGE_KEY, JSON.stringify(estimate.input));
     router.push('/');
@@ -149,24 +157,30 @@ export default function MyEstimatesPage() {
           {/* 견적 카드 목록 */}
           {!loading && !needsLogin && estimates.map(est => (
             <div key={est.id} className="bg-surface rounded-card p-5 border border-line">
-              <div className="flex items-start justify-between mb-3">
+              <div className="flex items-start justify-between gap-3 mb-3">
                 <div>
                   <h3 className="t-body font-bold text-ink">{est.title}</h3>
                   <p className="t-sub text-ink-2 mt-0.5">
-                    {est.input.basic.area}평 · {HOUSING_LABELS[est.input.basic.housingType] || ''}
+                    {isSavedCalcInput(est.input)
+                      ? est.input.summary
+                      : `${est.input.basic.area}평 · ${HOUSING_LABELS[est.input.basic.housingType] || ''}`}
                   </p>
                 </div>
                 {/* 2026-10-29: 날짜 10px·흐린 글자 → 12px·보조 글자색(읽기 쉽게) */}
-                <span className="text-[12px] text-ink-2">{formatDate(est.created_at)}</span>
+                <span className="text-[12px] text-ink-2 flex-none">{formatDate(est.created_at)}</span>
               </div>
 
               <div className="flex items-baseline gap-2 mb-4">
                 <span className="text-2xl font-bold text-ink">
-                  {Math.round(est.output.total / 10000).toLocaleString()}만원
+                  {isSavedCalcInput(est.input)
+                    ? formatManRange(est.input.min, est.input.max)
+                    : `${Math.round(est.output.total / 10000).toLocaleString()}만원`}
                 </span>
-                <span className="t-sub text-ink-2">
-                  평당 {Math.round(est.output.perPyeong / 10000).toLocaleString()}만원
-                </span>
+                {!isSavedCalcInput(est.input) && (
+                  <span className="t-sub text-ink-2">
+                    평당 {Math.round(est.output.perPyeong / 10000).toLocaleString()}만원
+                  </span>
+                )}
               </div>
               {/* 2026-12-22: 계산 기준이 바뀌기 전에 저장한 견적(공정 21개 구조)은 저장 당시 금액을 그대로 보여 주고,
                   불러오면 새 기준으로 다시 계산된다는 것을 알려 준다 */}

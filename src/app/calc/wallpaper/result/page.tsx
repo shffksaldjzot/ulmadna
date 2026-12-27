@@ -35,6 +35,8 @@ import { toEngineInput, describePreciseInput, describeAreaPair, type WallpaperAs
 import { formatManRange, formatNum, toMan } from '@/lib/v1/money';
 // 2026-09-15 디자인 통일 작업: 결과 화면 저장·공유 부품을 계산기 3종 공용 위치로 옮겼다
 import { PostToBoardCheckbox, ResultFab } from '../../_components/ResultActions';
+import SaveCalcResult from '../../_components/SaveCalcResult';
+import { savedPyeong } from '../../_components/savedPyeong';
 import CalcContactCta from '../../_components/CalcContactCta';
 // 광고 자리(2026-10-29) — 광고 전역 스위치가 꺼져 있으면 일반 방문자에겐 아무것도 안 보인다
 import AdSlot from '@/components/ads/AdSlot';
@@ -364,7 +366,17 @@ export default async function WallpaperResultPage({ searchParams }: PageProps) {
       {/* px-5: 위 본문과 좌우 여백을 맞춘다(모바일 고정바 기준). PC는 정적 배치로 바뀌며 lg:px-0 유지 */}
       <div className="fixed bottom-0 left-0 right-0 px-5 pb-4 pt-2 flex flex-col gap-3 max-w-[720px] mx-auto lg:static lg:max-w-[720px] lg:px-0 lg:pb-8">
         <div className="flex justify-end">
-          <ResultFab shareText="얼마드나 도배 계산 결과를 확인해 보세요" />
+          {/* 저장은 SaveCalcResult 가 맡는다 — "저장된 견적"(/my-estimates)에 실제로 담긴다(2026-12-27) */}
+          <SaveCalcResult
+            process="wallpaper"
+            d={d as string}
+            title={`도배 ${areaPairText?.split(' · ')[0] ?? '실측'} · ${state.paperType}`}
+            summary={buildSummary(state)}
+            cost={{ min: cost.min, mid: cost.mid, max: cost.max }}
+            pyeong={savedPyeong(quantity.inputMode, state)}
+          >
+            <ResultFab shareText="얼마드나 도배 계산 결과를 확인해 보세요" />
+          </SaveCalcResult>
         </div>
         {/* /calc/q 페이지가 아직 없어서 숨김 (2026-09-11 검사관 지적) */}
         {SHOW_UNFINISHED_LINKS && (

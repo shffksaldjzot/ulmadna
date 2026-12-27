@@ -38,6 +38,8 @@ import {
 import { formatManRange, formatNum, toMan } from '@/lib/v1/money';
 // 2026-09-15 디자인 통일 작업: 도배 결과 화면에만 있던 저장·공유 기능을 바닥재에도 그대로 붙인다
 import { PostToBoardCheckbox, ResultFab } from '../../_components/ResultActions';
+import SaveCalcResult from '../../_components/SaveCalcResult';
+import { savedPyeong } from '../../_components/savedPyeong';
 import CalcContactCta from '../../_components/CalcContactCta';
 // 광고 자리(2026-10-29) — 광고 전역 스위치가 꺼져 있으면 일반 방문자에겐 아무것도 안 보인다
 import AdSlot from '@/components/ads/AdSlot';
@@ -302,7 +304,17 @@ export default async function FlooringResultPage({ searchParams }: PageProps) {
           (도배 결과 화면과 동일한 배치) */}
       <div className="fixed bottom-0 left-0 right-0 px-5 pb-4 pt-2 flex flex-col gap-3 max-w-[720px] mx-auto lg:static lg:max-w-[720px] lg:px-0 lg:pb-8">
         <div className="flex justify-end">
-          <ResultFab shareText="얼마드나 바닥재 계산 결과를 확인해 보세요" />
+          {/* 저장은 SaveCalcResult 가 맡는다 — "저장된 견적"(/my-estimates)에 실제로 담긴다(2026-12-27) */}
+          <SaveCalcResult
+            process="flooring"
+            d={d as string}
+            title={`바닥재 ${areaPairText?.split(' · ')[0] ?? '실측'} · ${state.kind}`}
+            summary={buildSummary(state)}
+            cost={{ min: cost.min, mid: cost.mid, max: cost.max }}
+            pyeong={savedPyeong(quantity.inputMode, state)}
+          >
+            <ResultFab shareText="얼마드나 바닥재 계산 결과를 확인해 보세요" />
+          </SaveCalcResult>
         </div>
       </div>
     </>
