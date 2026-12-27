@@ -185,7 +185,7 @@ export default async function FlooringResultPage({ searchParams }: PageProps) {
   }
 
   const { result, assumed } = outcome;
-  const { quantity, submaterials, cost } = result;
+  const { quantity, cost } = result;
   const unitLabel = quantity.unit === '박스' ? '박스' : 'm';
   const lossLabel = quantity.lossMode === '실제' ? `실제 로스 ${quantity.lossPct}%` : `추정 로스 ${quantity.lossPct}%`;
 
@@ -214,12 +214,24 @@ export default async function FlooringResultPage({ searchParams }: PageProps) {
         <p className="text-[13px] text-v1-text-secondary tabular-nums">{buildSummary(state)}</p>
 
         {/* 결과 카드 — 2026-09-15 디자인 통일 지시: 카드 속 카드 금지, 테두리 카드는 이거
-            하나뿐이다. 물량 → 부자재 → 비용을 얇은 구분선(구획 제목 17/700)으로만 나눈다. */}
+            하나뿐이다. 금액 → 수량 → 실별 → 내역을 얇은 구분선으로만 나눈다. */}
         <Card>
-          {/* 물량 — 제품 미정이면 수량도 범위로("19~46박스") */}
-          <div className="text-[34px] font-extrabold text-brown tabular-nums leading-[1.15] tracking-[-0.02em]">
-            {formatUnitsRangeText(quantity.units, quantity.unitsRange, unitLabel)}
+          {/* 1. 금액 — 보낸 사람이 본 화면과 같게 가장 크게(2026-12-27, 예전엔 수량이 가장 컸다) */}
+          <div className="text-[34px] font-extrabold text-brown tabular-nums leading-[1.15] tracking-[-0.02em] whitespace-nowrap">
+            {formatManRange(cost.min, cost.max)}
           </div>
+          <p className="text-[15px] font-semibold text-ink-2 tabular-nums flex items-center gap-2">
+            중간 {toMan(cost.mid).toLocaleString('ko-KR')}만원
+            {cost.mode === '산식' && (
+              <span className="text-[13px] font-semibold text-brown bg-v1-badge-gold-bg border border-gold rounded-[4px] px-[10px] py-[2px] whitespace-nowrap">
+                추정
+              </span>
+            )}
+          </p>
+          {/* 2. 수량 — 금액 아래. 제품 미정이면 범위로 */}
+          <p className="text-[17px] font-bold text-ink tabular-nums pt-2 border-t border-v1-line-2">
+            {formatUnitsRangeText(quantity.units, quantity.unitsRange, unitLabel)}
+          </p>
           {/* 2026-09-27 저녁 지휘관 3차 검수 지적 8번: 면적 정수·"총" 삭제 — 즉답 화면
               (ResultPanel.tsx)과 같은 표기로 맞춘다 */}
           {/* 2026-10-03 사장 지적 1번(공유 화면까지 확대 적용) — 수량 한 줄은 즉답 화면
@@ -230,6 +242,8 @@ export default async function FlooringResultPage({ searchParams }: PageProps) {
           </p>
           {/* 면적·가정 한 줄 — 즉답 화면과 같은 색(ink-2)으로만 맞춘다(크기·굵기는 그대로) */}
           {areaAssumptionLine && <p className="text-[13px] text-ink-2 tabular-nums">{areaAssumptionLine}</p>}
+          {/* 기준 줄 — 즉답 화면과 같은 "요약" 톤(15px·ink), 굵기는 그대로 */}
+          <p className="text-[15px] text-ink tabular-nums">{cost.basisLine}</p>
           {/* 2026-10-03: 접힘 속 세부는 "보조 정보"답게 13~14px·ink-2로 낮췄다(이름 굵기 400,
               금액 500, 캡션 12.5px disabled) */}
           <Collapsible title="실별 보기">
@@ -252,44 +266,8 @@ export default async function FlooringResultPage({ searchParams }: PageProps) {
             </div>
           </Collapsible>
 
-          {/* 부자재 — 섹션 제목은 소제목이라 굵기 600 유지, 크기만 17px→14px·ink-2로 낮췄다 */}
-          <h2 className="text-[14px] font-semibold text-ink-2 border-t border-v1-line-2 pt-3 mt-1">부자재</h2>
-          <div className="flex flex-col">
-            {submaterials.map((s, i) => (
-              <div key={s.key} className={`py-[10px] ${i === submaterials.length - 1 ? '' : 'border-b border-v1-line-2'}`}>
-                <div className="flex items-center justify-between">
-                  <span className="text-[14px] text-ink-2">{s.name}</span>
-                  <span className="text-[14px] font-medium text-ink-2 tabular-nums">
-                    {formatNum(s.qty)}
-                    {s.unit}
-                  </span>
-                </div>
-                <p className="text-[12.5px] text-v1-text-disabled tabular-nums">
-                  {s.basis}
-                  {s.grade === 'C' && !s.basis.includes('추정') ? ' · 추정' : ''}
-                </p>
-              </div>
-            ))}
-          </div>
-
-          {/* 비용 — "부자재"와 같은 소제목 톤 */}
-          <h2 className="text-[14px] font-semibold text-ink-2 border-t border-v1-line-2 pt-3 mt-1">비용</h2>
-          <div className="flex items-center gap-2 flex-wrap">
-            <div className="text-[34px] font-extrabold text-brown tabular-nums leading-[1.15] tracking-[-0.02em] whitespace-nowrap">
-              {formatManRange(cost.min, cost.max)}
-            </div>
-            {cost.mode === '산식' && (
-              <span className="text-[13px] font-semibold text-brown bg-v1-badge-gold-bg border border-gold rounded-[4px] px-[10px] py-[2px] whitespace-nowrap">
-                추정
-              </span>
-            )}
-          </div>
-          <p className="text-[15px] font-semibold text-v1-text-secondary tabular-nums">
-            중간 {toMan(cost.mid).toLocaleString('ko-KR')}만원
-          </p>
-          {/* 기준 줄 — 즉답 화면과 같은 "요약" 톤(15px·ink), 굵기는 그대로 */}
-          <p className="text-[15px] text-ink tabular-nums">{cost.basisLine}</p>
-          <Collapsible title="구성 보기" defaultOpen>
+          {/* 내역 — 접어 둔다. 부자재는 여기에 수량까지 다 있어 따로 한 번 더 적지 않는다(2026-12-27) */}
+          <Collapsible title="내역">
             <div className="flex flex-col">
               {cost.breakdown.map((line, i) => (
                 <div key={line.key} className={`py-[10px] ${i === cost.breakdown.length - 1 ? '' : 'border-b border-v1-line-2'}`}>
