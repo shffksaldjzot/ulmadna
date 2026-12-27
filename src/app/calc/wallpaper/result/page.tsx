@@ -152,7 +152,8 @@ function buildSummary(state: WallpaperFormState): string {
 
   // 이 함수가 불리는 시점엔 이미 계산이 성공한 뒤라 paperType은 항상 있다(2026-09-09 새
   // 규칙 — 벽지 종류를 안 고르면 calcFromState가 null을 돌려주고 이 화면 자체가 안 그려진다).
-  parts.push(state.paperType as string);
+  const wide = state.paperType === '합지' && state.wideOnly && !state.productCode && !state.product;
+  parts.push(wide ? '합지 광폭' : (state.paperType as string));
   return parts.join(' · ');
 }
 

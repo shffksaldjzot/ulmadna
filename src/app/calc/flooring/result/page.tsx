@@ -120,7 +120,9 @@ function buildSummary(state: FlooringFormState): string {
   }
 
   // 이 함수가 불리는 시점엔 이미 계산이 성공한 뒤라 kind는 항상 있다.
-  parts.push(state.kind as string);
+  // 제품을 안 정한 장판은 두께까지 — 저장 목록에서도 무엇의 금액인지 보이게(2026-12-27)
+  const byThickness = state.kind === '장판' && state.thicknessMm && !state.productCode && !state.product;
+  parts.push(byThickness ? `장판 ${state.thicknessMm}T` : (state.kind as string));
 
   // 견적은 전부 구축 기준. 철거·걸레받이를 껐을 때만 그 사실을 적는다
   parts.push('구축 기준');

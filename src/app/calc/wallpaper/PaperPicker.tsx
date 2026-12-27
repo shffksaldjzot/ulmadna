@@ -318,7 +318,8 @@ export default function PaperPicker({
     list.map((p) => ({
       code: p.code,
       title: `[${kind}] ${p.brand} ${p.name}`,
-      subtitle: `${formatRollPrice(p.price as number)} · 폭 ${p.widthCm}cm`,
+      // 소폭은 이름에 이미 폭이 적혀 있다
+      subtitle: `${formatRollPrice(p.price as number)}${isNarrow(p) ? '' : ` · 폭 ${p.widthCm}cm`}`,
       priceLabel: diffText(costs?.get(p.code), baseCost, p.code === baseCode),
     })),
   );

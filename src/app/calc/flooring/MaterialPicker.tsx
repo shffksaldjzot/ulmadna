@@ -129,7 +129,7 @@ function pricePerPyeong(p: FlooringProductOption): number {
 
 /** 이름 아랫줄 — "95×800 · 7만/박스 · 3.19㎡" / 장판 "2.2만/m" */
 function specLine(p: FlooringProductOption): string {
-  const unit = p.saleUnit === '박스' ? [`${manOne(p.price as number)}/박스`, `${p.sqmPerBox}㎡`] : [`${manOne(p.price as number)}/m`];
+  const unit = p.saleUnit === '박스' ? [`${manOne(p.price as number)}/박스`, `${Number((p.sqmPerBox as number).toFixed(2))}㎡`] : [`${manOne(p.price as number)}/m`];
   return [p.variant, ...unit].filter(Boolean).join(' · ');
 }
 
