@@ -74,6 +74,10 @@ export interface FlooringCostLine {
 
 /** 바닥재 계산 결과 (서버 API 응답과 동일한 모양) */
 export interface FlooringCalcResultDTO {
+  /** (2026-12-27) 스위치를 켰을 때와 껐을 때의 금액 차이 — 우리 집 조건 그대로 */
+  switches?: { removeOld: { min: number; max: number }; baseboard: { min: number; max: number } };
+  /** (2026-12-27) 장판일 때만 — 두께마다의 총액(얇은 순) */
+  thickness?: { mm: number; min: number; max: number }[];
   quantity: {
     /** 구매 단위 — 박스형이면 '박스', 롤형(장판)이면 'm' */
     unit: '박스' | 'm';

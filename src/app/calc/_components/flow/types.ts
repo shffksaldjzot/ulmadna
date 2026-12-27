@@ -55,8 +55,10 @@ export interface PickerItem {
   code: string;
   /** 굵게 보이는 제품 이름 */
   title: string;
-  /** 아랫줄 — 브랜드·규격 등 (선택) */
+  /** 아랫줄 — 규격·판매 단가 등 (선택) */
   subtitle?: string;
-  /** 오른쪽 끝 가격대 표기 (선택, 이미 공개된 소비자가만) */
+  /** 오른쪽 끝 큰 글자 — 평당 값이나 차액 (선택) */
   priceLabel?: string;
+  /** 그 아래 작은 글자 — 바닥재의 차액 (선택) */
+  priceSub?: string;
 }

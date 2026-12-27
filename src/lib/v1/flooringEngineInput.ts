@@ -68,6 +68,8 @@ export interface FlooringCalcRequest {
   removeOld?: boolean;
   /** 걸레받이 교체 포함. 기본 true */
   baseboard?: boolean;
+  /** 제품 미정인 장판의 두께(mm). 없으면 모든 두께 */
+  thicknessMm?: number;
 }
 
 /** 소수점 반올림 없이 그대로 두되 undefined는 걸러낸다 */
@@ -283,6 +285,8 @@ export function toEngineInputWithAssumed(
   const removeOld = state.removeOld ?? true;
   const baseboard = state.baseboard ?? true;
   const product = resolveProductSelection(state, products);
+  // 두께는 "장판인데 제품을 안 정했을 때"만 뜻이 있다(제품을 골랐으면 그 제품이 두께를 정한다)
+  const thicknessMm = kind === '장판' && !product && isPositive(state.thicknessMm) ? state.thicknessMm : undefined;
   const touched = options?.touched;
 
   // ── 가정 목록 모으기 ──
@@ -290,7 +294,7 @@ export function toEngineInputWithAssumed(
   if (!product) assumedSet.add('product');
   /** 모은 가정 목록을 고정 순서 배열로 바꾼다 */
   const done = (request: FlooringCalcRequest): FlooringEngineInput => ({
-    request,
+    request: thicknessMm === undefined ? request : { ...request, thicknessMm },
     assumed: ASSUMPTION_ORDER.filter((a) => assumedSet.has(a)),
   });
 

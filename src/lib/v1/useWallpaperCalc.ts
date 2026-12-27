@@ -83,6 +83,8 @@ export interface WallpaperCostLine {
 
 /** 도배 계산 결과 (서버 API 응답과 동일한 모양) */
 export interface WallpaperCalcResultDTO {
+  /** (2026-12-27) 스위치를 켰을 때와 껐을 때의 금액 차이 — 우리 집 조건 그대로 */
+  switches?: { removeOld: { min: number; max: number } };
   quantity: {
     rolls: number;
     wallSqm: number;
@@ -252,6 +254,7 @@ export function useWallpaperCalc(
       base: engineInput.base,
       paperType: engineInput.paper.paperType,
       product: engineInput.paper.product,
+      wideOnly: engineInput.paper.wideOnly,
     });
 
     const cached = cacheRef.current.get(cacheKey);
@@ -285,7 +288,7 @@ export function useWallpaperCalc(
       setError(null);
 
       fetchWallpaper(
-        { ...engineInput.base, paperType: engineInput.paper.paperType, product: engineInput.paper.product },
+        { ...engineInput.base, paperType: engineInput.paper.paperType, product: engineInput.paper.product, wideOnly: engineInput.paper.wideOnly },
         controller.signal,
       )
         .then((r) => {

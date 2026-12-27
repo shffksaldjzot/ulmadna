@@ -143,6 +143,7 @@ export function parseInput(body: unknown): FlooringCalcInput {
     product: parseProduct(body.product),
     removeOld: bool(body.removeOld, 'removeOld'),
     baseboard: bool(body.baseboard, 'baseboard'),
+    thicknessMm: num(body.thicknessMm, 'thicknessMm', { min: 0.5, max: 30 }),
   };
 
   // 모드별로 꼭 있어야 하는 칸 확인

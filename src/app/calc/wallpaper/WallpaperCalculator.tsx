@@ -40,7 +40,8 @@ import {
   type WallpaperProductOption,
 } from '@/lib/v1/wallpaperQuery';
 import { useWallpaperCalc } from '@/lib/v1/useWallpaperCalc';
-import { describePreciseInput, MIN_EXCLUSIVE_SQM, MAX_EXCLUSIVE_SQM } from '@/lib/v1/wallpaperEngineInput';
+import { describePreciseInput, toEngineInput, MIN_EXCLUSIVE_SQM, MAX_EXCLUSIVE_SQM } from '@/lib/v1/wallpaperEngineInput';
+import { useProductCosts } from '@/lib/v1/useProductCosts';
 import {
   MIN_SUPPLY_PYEONG,
   MAX_SUPPLY_PYEONG,
@@ -52,7 +53,8 @@ import {
 } from '../_components/inputRanges';
 import { formatManRange } from '@/lib/v1/money';
 // GA4 — 계산기 화면 진입 이벤트(마운트 1번만)
-import { track } from '@/lib/analytics';
+import { track, pyeongBucket } from '@/lib/analytics';
+import { useCalcAdjust, useStepView } from '../_components/useCalcMeasure';
 import QuickAnswer from './QuickAnswer';
 import PreciseSection from './PreciseSection';
 import PaperPicker, { type PaperSelectionChange } from './PaperPicker';
@@ -88,7 +90,7 @@ interface WallpaperCalculatorProps {
  */
 const SESSION_KEY = 'calc:wallpaper:v1';
 // 2026-10-29: 합지/실크 단계('paperType')를 없애 단계 이름이 바뀌어 2→3으로 올렸다(옛 저장값은 버린다)
-const SESSION_VERSION = 3;
+const SESSION_VERSION = 4; // 2026-12-27: 합지 광폭 기준 칸 추가
 
 /** 뒤로 가기 스택에서 "이 계산기가 쌓은 몫"을 구분하는 값 */
 const CALC_ID = 'wallpaper';
@@ -175,6 +177,7 @@ function isValidWallpaperFormState(v: unknown): v is WallpaperFormState {
   if (f.wallLength !== undefined && typeof f.wallLength !== 'number') return false;
   if (f.directCeilingSqm !== undefined && typeof f.directCeilingSqm !== 'number') return false;
   if (f.removeOld !== undefined && typeof f.removeOld !== 'boolean') return false;
+  if (f.wideOnly !== undefined && typeof f.wideOnly !== 'boolean') return false;
   if (f.productCode !== undefined && typeof f.productCode !== 'string') return false;
   if (f.product !== undefined) {
     if (!f.product || typeof f.product !== 'object') return false;
@@ -243,6 +246,8 @@ export default function WallpaperCalculator({ products }: WallpaperCalculatorPro
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
 
+  // 무엇을 바꿨는지 재는 함수(2026-12-27)
+  const adjust = useCalcAdjust('wallpaper');
   // 폼 상태는 이 컴포넌트 한 곳에서만 들고 있는다. 자식은 값과 onChange만 받는다.
   const [form, setForm] = useState<WallpaperFormState>(initial);
   // 모바일 하단 고정 요약 바의 "자세히"가 스크롤해서 이동할 대상
@@ -283,8 +288,10 @@ export default function WallpaperCalculator({ products }: WallpaperCalculatorPro
    * 종류가 서로 어긋나는 일(검사관 지적 1번과 같은 사고)이 생길 틈을 없앤다.
    */
   function selectPaper(v: PaperSelectionChange) {
-    patch({ paperType: v.paperType, productCode: v.productCode, product: v.product });
+    // 옛 링크로 들어왔어도 여기서 새로 고르면 광폭 기준으로 본다(2026-12-27)
+    patch({ paperType: v.paperType, productCode: v.productCode, product: v.product, wideOnly: true });
     touch('product');
+    adjust('product', { adj_value: v.productCode ?? `${v.product ? 'custom' : 'undecided'}:${v.paperType}` });
   }
 
   const view = form.view ?? 'simple';
@@ -437,27 +444,45 @@ export default function WallpaperCalculator({ products }: WallpaperCalculatorPro
   // 잠깐) 그것도 금액을 숨긴다. 그래야 사용자가 고른 면적과 다른 금액이 한순간도 안 보인다.
   const areaChosen = view === 'simple' ? !!touchedMap.area && simpleAreaInRange : !!touchedMap.measure;
   const areaPending = !areaChosen || assumed.includes('area');
+  // 제품 시트의 "우리 집 기준 차액" — 시트를 열었을 때만 지금 조건으로 제품마다의 총액을 받는다(2026-12-27).
+  // 벽지 종류를 고르기 전에도 열리는 시트라 종류 칸은 아무 값이나 채운다(서버가 두 종류를 다 낸다)
+  const costInput = sheetOpen
+    ? toEngineInput({ ...formForCalc, paperType: '실크', productCode: undefined, product: undefined }, products, {
+        touched: { area: touchedMap.area && simpleAreaInRange, bay: true, scope: true },
+      })
+    : null;
+  const productCosts = useProductCosts('wallpaper', costInput?.base ?? null);
+  const costBasis =
+    costInput?.base.mode === '평형'
+      ? costInput.base.exclusiveSqm
+        ? `${costInput.base.exclusiveSqm}㎡ 집`
+        : `${costInput.base.pyeong ?? 34}평 집`
+      : '잰 방';
   // 금액 자리에 대신 보여 줄 한 줄(설명글 최소화 — 캡션 한 줄)
   const areaPendingText = view === 'simple' ? '면적을 고르면 바로 나와요' : '실측을 넣으면 바로 나와요';
 
   // 떠날 때(탭 닫기·다른 페이지로 이동) 어느 단계에 있었는지 1번 — 어디서 많이 그만두는지
   // 보려고(타일 계산기와 같은 이름·파라미터)
   const stepCount = stepDefs.length;
-  const leaveRef = useRef({ mode: 'picker', step: '', stepNo: 0, done: false, hasResult: false });
+  const leaveRef = useRef({ mode: 'picker', step: '', stepNo: 0, done: false, hasResult: false, place: '' });
   const leaveStep = stepDefs[Math.min(activeIndex, stepDefs.length - 1)]?.key ?? '';
   const leaveMode = !modeChosen ? 'picker' : view === 'precise' ? 'precise' : 'quick';
   const hasResult = !!result;
+  // 지금 서 있는 자리 — 처음 질문(picker) → 단계 → 제품 목록(sheet) → 금액이 보임(result)
+  const measureStep = !modeChosen ? 'picker' : sheetOpen ? 'sheet' : allDone && hasResult && !areaPending ? 'result' : leaveStep;
+  const measureNo = !modeChosen ? 0 : Math.min(activeIndex + 1, stepCount);
+  useStepView('wallpaper', measureStep, leaveMode, measureNo);
   // 최신 단계를 기억만 해 둔다(그릴 때가 아니라 그린 뒤에 적는다)
   useEffect(() => {
-    leaveRef.current = { mode: leaveMode, step: leaveStep, stepNo: Math.min(activeIndex + 1, stepCount), done: allDone, hasResult };
-  }, [leaveMode, leaveStep, activeIndex, stepCount, allDone, hasResult]);
+    leaveRef.current = { mode: leaveMode, step: leaveStep, stepNo: Math.min(activeIndex + 1, stepCount), done: allDone, hasResult, place: `wallpaper:${measureStep}` };
+  }, [leaveMode, leaveStep, activeIndex, stepCount, allDone, hasResult, measureStep]);
   useEffect(() => {
     let sent = false;
     const send = () => {
       if (sent) return;
       sent = true;
       const s = leaveRef.current;
-      track('calc_step_leave', { process: 'wallpaper', mode: s.mode, step: s.step, step_no: s.stepNo, done: s.done, has_result: s.hasResult });
+      track('calc_step_leave', { process: 'wallpaper', mode: s.mode, step: s.step, step_no: s.stepNo, done: s.done, has_result: s.hasResult, place: s.place });
     };
     const onHide = () => {
       if (document.visibilityState === 'hidden') send();
@@ -476,16 +501,28 @@ export default function WallpaperCalculator({ products }: WallpaperCalculatorPro
   function patchAreaStep(p: Partial<WallpaperFormState>) {
     patch(p);
     touch(areaStepKey);
+    // 숫자는 10평 단위로만 보낸다
+    const sqm = p.exclusiveSqm;
+    if (p.pyeong) adjust('area', { adj_value: pyeongBucket(p.pyeong) });
+    else if (sqm) adjust('area', { adj_value: `${Math.floor(sqm / 10) * 10}㎡` });
+    else if (view === 'precise') adjust('measure');
   }
 
+  /** 간단하게 · 정확하게 */
+  function onViewChange(v: CalcViewMode) {
+    patch({ view: v });
+    adjust('mode', { adj_value: v });
+  }
   /** 조정 칩 — 베이. 손댔다는 표시를 같이 남긴다(안 건드리면 계산 담당이 가정으로 본다) */
   function onBayChange(v: 2 | 3 | 4) {
     patch({ bay: v });
+    adjust('bay', { adj_value: String(v) });
     setBayTouched(true);
   }
   /** 조정 칩 — 범위(벽·천장) */
   function onTargetChange(v: 'wall' | 'ceiling' | 'both') {
     patch({ target: v });
+    adjust('scope', { adj_value: v });
     setScopeTouched(true);
   }
 
@@ -506,6 +543,9 @@ export default function WallpaperCalculator({ products }: WallpaperCalculatorPro
           product={form.product}
           onSelect={selectPaper}
           touched={touchedMap.product}
+          costs={productCosts}
+          costBasis={costBasis}
+          showTotals={areaChosen}
         />
       ),
     },
@@ -607,7 +647,7 @@ export default function WallpaperCalculator({ products }: WallpaperCalculatorPro
         <div className="px-5 lg:px-8 max-w-[1120px] mx-auto">
           <ModePicker
             onPick={(v: CalcViewMode) => {
-              patch({ view: v });
+              onViewChange(v);
               setUserPickedMode(true);
             }}
           />
@@ -627,7 +667,7 @@ export default function WallpaperCalculator({ products }: WallpaperCalculatorPro
         backHref="/calc"
         as="p"
         rightSlot={
-          <Segment size="sm" options={VIEW_OPTIONS} value={view} onChange={(v) => patch({ view: v })} className="w-[136px]" ariaLabel="계산 모드" />
+          <Segment size="sm" options={VIEW_OPTIONS} value={view} onChange={onViewChange} className="w-[136px]" ariaLabel="계산 모드" />
         }
       />
 
@@ -641,7 +681,7 @@ export default function WallpaperCalculator({ products }: WallpaperCalculatorPro
             size="sm"
             options={VIEW_OPTIONS}
             value={view}
-            onChange={(v) => patch({ view: v })}
+            onChange={onViewChange}
             className="hidden lg:flex w-[160px]"
             ariaLabel="계산 모드"
           />
@@ -674,7 +714,10 @@ export default function WallpaperCalculator({ products }: WallpaperCalculatorPro
               assumed={assumed}
               allDone={allDone}
               form={form}
-              onRemoveOldChange={(v) => patch({ removeOld: v })}
+              onRemoveOldChange={(v) => {
+                patch({ removeOld: v });
+                adjust('removeOld', { on: v });
+              }}
               adAfterCard={adsShown ? <CalcAdSlot id="AD-P" processGroup={adProcess} show /> : undefined}
               adAfterActions={adsShown ? (
                 <>

@@ -116,6 +116,11 @@ export interface WallpaperFormState {
    * 결과 페이지가 같은 모드로 계산한다.
    */
   view?: 'simple' | 'precise';
+  /**
+   * 합지 제품을 아직 안 정했을 때 광폭(폭 93cm) 제품만으로 범위를 낸다(2026-12-27) — 롤 수가 한 값으로 나온다.
+   * 없으면(그 전에 만든 링크) 예전처럼 소폭까지 섞은 범위.
+   */
+  wideOnly?: boolean;
 }
 
 /**
@@ -135,6 +140,7 @@ export const DEFAULT_CALC_FORM: WallpaperFormState = {
   target: 'both',
   removeOld: true,
   view: 'simple',
+  wideOnly: true,
 };
 
 /** 문자열을 URL에 안전한 base64(base64url)로 바꾼다 */

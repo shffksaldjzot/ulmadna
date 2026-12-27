@@ -106,8 +106,16 @@ export interface FlooringFormState {
   preciseRooms?: FlooringPreciseRoom[];
   /** 기존 바닥재 철거 포함 여부. 구성 보기의 토글로 켜고 끈다. 기본 true */
   removeOld?: boolean;
-  /** 걸레받이 교체 포함 여부. 구성 보기의 토글로 켜고 끈다. 기본 true */
+  /**
+   * 걸레받이 교체 포함 여부. 금액 아래 스위치로 켜고 끈다. 새로 시작하면 끔(2026-12-27).
+   * ⚠️ 값이 아예 없으면(옛 링크) 예전처럼 "켬"으로 계산한다 — 엔진 쪽 기본값은 안 바꿨다.
+   */
   baseboard?: boolean;
+  /**
+   * 장판 두께(mm). 제품을 아직 안 정했을 때 이 두께의 제품만으로 범위를 낸다(2026-12-27).
+   * 장판을 고르면 2.2로 시작한다. 없으면(그 전에 만든 링크) 예전처럼 모든 두께의 범위.
+   */
+  thicknessMm?: number;
 }
 
 /** 새 화면(즉답+정밀 폼) 초기값. kind는 일부러 안 넣는다 — 종류를 안 고르면 계산 자체를 안 하는 규칙 */
@@ -119,8 +127,12 @@ export const DEFAULT_FLOORING_FORM: FlooringFormState = {
   scope: '전체',
   unit: 'm',
   removeOld: true,
-  baseboard: true,
+  // 2026-12-27 운영자 결정: 걸레받이는 안 바꾸는 집이 많아 꺼 두고 시작한다(스위치에 얼마인지 보인다)
+  baseboard: false,
 };
+
+/** 장판을 고르면 먼저 보여 줄 두께(mm) — 2026-12-27 운영자 결정 */
+export const DEFAULT_SHEET_THICKNESS_MM = 2.2;
 
 /** 문자열을 URL에 안전한 base64(base64url)로 바꾼다 (wallpaperQuery.ts와 같은 로직) */
 function toBase64Url(json: string): string {

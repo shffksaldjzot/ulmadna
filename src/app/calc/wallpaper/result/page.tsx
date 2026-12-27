@@ -32,9 +32,11 @@ import { WALLPAPER_PRODUCTS } from '@/server/calc/data/wallpaper-products';
 import { decodeWallpaperForm, type WallpaperFormState } from '@/lib/v1/wallpaperQuery';
 import { toWallpaperProductOptions } from '@/lib/v1/wallpaperProductOptions';
 import { toEngineInput, describePreciseInput, describeAreaPair, type WallpaperAssumption } from '@/lib/v1/wallpaperEngineInput';
-import { formatManRange, formatNum, toMan } from '@/lib/v1/money';
+import { formatManRange, toMan } from '@/lib/v1/money';
 // 2026-09-15 디자인 통일 작업: 결과 화면 저장·공유 부품을 계산기 3종 공용 위치로 옮겼다
 import { PostToBoardCheckbox, ResultFab } from '../../_components/ResultActions';
+import SaveCalcResult from '../../_components/SaveCalcResult';
+import { savedPyeong } from '../../_components/savedPyeong';
 import CalcContactCta from '../../_components/CalcContactCta';
 // 광고 자리(2026-10-29) — 광고 전역 스위치가 꺼져 있으면 일반 방문자에겐 아무것도 안 보인다
 import AdSlot from '@/components/ads/AdSlot';
@@ -44,7 +46,7 @@ import { CALC_AD_PROCESS } from '@/lib/ads/pricing';
 // 2026-09-27 배포 전 검사관 지적 7번: 롤 수 범위·"제품 미정" 표시도 즉답 화면과 같은
 // 함수(formatRollsText·describeWallpaperAreaAssumptionLine)로 맞춘다 — 안 그러면 공유
 // 링크를 받은 사람이 보낸 사람과 다른 정보를 보게 된다.
-import { formatCostLineAmount, formatRollsText } from '../../_components/costLineFormat';
+import { formatCostLineWithQty, formatRollsText } from '../../_components/costLineFormat';
 import { describeWallpaperAreaAssumptionLine } from '../../_components/assumptionText';
 // 2026-09-30 지휘관 긴급 전달(중요 1 남은 부분) — 이 화면이 API(route.ts)와 같은 검증을
 // 거치게 한다. 공유 링크에 서버가 거절할 값(범위 밖 등)이 들어 있으면 계산 자체를 안 하고
@@ -110,7 +112,7 @@ function calcFromState(
   const engineInput = toEngineInput(state, products);
   if (!engineInput) return { kind: 'empty' };
   const { base, paper, assumed } = engineInput;
-  const request: WallpaperCalcInput = { ...base, paperType: paper.paperType, product: paper.product };
+  const request: WallpaperCalcInput = { ...base, paperType: paper.paperType, product: paper.product, wideOnly: paper.wideOnly };
   try {
     // parseInput은 body(unknown)를 받는 함수라 이미 만든 request 객체를 그대로 넣어도
     // 똑같이 한 칸씩 검사해 준다(같은 타입이라 통과하면 값이 그대로 나온다).
@@ -150,7 +152,8 @@ function buildSummary(state: WallpaperFormState): string {
 
   // 이 함수가 불리는 시점엔 이미 계산이 성공한 뒤라 paperType은 항상 있다(2026-09-09 새
   // 규칙 — 벽지 종류를 안 고르면 calcFromState가 null을 돌려주고 이 화면 자체가 안 그려진다).
-  parts.push(state.paperType as string);
+  const wide = state.paperType === '합지' && state.wideOnly && !state.productCode && !state.product;
+  parts.push(wide ? '합지 광폭' : (state.paperType as string));
   return parts.join(' · ');
 }
 
@@ -236,7 +239,11 @@ export default async function WallpaperResultPage({ searchParams }: PageProps) {
   // "34평 · 84㎡ · 제품 미정" 같은 가정 줄을 만든다. 간단 모드(평형)일 때만 면적 병기가
   // 뜻이 있다.
   const areaPairText = quantity.inputMode === '평형' ? describeAreaPair(state) : null;
-  const areaAssumptionLine = describeWallpaperAreaAssumptionLine(areaPairText, assumed);
+  const areaAssumptionLine = describeWallpaperAreaAssumptionLine(
+    areaPairText,
+    assumed,
+    state.paperType === '합지' && state.wideOnly ? '광폭' : null,
+  );
 
   return (
     <>
@@ -258,13 +265,24 @@ export default async function WallpaperResultPage({ searchParams }: PageProps) {
         <p className="text-[13px] text-v1-text-secondary tabular-nums">{buildSummary(state)}</p>
 
         {/* 결과 카드 — 2026-09-15 디자인 통일 지시: 카드 속 카드 금지, 테두리 카드는 이거
-            하나뿐이다. 물량 → 부자재 → 비용을 얇은 구분선(구획 제목 17/700)으로만 나눈다. */}
+            하나뿐이다. 금액 → 수량 → 실별 → 내역을 얇은 구분선으로만 나눈다. */}
         <Card>
-          {/* 물량 — 제품 미정이면 롤 수도 범위로("19~46롤", 검사관 지적 7번: 즉답 화면과
-              같은 함수 formatRollsText를 써서 보낸 사람이 본 값과 반드시 같게 한다) */}
-          <div className="text-[34px] font-extrabold text-brown tabular-nums leading-[1.15] tracking-[-0.02em]">
-            {formatRollsText(quantity)}
+          {/* 1. 금액 — 보낸 사람이 본 화면과 같게 가장 크게(2026-12-27, 예전엔 수량이 가장 컸다) */}
+          <div className="text-[34px] font-extrabold text-brown tabular-nums leading-[1.15] tracking-[-0.02em] whitespace-nowrap">
+            {formatManRange(cost.min, cost.max)}
           </div>
+          <p className="text-[15px] font-semibold text-ink-2 tabular-nums flex items-center gap-2">
+            중간 {toMan(cost.mid).toLocaleString('ko-KR')}만원
+            {cost.mode === '산식' && (
+              <span className="text-[13px] font-semibold text-brown bg-v1-badge-gold-bg border border-gold rounded-[4px] px-[10px] py-[2px] whitespace-nowrap">
+                추정
+              </span>
+            )}
+          </p>
+          {/* 2. 수량 — 금액 아래. 제품 미정이면 범위로 */}
+          <p className="text-[17px] font-bold text-ink tabular-nums pt-2 border-t border-v1-line-2">
+            {formatRollsText(quantity)}
+          </p>
           {/* 2026-10-03 사장 지적 1번(공유 화면까지 확대 적용) — 수량 한 줄은 즉답 화면
               (ResultPanel.tsx)과 같은 "요약" 톤: 15px·ink·수량 숫자라 굵기 600 */}
           <p className="text-[15px] font-semibold text-ink leading-[1.6] tabular-nums">
@@ -273,6 +291,8 @@ export default async function WallpaperResultPage({ searchParams }: PageProps) {
           {/* 면적·가정 한 줄 — "제품 미정" 등(검사관 지적 7번). 즉답 화면 ResultPanel.tsx와
               같은 자리·같은 함수를 쓴다. 색만 즉답 화면과 같은 ink-2로 맞춘다(크기·굵기는 그대로) */}
           {areaAssumptionLine && <p className="text-[13px] text-ink-2 tabular-nums">{areaAssumptionLine}</p>}
+          {/* 기준 줄 — 즉답 화면과 같은 "요약" 톤(15px·ink), 굵기는 그대로(근거 문장이라 안 올림) */}
+          <p className="text-[15px] text-ink tabular-nums">{cost.basisLine}</p>
           {/* 면적(벽 길이) 모드는 방별 물량이 없어 "실별 보기"가 뜻이 없다 — 숨긴다(검사관 지적 17번).
               2026-10-03: 접힘 속 세부는 "보조 정보"답게 13~14px·ink-2로 낮췄다(이름은 굵기
               400, 금액은 500, 캡션은 12.5px disabled) */}
@@ -297,49 +317,14 @@ export default async function WallpaperResultPage({ searchParams }: PageProps) {
             </Collapsible>
           )}
 
-          {/* 부자재 — 섹션 제목은 소제목이라 굵기 600 유지, 크기만 17px→14px·ink-2로 낮췄다 */}
-          <h2 className="text-[14px] font-semibold text-ink-2 border-t border-v1-line-2 pt-3 mt-1">부자재</h2>
-          <div className="flex flex-col">
-            {submaterials.map((s, i) => (
-              <div key={s.key} className={`py-[10px] ${i === submaterials.length - 1 ? '' : 'border-b border-v1-line-2'}`}>
-                <div className="flex items-center justify-between">
-                  <span className="text-[14px] text-ink-2">{s.name}</span>
-                  <span className="text-[14px] font-medium text-ink-2 tabular-nums">
-                    {formatNum(s.qty)}
-                    {s.unit}
-                  </span>
-                </div>
-                <p className="text-[12.5px] text-v1-text-disabled tabular-nums">{s.basis}</p>
-              </div>
-            ))}
-          </div>
-
-          {/* 비용 — "부자재"와 같은 소제목 톤 */}
-          <h2 className="text-[14px] font-semibold text-ink-2 border-t border-v1-line-2 pt-3 mt-1">비용</h2>
-          {/* 금액과 단위는 줄바꿈으로 갈라지면 안 되므로(디자인 가이드 원칙) whitespace-nowrap.
-              배지가 자리 부족하면 배지만 다음 줄로 내려가게 flex-wrap 허용 */}
-          <div className="flex items-center gap-2 flex-wrap">
-            <div className="text-[34px] font-extrabold text-brown tabular-nums leading-[1.15] tracking-[-0.02em] whitespace-nowrap">
-              {formatManRange(cost.min, cost.max)}
-            </div>
-            {cost.mode === '산식' && (
-              <span className="text-[13px] font-semibold text-brown bg-v1-badge-gold-bg border border-gold rounded-[4px] px-[10px] py-[2px] whitespace-nowrap">
-                추정
-              </span>
-            )}
-          </div>
-          <p className="text-[15px] font-semibold text-v1-text-secondary tabular-nums">
-            중간 {toMan(cost.mid).toLocaleString('ko-KR')}만원
-          </p>
-          {/* 기준 줄 — 즉답 화면과 같은 "요약" 톤(15px·ink), 굵기는 그대로(근거 문장이라 안 올림) */}
-          <p className="text-[15px] text-ink tabular-nums">{cost.basisLine}</p>
-          <Collapsible title="구성 보기" defaultOpen>
+          {/* 내역 — 접어 둔다. 부자재는 여기에 수량까지 다 있어 따로 한 번 더 적지 않는다(2026-12-27) */}
+          <Collapsible title="내역">
             <div className="flex flex-col">
               {cost.breakdown.map((line, i) => (
                 <div key={line.key} className={`py-[10px] ${i === cost.breakdown.length - 1 ? '' : 'border-b border-v1-line-2'}`}>
                   <div className="flex items-center justify-between">
                     <span className="text-[14px] text-ink-2">{line.name}</span>
-                    <span className="text-[14px] font-medium text-ink-2 tabular-nums">{formatCostLineAmount(line)}</span>
+                    <span className="text-[14px] font-medium text-ink-2 tabular-nums">{formatCostLineWithQty(line, submaterials.map((m) => m.key))}</span>
                   </div>
                   <p className="text-[12.5px] text-v1-text-disabled tabular-nums">{line.note}</p>
                 </div>
@@ -386,7 +371,17 @@ export default async function WallpaperResultPage({ searchParams }: PageProps) {
       {/* px-5: 위 본문과 좌우 여백을 맞춘다(모바일 고정바 기준). PC는 정적 배치로 바뀌며 lg:px-0 유지 */}
       <div className="fixed bottom-0 left-0 right-0 px-5 pb-4 pt-2 flex flex-col gap-3 max-w-[720px] mx-auto lg:static lg:max-w-[720px] lg:px-0 lg:pb-8">
         <div className="flex justify-end">
-          <ResultFab shareText="얼마드나 도배 계산 결과를 확인해 보세요" />
+          {/* 저장은 SaveCalcResult 가 맡는다 — "저장된 견적"(/my-estimates)에 실제로 담긴다(2026-12-27) */}
+          <SaveCalcResult
+            process="wallpaper"
+            d={d as string}
+            title={`도배 ${areaPairText?.split(' · ')[0] ?? '실측'} · ${state.paperType}`}
+            summary={buildSummary(state)}
+            cost={{ min: cost.min, mid: cost.mid, max: cost.max }}
+            pyeong={savedPyeong(quantity.inputMode, state)}
+          >
+            <ResultFab shareText="얼마드나 도배 계산 결과를 확인해 보세요" />
+          </SaveCalcResult>
         </div>
         {/* /calc/q 페이지가 아직 없어서 숨김 (2026-09-11 검사관 지적) */}
         {SHOW_UNFINISHED_LINKS && (

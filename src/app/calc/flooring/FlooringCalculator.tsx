@@ -29,21 +29,25 @@ import Segment from '@/components/v1/Segment';
 import Chip from '@/components/v1/Chip';
 import {
   DEFAULT_FLOORING_FORM,
+  DEFAULT_SHEET_THICKNESS_MM,
   decodeFlooringForm,
   type FlooringFormState,
   type FlooringKind,
   type FlooringProductOption,
 } from '@/lib/v1/flooringQuery';
 import { useFlooringCalc } from '@/lib/v1/useFlooringCalc';
-import { MIN_EXCLUSIVE_SQM, MAX_EXCLUSIVE_SQM } from '@/lib/v1/flooringEngineInput';
+import { MIN_EXCLUSIVE_SQM, MAX_EXCLUSIVE_SQM, toEngineInput } from '@/lib/v1/flooringEngineInput';
+import { useProductCosts } from '@/lib/v1/useProductCosts';
 import { MIN_SUPPLY_PYEONG, MAX_SUPPLY_PYEONG, isWithinRange, isRoomDimValid } from '../_components/inputRanges';
 import { formatManRange } from '@/lib/v1/money';
 // GA4 — 계산기 화면 진입 이벤트(마운트 1번만)
-import { track } from '@/lib/analytics';
+import { track, pyeongBucket } from '@/lib/analytics';
+import { useCalcAdjust, useStepView } from '../_components/useCalcMeasure';
 import QuickAnswer from './QuickAnswer';
 import PreciseSection from './PreciseSection';
 import MaterialPicker from './MaterialPicker';
 import ScopeChips from './ScopeChips';
+import SheetThickness from './SheetThickness';
 import ResultPanel from './ResultPanel';
 import AreaPendingCard from '../_components/AreaPendingCard';
 // 광고 자리(2026-10-29): 결과가 보일 때만 — 표시 모드(관리자)는 결과 전에도
@@ -74,7 +78,7 @@ interface FlooringCalculatorProps {
  * 에러 없이 기본 상태로 시작한다.
  */
 const SESSION_KEY = 'calc:flooring:v1';
-const SESSION_VERSION = 2;
+const SESSION_VERSION = 3; // 2026-12-27: 두께 칸 추가 · 걸레받이 기본 끔
 
 /** 뒤로 가기 스택에서 "이 계산기가 쌓은 몫"을 구분하는 값 */
 const CALC_ID = 'flooring';
@@ -127,6 +131,7 @@ function isValidFlooringFormState(v: unknown): v is FlooringFormState {
   }
   if (f.removeOld !== undefined && typeof f.removeOld !== 'boolean') return false;
   if (f.baseboard !== undefined && typeof f.baseboard !== 'boolean') return false;
+  if (f.thicknessMm !== undefined && typeof f.thicknessMm !== 'number') return false;
   return true;
 }
 
@@ -176,6 +181,8 @@ export default function FlooringCalculator({ products }: FlooringCalculatorProps
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
 
+  // 무엇을 바꿨는지 재는 함수(2026-12-27)
+  const adjust = useCalcAdjust('flooring');
   // 폼 상태는 이 컴포넌트 한 곳에서만 들고 있는다. 자식은 값과 onChange만 받는다.
   const [form, setForm] = useState<FlooringFormState>(initial);
   // 모바일 하단 고정 요약 바의 "자세히"가 스크롤해서 이동할 대상
@@ -215,8 +222,10 @@ export default function FlooringCalculator({ products }: FlooringCalculatorProps
    */
   function setKind(v: FlooringKind | undefined) {
     if (v === form.kind) return; // 값이 안 바뀌었으면 할 일이 없다
-    patch({ kind: v, productCode: undefined, product: undefined });
+    // 장판은 두께에 따라 값이 두 배 넘게 벌어져서, 한 두께로 좁혀 시작한다(2026-12-27)
+    patch({ kind: v, productCode: undefined, product: undefined, thicknessMm: v === '장판' ? DEFAULT_SHEET_THICKNESS_MM : undefined });
     touch('kind');
+    adjust('kind', { adj_value: v });
     resetTouched(['product']);
   }
 
@@ -322,27 +331,39 @@ export default function FlooringCalculator({ products }: FlooringCalculatorProps
   // 면적 가정(assumed에 'area')으로 계산된 것이면 새 결과가 올 때까지 그것도 숨긴다.
   const areaChosen = view === 'simple' ? !!touchedMap.area && simpleAreaInRange : !!touchedMap.measure;
   const areaPending = !areaChosen || assumed.includes('area');
+  // 제품 시트의 "우리 집 기준 차액" — 시트를 열었을 때만 지금 조건으로 제품마다의 총액을 받는다(2026-12-27)
+  const areaTouched = { area: touchedMap.area && simpleAreaInRange, bay: true, scope: true };
+  const costRequest = sheetOpen
+    ? toEngineInput({ ...formForCalc, productCode: undefined, product: undefined, thicknessMm: undefined }, products, { touched: areaTouched })
+    : null;
+  const productCosts = useProductCosts('flooring', costRequest);
+  const costBasis =
+    costRequest?.mode === '실측' ? '잰 방' : costRequest?.exclusiveSqm ? `${costRequest.exclusiveSqm}㎡ 집` : `${costRequest?.pyeong ?? 34}평 집`;
   // 금액 자리에 대신 보여 줄 한 줄(설명글 최소화 — 캡션 한 줄)
   const areaPendingText = view === 'simple' ? '면적을 고르면 바로 나와요' : '실측을 넣으면 바로 나와요';
 
   // 떠날 때(탭 닫기·다른 페이지로 이동) 어느 단계에 있었는지 1번 — 어디서 많이 그만두는지
   // 보려고(타일 계산기와 같은 이름·파라미터)
   const stepCount = stepDefs.length;
-  const leaveRef = useRef({ mode: 'picker', step: '', stepNo: 0, done: false, hasResult: false });
+  const leaveRef = useRef({ mode: 'picker', step: '', stepNo: 0, done: false, hasResult: false, place: '' });
   const leaveStep = stepDefs[Math.min(activeIndex, stepDefs.length - 1)]?.key ?? '';
   const leaveMode = !modeChosen ? 'picker' : view === 'precise' ? 'precise' : 'quick';
   const hasResult = !!result;
+  // 지금 서 있는 자리 — 처음 질문(picker) → 단계 → 제품 목록(sheet) → 금액이 보임(result)
+  const measureStep = !modeChosen ? 'picker' : sheetOpen ? 'sheet' : allDone && hasResult && !areaPending ? 'result' : leaveStep;
+  const measureNo = !modeChosen ? 0 : Math.min(activeIndex + 1, stepCount);
+  useStepView('flooring', measureStep, leaveMode, measureNo);
   // 최신 단계를 기억만 해 둔다(그릴 때가 아니라 그린 뒤에 적는다)
   useEffect(() => {
-    leaveRef.current = { mode: leaveMode, step: leaveStep, stepNo: Math.min(activeIndex + 1, stepCount), done: allDone, hasResult };
-  }, [leaveMode, leaveStep, activeIndex, stepCount, allDone, hasResult]);
+    leaveRef.current = { mode: leaveMode, step: leaveStep, stepNo: Math.min(activeIndex + 1, stepCount), done: allDone, hasResult, place: `flooring:${measureStep}` };
+  }, [leaveMode, leaveStep, activeIndex, stepCount, allDone, hasResult, measureStep]);
   useEffect(() => {
     let sent = false;
     const send = () => {
       if (sent) return;
       sent = true;
       const s = leaveRef.current;
-      track('calc_step_leave', { process: 'flooring', mode: s.mode, step: s.step, step_no: s.stepNo, done: s.done, has_result: s.hasResult });
+      track('calc_step_leave', { process: 'flooring', mode: s.mode, step: s.step, step_no: s.stepNo, done: s.done, has_result: s.hasResult, place: s.place });
     };
     const onHide = () => {
       if (document.visibilityState === 'hidden') send();
@@ -361,18 +382,42 @@ export default function FlooringCalculator({ products }: FlooringCalculatorProps
   function patchAreaStep(p: Partial<FlooringFormState>) {
     patch(p);
     touch(areaStepKey);
+    // 숫자는 10평 단위로만 보낸다
+    const sqm = p.exclusiveSqm;
+    if (p.pyeong) adjust('area', { adj_value: pyeongBucket(p.pyeong) });
+    else if (sqm) adjust('area', { adj_value: `${Math.floor(sqm / 10) * 10}㎡` });
+    else if (view === 'precise') adjust('measure');
   }
 
+  /** 간단하게 · 정확하게 */
+  function onViewChange(v: CalcViewMode) {
+    patch({ view: v });
+    adjust('mode', { adj_value: v });
+  }
   /** 조정 칩 — 베이. 손댔다는 표시를 같이 남긴다(안 건드리면 계산 담당이 가정으로 본다) */
   function onBayChange(v: 2 | 3 | 4) {
     patch({ bay: v });
+    adjust('bay', { adj_value: String(v) });
     setBayTouched(true);
   }
   /** 조정 칩 — 범위(전체·방만·거실주방) */
   function onScopeChange(v: FlooringFormState['scope']) {
     patch({ scope: v });
+    adjust('scope', { adj_value: v });
     setScopeTouched(true);
   }
+
+  /** 장판 두께 고르기 — 제품을 골라 둔 상태면 풀고 그 두께의 범위로 돌아간다 */
+  function onThicknessChange(mm: number) {
+    patch({ thicknessMm: mm, productCode: undefined, product: undefined });
+    adjust('thickness', { adj_value: String(mm) });
+  }
+  // 그림에서 골라져 있다고 보일 두께 — 제품을 골랐으면 그 제품의 두께, 직접 입력이면 없음
+  const shownThickness = form.productCode
+    ? (products.find((p) => p.code === form.productCode)?.thicknessMm ?? undefined)
+    : form.product
+      ? undefined
+      : form.thicknessMm;
 
   // ── 단계 정의 배열 하나로 — FlowShell이 이 배열만 보고 화면을 그린다 ──
   const steps: FlowStepDef[] = [
@@ -406,19 +451,29 @@ export default function FlooringCalculator({ products }: FlooringCalculatorProps
           onKindChange={setKind}
           productCode={form.productCode}
           onProductCodeChange={(v) => {
-            patch({ productCode: v });
+            // 장판 제품을 골랐다가 풀면 그 제품의 두께에 머문다(범위가 갑자기 넓어지지 않게)
+            const mm = products.find((p) => p.code === v)?.thicknessMm;
+            patch({ productCode: v, ...(form.kind === '장판' && mm ? { thicknessMm: mm } : {}) });
             touch('product');
+            adjust('product', { adj_value: v ?? 'undecided' });
           }}
           products={products}
           product={form.product}
           onProductChange={(v) => {
             patch({ product: v });
             // 직접 입력 칸이 다 차서 진짜 값이 생겼을 때만 손댔다고 본다(입력 도중엔 건너뛴다)
-            if (v !== undefined) touch('product');
+            if (v !== undefined) {
+              touch('product');
+              adjust('product', { adj_value: 'custom' });
+            }
           }}
           touched={touchedMap.product}
           sheetOpen={sheetOpen}
           onSheetOpenChange={setSheetOpen}
+          costs={productCosts}
+          costBasis={costBasis}
+          showTotals={areaChosen}
+          thicknessMm={form.thicknessMm}
         />
       ),
     },
@@ -503,7 +558,7 @@ export default function FlooringCalculator({ products }: FlooringCalculatorProps
         <div className="px-5 lg:px-8 max-w-[1120px] mx-auto">
           <ModePicker
             onPick={(v: CalcViewMode) => {
-              patch({ view: v });
+              onViewChange(v);
               setUserPickedMode(true);
             }}
           />
@@ -523,7 +578,7 @@ export default function FlooringCalculator({ products }: FlooringCalculatorProps
         backHref="/calc"
         as="p"
         rightSlot={
-          <Segment size="sm" options={VIEW_OPTIONS} value={view} onChange={(v) => patch({ view: v })} className="w-[136px]" ariaLabel="계산 모드" />
+          <Segment size="sm" options={VIEW_OPTIONS} value={view} onChange={onViewChange} className="w-[136px]" ariaLabel="계산 모드" />
         }
       />
 
@@ -537,7 +592,7 @@ export default function FlooringCalculator({ products }: FlooringCalculatorProps
             size="sm"
             options={VIEW_OPTIONS}
             value={view}
-            onChange={(v) => patch({ view: v })}
+            onChange={onViewChange}
             className="hidden lg:flex w-[160px]"
             ariaLabel="계산 모드"
           />
@@ -554,6 +609,10 @@ export default function FlooringCalculator({ products }: FlooringCalculatorProps
         >
           {/* 조정 칩도 결과의 일부라 면적을 고르기 전에는 숨긴다(2026-10-29) */}
           <AdjustChips visible={!!result && !areaPending} groups={adjustGroups} />
+          {/* 장판 두께 — 단면 그림으로 고른다(2026-12-27) */}
+          {form.kind === '장판' && !areaPending && result?.thickness && (
+            <SheetThickness options={result.thickness} value={shownThickness} onChange={onThicknessChange} dim={loading || stale} />
+          )}
           {/* 첫 단계(자재)를 고르기 전에는 결과 카드를 그리지 않는다 */}
           {/* 2026-10-29: 자재를 골랐어도 면적을 아직 안 정했으면 금액 카드 대신 한 줄만 보인다 */}
           {areaPending && step0Valid ? (
@@ -568,8 +627,14 @@ export default function FlooringCalculator({ products }: FlooringCalculatorProps
               assumed={assumed}
               allDone={allDone}
               form={form}
-              onRemoveOldChange={(v) => patch({ removeOld: v })}
-              onBaseboardChange={(v) => patch({ baseboard: v })}
+              onRemoveOldChange={(v) => {
+                patch({ removeOld: v });
+                adjust('removeOld', { on: v });
+              }}
+              onBaseboardChange={(v) => {
+                patch({ baseboard: v });
+                adjust('baseboard', { on: v });
+              }}
               adAfterCard={adsShown ? <CalcAdSlot id="AD-P" processGroup={adProcess} show /> : undefined}
               adAfterActions={adsShown ? (
                 <>
