@@ -53,7 +53,8 @@ import {
 } from '../_components/inputRanges';
 import { formatManRange } from '@/lib/v1/money';
 // GA4 — 계산기 화면 진입 이벤트(마운트 1번만)
-import { track } from '@/lib/analytics';
+import { track, pyeongBucket } from '@/lib/analytics';
+import { useCalcAdjust, useStepView } from '../_components/useCalcMeasure';
 import QuickAnswer from './QuickAnswer';
 import PreciseSection from './PreciseSection';
 import PaperPicker, { type PaperSelectionChange } from './PaperPicker';
@@ -245,6 +246,8 @@ export default function WallpaperCalculator({ products }: WallpaperCalculatorPro
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
 
+  // 무엇을 바꿨는지 재는 함수(2026-12-27)
+  const adjust = useCalcAdjust('wallpaper');
   // 폼 상태는 이 컴포넌트 한 곳에서만 들고 있는다. 자식은 값과 onChange만 받는다.
   const [form, setForm] = useState<WallpaperFormState>(initial);
   // 모바일 하단 고정 요약 바의 "자세히"가 스크롤해서 이동할 대상
@@ -288,6 +291,7 @@ export default function WallpaperCalculator({ products }: WallpaperCalculatorPro
     // 옛 링크로 들어왔어도 여기서 새로 고르면 광폭 기준으로 본다(2026-12-27)
     patch({ paperType: v.paperType, productCode: v.productCode, product: v.product, wideOnly: true });
     touch('product');
+    adjust('product', { adj_value: v.productCode ?? `${v.product ? 'custom' : 'undecided'}:${v.paperType}` });
   }
 
   const view = form.view ?? 'simple';
@@ -460,21 +464,25 @@ export default function WallpaperCalculator({ products }: WallpaperCalculatorPro
   // 떠날 때(탭 닫기·다른 페이지로 이동) 어느 단계에 있었는지 1번 — 어디서 많이 그만두는지
   // 보려고(타일 계산기와 같은 이름·파라미터)
   const stepCount = stepDefs.length;
-  const leaveRef = useRef({ mode: 'picker', step: '', stepNo: 0, done: false, hasResult: false });
+  const leaveRef = useRef({ mode: 'picker', step: '', stepNo: 0, done: false, hasResult: false, place: '' });
   const leaveStep = stepDefs[Math.min(activeIndex, stepDefs.length - 1)]?.key ?? '';
   const leaveMode = !modeChosen ? 'picker' : view === 'precise' ? 'precise' : 'quick';
   const hasResult = !!result;
+  // 지금 서 있는 자리 — 처음 질문(picker) → 단계 → 제품 목록(sheet) → 금액이 보임(result)
+  const measureStep = !modeChosen ? 'picker' : sheetOpen ? 'sheet' : allDone && hasResult && !areaPending ? 'result' : leaveStep;
+  const measureNo = !modeChosen ? 0 : Math.min(activeIndex + 1, stepCount);
+  useStepView('wallpaper', measureStep, leaveMode, measureNo);
   // 최신 단계를 기억만 해 둔다(그릴 때가 아니라 그린 뒤에 적는다)
   useEffect(() => {
-    leaveRef.current = { mode: leaveMode, step: leaveStep, stepNo: Math.min(activeIndex + 1, stepCount), done: allDone, hasResult };
-  }, [leaveMode, leaveStep, activeIndex, stepCount, allDone, hasResult]);
+    leaveRef.current = { mode: leaveMode, step: leaveStep, stepNo: Math.min(activeIndex + 1, stepCount), done: allDone, hasResult, place: `wallpaper:${measureStep}` };
+  }, [leaveMode, leaveStep, activeIndex, stepCount, allDone, hasResult, measureStep]);
   useEffect(() => {
     let sent = false;
     const send = () => {
       if (sent) return;
       sent = true;
       const s = leaveRef.current;
-      track('calc_step_leave', { process: 'wallpaper', mode: s.mode, step: s.step, step_no: s.stepNo, done: s.done, has_result: s.hasResult });
+      track('calc_step_leave', { process: 'wallpaper', mode: s.mode, step: s.step, step_no: s.stepNo, done: s.done, has_result: s.hasResult, place: s.place });
     };
     const onHide = () => {
       if (document.visibilityState === 'hidden') send();
@@ -493,16 +501,28 @@ export default function WallpaperCalculator({ products }: WallpaperCalculatorPro
   function patchAreaStep(p: Partial<WallpaperFormState>) {
     patch(p);
     touch(areaStepKey);
+    // 숫자는 10평 단위로만 보낸다
+    const sqm = p.exclusiveSqm;
+    if (p.pyeong) adjust('area', { adj_value: pyeongBucket(p.pyeong) });
+    else if (sqm) adjust('area', { adj_value: `${Math.floor(sqm / 10) * 10}㎡` });
+    else if (view === 'precise') adjust('measure');
   }
 
+  /** 간단하게 · 정확하게 */
+  function onViewChange(v: CalcViewMode) {
+    patch({ view: v });
+    adjust('mode', { adj_value: v });
+  }
   /** 조정 칩 — 베이. 손댔다는 표시를 같이 남긴다(안 건드리면 계산 담당이 가정으로 본다) */
   function onBayChange(v: 2 | 3 | 4) {
     patch({ bay: v });
+    adjust('bay', { adj_value: String(v) });
     setBayTouched(true);
   }
   /** 조정 칩 — 범위(벽·천장) */
   function onTargetChange(v: 'wall' | 'ceiling' | 'both') {
     patch({ target: v });
+    adjust('scope', { adj_value: v });
     setScopeTouched(true);
   }
 
@@ -627,7 +647,7 @@ export default function WallpaperCalculator({ products }: WallpaperCalculatorPro
         <div className="px-5 lg:px-8 max-w-[1120px] mx-auto">
           <ModePicker
             onPick={(v: CalcViewMode) => {
-              patch({ view: v });
+              onViewChange(v);
               setUserPickedMode(true);
             }}
           />
@@ -647,7 +667,7 @@ export default function WallpaperCalculator({ products }: WallpaperCalculatorPro
         backHref="/calc"
         as="p"
         rightSlot={
-          <Segment size="sm" options={VIEW_OPTIONS} value={view} onChange={(v) => patch({ view: v })} className="w-[136px]" ariaLabel="계산 모드" />
+          <Segment size="sm" options={VIEW_OPTIONS} value={view} onChange={onViewChange} className="w-[136px]" ariaLabel="계산 모드" />
         }
       />
 
@@ -661,7 +681,7 @@ export default function WallpaperCalculator({ products }: WallpaperCalculatorPro
             size="sm"
             options={VIEW_OPTIONS}
             value={view}
-            onChange={(v) => patch({ view: v })}
+            onChange={onViewChange}
             className="hidden lg:flex w-[160px]"
             ariaLabel="계산 모드"
           />
@@ -694,7 +714,10 @@ export default function WallpaperCalculator({ products }: WallpaperCalculatorPro
               assumed={assumed}
               allDone={allDone}
               form={form}
-              onRemoveOldChange={(v) => patch({ removeOld: v })}
+              onRemoveOldChange={(v) => {
+                patch({ removeOld: v });
+                adjust('removeOld', { on: v });
+              }}
               adAfterCard={adsShown ? <CalcAdSlot id="AD-P" processGroup={adProcess} show /> : undefined}
               adAfterActions={adsShown ? (
                 <>

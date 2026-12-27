@@ -32,7 +32,7 @@ import { WALLPAPER_PRODUCTS } from '@/server/calc/data/wallpaper-products';
 import { decodeWallpaperForm, type WallpaperFormState } from '@/lib/v1/wallpaperQuery';
 import { toWallpaperProductOptions } from '@/lib/v1/wallpaperProductOptions';
 import { toEngineInput, describePreciseInput, describeAreaPair, type WallpaperAssumption } from '@/lib/v1/wallpaperEngineInput';
-import { formatManRange, formatNum, toMan } from '@/lib/v1/money';
+import { formatManRange, toMan } from '@/lib/v1/money';
 // 2026-09-15 디자인 통일 작업: 결과 화면 저장·공유 부품을 계산기 3종 공용 위치로 옮겼다
 import { PostToBoardCheckbox, ResultFab } from '../../_components/ResultActions';
 import SaveCalcResult from '../../_components/SaveCalcResult';
