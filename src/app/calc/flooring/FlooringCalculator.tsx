@@ -29,6 +29,7 @@ import Segment from '@/components/v1/Segment';
 import Chip from '@/components/v1/Chip';
 import {
   DEFAULT_FLOORING_FORM,
+  DEFAULT_SHEET_THICKNESS_MM,
   decodeFlooringForm,
   type FlooringFormState,
   type FlooringKind,
@@ -74,7 +75,7 @@ interface FlooringCalculatorProps {
  * 에러 없이 기본 상태로 시작한다.
  */
 const SESSION_KEY = 'calc:flooring:v1';
-const SESSION_VERSION = 2;
+const SESSION_VERSION = 3; // 2026-12-27: 두께 칸 추가 · 걸레받이 기본 끔
 
 /** 뒤로 가기 스택에서 "이 계산기가 쌓은 몫"을 구분하는 값 */
 const CALC_ID = 'flooring';
@@ -127,6 +128,7 @@ function isValidFlooringFormState(v: unknown): v is FlooringFormState {
   }
   if (f.removeOld !== undefined && typeof f.removeOld !== 'boolean') return false;
   if (f.baseboard !== undefined && typeof f.baseboard !== 'boolean') return false;
+  if (f.thicknessMm !== undefined && typeof f.thicknessMm !== 'number') return false;
   return true;
 }
 
@@ -215,7 +217,8 @@ export default function FlooringCalculator({ products }: FlooringCalculatorProps
    */
   function setKind(v: FlooringKind | undefined) {
     if (v === form.kind) return; // 값이 안 바뀌었으면 할 일이 없다
-    patch({ kind: v, productCode: undefined, product: undefined });
+    // 장판은 두께에 따라 값이 두 배 넘게 벌어져서, 가장 많이 까는 두께부터 보여 준다(2026-12-27)
+    patch({ kind: v, productCode: undefined, product: undefined, thicknessMm: v === '장판' ? DEFAULT_SHEET_THICKNESS_MM : undefined });
     touch('kind');
     resetTouched(['product']);
   }

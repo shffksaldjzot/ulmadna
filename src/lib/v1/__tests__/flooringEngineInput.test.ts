@@ -295,7 +295,7 @@ describe('실측 입력 중 직전 결과 유지 범위 (도배 검사관 결함
     for (const patch of [
       { product: { pricePerBox: 39000, sqmPerBox: 1.5 } },
       { removeOld: false },
-      { baseboard: false },
+      { baseboard: true },
     ] as Partial<FlooringFormState>[]) {
       const next = toEngineInputWithAssumed({ ...SHOWN, ...patch }, NO_PRODUCTS)!;
       expect(canHoldWhileMeasuring(next, shownKey)).toBe(false);

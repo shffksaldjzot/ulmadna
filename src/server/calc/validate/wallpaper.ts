@@ -163,6 +163,7 @@ export function parseInput(body: unknown): WallpaperCalcInput {
     region: typeof body.region === 'string' ? body.region.slice(0, 40) : undefined,
     isOld: bool(body.isOld, 'isOld'),
     removeOld: bool(body.removeOld, 'removeOld'),
+    wideOnly: bool(body.wideOnly, 'wideOnly'),
   };
 
   // 모드별로 꼭 있어야 하는 칸 확인

@@ -52,10 +52,12 @@ export function describeWallpaperBottomBarAssumption(assumed: readonly string[])
  *
  * @param areaPairText 간단 모드일 때만 의미 있는 "34평 · 84㎡" 문구(describeAreaPair(form)
  *   결과). 정확 모드 등 뜻이 없으면 null로 넘긴다.
+ * @param productBasis 제품은 안 정했지만 정해진 기준("2.2T"·"광폭"). 없으면 생략(2026-12-27)
  */
 export function describeWallpaperAreaAssumptionLine(
   areaPairText: string | null,
   assumed: readonly string[],
+  productBasis?: string | null,
 ): string | null {
   if (assumed.includes('measuring')) return '실측 입력 중';
   const parts: string[] = [];
@@ -64,7 +66,7 @@ export function describeWallpaperAreaAssumptionLine(
   } else if (areaPairText) {
     parts.push(areaPairText);
   }
-  if (assumed.includes('product')) parts.push('제품 미정');
+  if (assumed.includes('product')) parts.push(...(productBasis ? [productBasis] : []), '제품 미정');
   return parts.length > 0 ? parts.join(' · ') : null;
 }
 

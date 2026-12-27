@@ -109,7 +109,11 @@ export default function ResultPanel({
 
   // 간단(평형/㎡) 모드일 때만 "34평 · 84㎡" 병기가 뜻이 있다
   const areaPairText = quantity.inputMode === '평형' ? describeAreaPair(form) : null;
-  const areaAssumptionLine = describeFlooringAreaAssumptionLine(areaPairText, assumed);
+  const areaAssumptionLine = describeFlooringAreaAssumptionLine(
+    areaPairText,
+    assumed,
+    form.kind === '장판' && form.thicknessMm ? `${form.thicknessMm}T` : null,
+  );
 
   // 도배와 같은 규칙: 공유는 3단계가 전부 끝났고, 'area'·'measuring' 가정이 안 남아
   // 있을 때만 보인다. 베이·범위 조정 칩과 "제품 미정"은 공유를 막지 않는다.

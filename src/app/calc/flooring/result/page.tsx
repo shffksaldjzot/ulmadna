@@ -193,7 +193,11 @@ export default async function FlooringResultPage({ searchParams }: PageProps) {
 
   // 즉답 화면(ResultPanel.tsx)과 같은 함수로 "34평 · 84㎡ · 제품 미정" 같은 가정 줄을 만든다.
   const areaPairText = quantity.inputMode === '평형' ? describeAreaPair(state) : null;
-  const areaAssumptionLine = describeFlooringAreaAssumptionLine(areaPairText, assumed);
+  const areaAssumptionLine = describeFlooringAreaAssumptionLine(
+    areaPairText,
+    assumed,
+    state.kind === '장판' && state.thicknessMm ? `${state.thicknessMm}T` : null,
+  );
 
   return (
     <>

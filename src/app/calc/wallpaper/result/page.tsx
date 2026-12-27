@@ -112,7 +112,7 @@ function calcFromState(
   const engineInput = toEngineInput(state, products);
   if (!engineInput) return { kind: 'empty' };
   const { base, paper, assumed } = engineInput;
-  const request: WallpaperCalcInput = { ...base, paperType: paper.paperType, product: paper.product };
+  const request: WallpaperCalcInput = { ...base, paperType: paper.paperType, product: paper.product, wideOnly: paper.wideOnly };
   try {
     // parseInput은 body(unknown)를 받는 함수라 이미 만든 request 객체를 그대로 넣어도
     // 똑같이 한 칸씩 검사해 준다(같은 타입이라 통과하면 값이 그대로 나온다).
@@ -238,7 +238,11 @@ export default async function WallpaperResultPage({ searchParams }: PageProps) {
   // "34평 · 84㎡ · 제품 미정" 같은 가정 줄을 만든다. 간단 모드(평형)일 때만 면적 병기가
   // 뜻이 있다.
   const areaPairText = quantity.inputMode === '평형' ? describeAreaPair(state) : null;
-  const areaAssumptionLine = describeWallpaperAreaAssumptionLine(areaPairText, assumed);
+  const areaAssumptionLine = describeWallpaperAreaAssumptionLine(
+    areaPairText,
+    assumed,
+    state.paperType === '합지' && state.wideOnly ? '광폭' : null,
+  );
 
   return (
     <>

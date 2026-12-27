@@ -106,6 +106,8 @@ export interface FlooringCalcInput {
   removeOld?: boolean;
   /** 걸레받이 교체 포함. 기본 true */
   baseboard?: boolean;
+  /** 제품 미정인 장판의 두께(mm) — 이 두께의 노출 제품만으로 범위를 낸다. 없으면 모든 두께 */
+  thicknessMm?: number;
 }
 
 // ── 출력 타입 ──────────────────────────────────
@@ -342,7 +344,10 @@ export function exposedFlooringProducts(kind: FlooringKind): FlooringDirectProdu
  * ⚠️ 응답에는 합쳐진 금액·물량뿐. 제품 이름·개별 제품 단가·산식은 싣지 않는다.
  */
 function calcFlooringKindRange(input: FlooringCalcInput): FlooringCalcResult {
-  const candidates = exposedFlooringProducts(input.kind);
+  const all = exposedFlooringProducts(input.kind);
+  // 두께를 정했으면 그 두께 제품만(2026-12-27). 목록에 그 두께가 없으면 예전처럼 전체로 본다
+  const sameThickness = input.thicknessMm === undefined ? [] : all.filter((p) => p.thicknessMm === input.thicknessMm);
+  const candidates = sameThickness.length > 0 ? sameThickness : all;
 
   // 대표 규격으로 한 번 — 물량 표시용. 노출 제품이 없으면 이 결과(옛 자재 평균가 방식)를 그대로 쓴다
   const representative = calcFlooringOne(input);
@@ -378,7 +383,7 @@ function calcFlooringKindRange(input: FlooringCalcInput): FlooringCalcResult {
 
     // 근거 문구: 자재 줄은 "제품 미정", 시공 줄은 품수가 갈리면 범위로
     let note = line.note;
-    if (line.key === 'material') note = '제품 미정 · 목록 제품 전체 범위';
+    if (line.key === 'material') note = sameThickness.length > 0 ? `${input.thicknessMm}T · 제품 미정` : '제품 미정 · 목록 제품 전체 범위';
     if (line.key === 'labor' && laborMin !== laborMax) note = `바닥 시공 ${laborMin}~${laborMax}품 · 제품에 따라 다름`;
 
     return { ...line, unitPriceMin, unitPriceMax, amountMin: loLine.amountMin, amountMax: hiLine.amountMax, note };

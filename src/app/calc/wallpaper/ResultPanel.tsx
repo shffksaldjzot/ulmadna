@@ -116,7 +116,11 @@ export default function ResultPanel({
   // 합친다. 간단 모드(평형)일 때만 areaPairText가 의미 있고, 그 외(정확 모드 등)엔 null을
   // 넘겨서 area 가정 여부·product 가정 여부만으로 문구를 만든다.
   const areaPairText = quantity.inputMode === '평형' ? describeAreaPair(form) : null;
-  const areaAssumptionLine = describeWallpaperAreaAssumptionLine(areaPairText, assumed);
+  const areaAssumptionLine = describeWallpaperAreaAssumptionLine(
+    areaPairText,
+    assumed,
+    form.paperType === '합지' && form.wideOnly ? '광폭' : null,
+  );
 
   // 지휘관 확정 규칙(2026-09-27, 3-13절 수정): 공유는 3단계가 전부 끝났고, 'area'·'measuring'
   // 가정이 안 남아 있을 때만 보인다. 베이·범위 조정 칩과 "제품 미정"은 공유를 막지 않는다.

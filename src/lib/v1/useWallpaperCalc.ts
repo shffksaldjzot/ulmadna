@@ -254,6 +254,7 @@ export function useWallpaperCalc(
       base: engineInput.base,
       paperType: engineInput.paper.paperType,
       product: engineInput.paper.product,
+      wideOnly: engineInput.paper.wideOnly,
     });
 
     const cached = cacheRef.current.get(cacheKey);
@@ -287,7 +288,7 @@ export function useWallpaperCalc(
       setError(null);
 
       fetchWallpaper(
-        { ...engineInput.base, paperType: engineInput.paper.paperType, product: engineInput.paper.product },
+        { ...engineInput.base, paperType: engineInput.paper.paperType, product: engineInput.paper.product, wideOnly: engineInput.paper.wideOnly },
         controller.signal,
       )
         .then((r) => {

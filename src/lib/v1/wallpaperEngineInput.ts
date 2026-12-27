@@ -76,6 +76,8 @@ export interface WallpaperCalcRequest {
   isOld?: boolean;
   /** 기존 벽지 제거 포함 여부(구성 보기 토글). 기본 true */
   removeOld?: boolean;
+  /** 제품 미정인 합지를 광폭 제품만으로 계산할지. 없으면 소폭까지 전체 */
+  wideOnly?: boolean;
 }
 
 /** 소수점 반올림 없이 그대로 두되 undefined는 걸러낸다 */
@@ -198,6 +200,8 @@ function flattenOpenings(openings: WallpaperOpening[]): { widthCm: number; heigh
 export interface PaperSelection {
   paperType: '합지' | '실크';
   product?: WallpaperProductRequest;
+  /** 제품 미정인 합지를 광폭 제품만으로 */
+  wideOnly?: boolean;
 }
 
 /**
@@ -349,6 +353,9 @@ export function toEngineInput(
   // 벽지 종류를 안 골랐으면 다른 값이 다 차 있어도 계산하지 않는다(좁혀가기의 출발점 — 첫 단계)
   const paper = resolvePaperSelection(state, products);
   if (!paper) return null;
+
+  // 광폭 기준은 "합지인데 제품을 안 정했을 때"만 뜻이 있다(실크는 원래 전부 광폭)
+  if (state.wideOnly && paper.paperType === '합지' && !paper.product) paper.wideOnly = true;
 
   // ── 가정 목록 모으기 (나중에 ASSUMPTION_ORDER 순서로 정렬해 돌려준다) ──
   const assumedSet = new Set<WallpaperAssumption>();
@@ -568,7 +575,7 @@ export function nonDimensionKey(input: WallpaperEngineInput): string {
   // 치수 칸들을 떼어 버리고 남은 칸만 모은다
   const { mode: _mode, rooms: _rooms, heightM: _heightM, areas: _areas, pyeong: _pyeong, exclusiveSqm: _sqm, bay: _bay, ...rest } =
     input.base;
-  return JSON.stringify({ rest, paperType: input.paper.paperType, product: input.paper.product ?? null });
+  return JSON.stringify({ rest, paperType: input.paper.paperType, product: input.paper.product ?? null, wideOnly: input.paper.wideOnly ?? false });
 }
 
 /**

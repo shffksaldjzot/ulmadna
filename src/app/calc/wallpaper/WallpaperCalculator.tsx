@@ -88,7 +88,7 @@ interface WallpaperCalculatorProps {
  */
 const SESSION_KEY = 'calc:wallpaper:v1';
 // 2026-10-29: 합지/실크 단계('paperType')를 없애 단계 이름이 바뀌어 2→3으로 올렸다(옛 저장값은 버린다)
-const SESSION_VERSION = 3;
+const SESSION_VERSION = 4; // 2026-12-27: 합지 광폭 기준 칸 추가
 
 /** 뒤로 가기 스택에서 "이 계산기가 쌓은 몫"을 구분하는 값 */
 const CALC_ID = 'wallpaper';
@@ -175,6 +175,7 @@ function isValidWallpaperFormState(v: unknown): v is WallpaperFormState {
   if (f.wallLength !== undefined && typeof f.wallLength !== 'number') return false;
   if (f.directCeilingSqm !== undefined && typeof f.directCeilingSqm !== 'number') return false;
   if (f.removeOld !== undefined && typeof f.removeOld !== 'boolean') return false;
+  if (f.wideOnly !== undefined && typeof f.wideOnly !== 'boolean') return false;
   if (f.productCode !== undefined && typeof f.productCode !== 'string') return false;
   if (f.product !== undefined) {
     if (!f.product || typeof f.product !== 'object') return false;
@@ -283,7 +284,8 @@ export default function WallpaperCalculator({ products }: WallpaperCalculatorPro
    * 종류가 서로 어긋나는 일(검사관 지적 1번과 같은 사고)이 생길 틈을 없앤다.
    */
   function selectPaper(v: PaperSelectionChange) {
-    patch({ paperType: v.paperType, productCode: v.productCode, product: v.product });
+    // 옛 링크로 들어왔어도 여기서 새로 고르면 광폭 기준으로 본다(2026-12-27)
+    patch({ paperType: v.paperType, productCode: v.productCode, product: v.product, wideOnly: true });
     touch('product');
   }
 

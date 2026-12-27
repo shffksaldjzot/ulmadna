@@ -97,6 +97,8 @@ export interface WallpaperCalcInput {
   isOld?: boolean;
   /** 기존 벽지 제거 포함 여부. 기본은 구축이면 포함 */
   removeOld?: boolean;
+  /** 제품 미정일 때 광폭(폭 60cm 초과) 노출 제품만으로 범위를 낸다. 없으면 전체 */
+  wideOnly?: boolean;
 }
 
 // ── 출력 타입 ──────────────────────────────────
@@ -297,6 +299,9 @@ export function exposedWallpaperProducts(paperType: PaperType): DirectProduct[] 
   return out;
 }
 
+/** 이 폭(cm)까지를 소폭으로 본다 */
+const NARROW_ROLL_MAX_CM = 60;
+
 /**
  * 제품 미정일 때 — 그 종류의 노출 제품 전체로 금액 범위를 만든다.
  *
@@ -313,7 +318,10 @@ export function exposedWallpaperProducts(paperType: PaperType): DirectProduct[] 
  */
 function calcWallpaperTypeRange(input: WallpaperCalcInput): WallpaperCalcResult {
   const paperType: PaperType = input.paperType ?? '실크';
-  const candidates = exposedWallpaperProducts(paperType);
+  const all = exposedWallpaperProducts(paperType);
+  // 광폭 기준이면 소폭(폭 53cm)을 뺀다(2026-12-27) — 섞으면 롤 수가 두 배 넘게 벌어진다
+  const wide = input.wideOnly ? all.filter((p) => p.widthCm > NARROW_ROLL_MAX_CM) : [];
+  const candidates = wide.length > 0 ? wide : all;
 
   // 대표 규격(종류 기본 광폭 규격)으로 한 번 — 물량 표시용. 노출 제품이 없으면 이 결과를 그대로 쓴다(옛 평균가 방식)
   const representative = calcWallpaperOne(input);
@@ -349,7 +357,7 @@ function calcWallpaperTypeRange(input: WallpaperCalcInput): WallpaperCalcResult 
 
     // 근거 문구: 벽지 줄은 "제품 미정"을 밝히고, 시공 줄은 품수가 갈리면 범위로 적는다
     let note = line.note;
-    if (line.key === 'wallpaper') note = '제품 미정 · 목록 제품 전체 범위';
+    if (line.key === 'wallpaper') note = wide.length > 0 && wide.length < all.length ? '광폭 · 제품 미정' : '제품 미정 · 목록 제품 전체 범위';
     if (line.key === 'labor' && laborMin !== laborMax) note = `도배공 ${laborMin}~${laborMax}품 · 제품에 따라 다름`;
 
     return {
