@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { calcFlooring } from '../flooring';
 import { calcWallpaper } from '../wallpaper';
-import { flooringSwitches, wallpaperSwitches } from '../options';
+import { flooringSwitches, sheetThicknessCosts, wallpaperSwitches } from '../options';
 
 const F = { mode: '평형', pyeong: 34, bay: 3, scope: '전체' } as const;
 const W = { mode: '평형', pyeong: 34, bay: 3, isOld: true, removeOld: true } as const;
@@ -24,6 +24,18 @@ describe('스위치 차액', () => {
     expect(calcWallpaper({ ...W, paperType: '실크', removeOld: false }).cost.min + s.removeOld.min).toBe(
       calcWallpaper({ ...W, paperType: '실크' }).cost.min,
     );
+  });
+});
+
+describe('장판 두께마다의 총액', () => {
+  it('그 두께를 골랐을 때의 결과와 같다, 다른 자재는 없음', () => {
+    const list = sheetThicknessCosts({ ...F, kind: '장판', baseboard: false })!;
+    expect(list.map((t) => t.mm)).toEqual([1.8, 2, 2.2, 2.7, 3.2, 4.5, 5]);
+    for (const t of list) {
+      const { min, max } = calcFlooring({ ...F, kind: '장판', baseboard: false, thicknessMm: t.mm }).cost;
+      expect([t.min, t.max]).toEqual([min, max]);
+    }
+    expect(sheetThicknessCosts({ ...F, kind: '마루' })).toBeUndefined();
   });
 });
 

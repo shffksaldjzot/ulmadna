@@ -45,6 +45,7 @@ import QuickAnswer from './QuickAnswer';
 import PreciseSection from './PreciseSection';
 import MaterialPicker from './MaterialPicker';
 import ScopeChips from './ScopeChips';
+import SheetThickness from './SheetThickness';
 import ResultPanel from './ResultPanel';
 import AreaPendingCard from '../_components/AreaPendingCard';
 // 광고 자리(2026-10-29): 결과가 보일 때만 — 표시 모드(관리자)는 결과 전에도
@@ -217,7 +218,7 @@ export default function FlooringCalculator({ products }: FlooringCalculatorProps
    */
   function setKind(v: FlooringKind | undefined) {
     if (v === form.kind) return; // 값이 안 바뀌었으면 할 일이 없다
-    // 장판은 두께에 따라 값이 두 배 넘게 벌어져서, 가장 많이 까는 두께부터 보여 준다(2026-12-27)
+    // 장판은 두께에 따라 값이 두 배 넘게 벌어져서, 한 두께로 좁혀 시작한다(2026-12-27)
     patch({ kind: v, productCode: undefined, product: undefined, thicknessMm: v === '장판' ? DEFAULT_SHEET_THICKNESS_MM : undefined });
     touch('kind');
     resetTouched(['product']);
@@ -377,6 +378,17 @@ export default function FlooringCalculator({ products }: FlooringCalculatorProps
     setScopeTouched(true);
   }
 
+  /** 장판 두께 고르기 — 제품을 골라 둔 상태면 풀고 그 두께의 범위로 돌아간다 */
+  function onThicknessChange(mm: number) {
+    patch({ thicknessMm: mm, productCode: undefined, product: undefined });
+  }
+  // 그림에서 골라져 있다고 보일 두께 — 제품을 골랐으면 그 제품의 두께, 직접 입력이면 없음
+  const shownThickness = form.productCode
+    ? (products.find((p) => p.code === form.productCode)?.thicknessMm ?? undefined)
+    : form.product
+      ? undefined
+      : form.thicknessMm;
+
   // ── 단계 정의 배열 하나로 — FlowShell이 이 배열만 보고 화면을 그린다 ──
   const steps: FlowStepDef[] = [
     {
@@ -409,7 +421,9 @@ export default function FlooringCalculator({ products }: FlooringCalculatorProps
           onKindChange={setKind}
           productCode={form.productCode}
           onProductCodeChange={(v) => {
-            patch({ productCode: v });
+            // 장판 제품을 골랐다가 풀면 그 제품의 두께에 머문다(범위가 갑자기 넓어지지 않게)
+            const mm = products.find((p) => p.code === v)?.thicknessMm;
+            patch({ productCode: v, ...(form.kind === '장판' && mm ? { thicknessMm: mm } : {}) });
             touch('product');
           }}
           products={products}
@@ -557,6 +571,10 @@ export default function FlooringCalculator({ products }: FlooringCalculatorProps
         >
           {/* 조정 칩도 결과의 일부라 면적을 고르기 전에는 숨긴다(2026-10-29) */}
           <AdjustChips visible={!!result && !areaPending} groups={adjustGroups} />
+          {/* 장판 두께 — 단면 그림으로 고른다(2026-12-27) */}
+          {form.kind === '장판' && !areaPending && result?.thickness && (
+            <SheetThickness options={result.thickness} value={shownThickness} onChange={onThicknessChange} dim={loading || stale} />
+          )}
           {/* 첫 단계(자재)를 고르기 전에는 결과 카드를 그리지 않는다 */}
           {/* 2026-10-29: 자재를 골랐어도 면적을 아직 안 정했으면 금액 카드 대신 한 줄만 보인다 */}
           {areaPending && step0Valid ? (

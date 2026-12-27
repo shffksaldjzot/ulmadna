@@ -22,8 +22,8 @@ import type { FlooringCalcInput } from '@/server/calc/flooring';
 // "같은 입력엔 같은 판정"이 보장된다(옮기기 전/후 API 응답을 바이트 단위로 비교 확인함).
 import { parseInput, ValidationError } from '@/server/calc/validate/flooring';
 // 계산 성공 횟수를 Upstash Redis에 조용히 기록(광고차단과 무관한 서버측 사용량 집계)
-// 스위치(철거·걸레받이)를 켜고 끌 때의 차액(2026-12-27)
-import { flooringSwitches } from '@/server/calc/options';
+// 스위치(철거·걸레받이)를 켜고 끌 때의 차액, 장판 두께마다의 총액(2026-12-27)
+import { flooringSwitches, sheetThicknessCosts } from '@/server/calc/options';
 import { recordCalcRun } from '@/server/metrics/calcCounter';
 
 /** 이 라우트는 매번 새로 계산한다 (캐시 금지) */
@@ -52,7 +52,7 @@ export async function POST(request: Request) {
     const result = calcFlooring(input);
     // 계산이 실제로 성공했을 때만 1건 기록한다. 응답을 늦추지 않는다(fire-and-forget).
     recordCalcRun('flooring', input.mode === '평형' ? 'quick' : 'precise', input.pyeong, request.headers); // 머리글 = 지역·기기·유입·봇 판정용
-    return NextResponse.json({ ...result, switches: flooringSwitches(input) }, { status: 200 });
+    return NextResponse.json({ ...result, switches: flooringSwitches(input), thickness: sheetThicknessCosts(input) }, { status: 200 });
   } catch (e) {
     // 계산 중 문제는 서버 문제로 본다. 내부 메시지는 그대로 흘리지 않는다.
     console.error('[calc/flooring] 계산 실패', e);
