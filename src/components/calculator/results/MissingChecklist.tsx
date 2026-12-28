@@ -13,7 +13,7 @@ export default function MissingChecklist() {
         견적서에 따로 적히는 항목
         <span className="text-gray-300 group-open:rotate-180 transition-transform">▾</span>
       </summary>
-      <p className="text-[10px] text-gray-400 mt-2">올수리 견적 {n.toLocaleString('ko-KR')}장 중 따로 적힌 비율 · 금액은 적힌 견적의 중앙값</p>
+      <p className="text-[10px] text-gray-400 mt-2">올수리 견적 {n.toLocaleString('ko-KR')}장 중 따로 적힌 비율 · 금액은 적힌 견적의 중앙값 · 부가세 전</p>
       <ul className="mt-2">
         {rows.map(r => (
           <li key={r.label} className="grid grid-cols-[1fr_44px_72px] items-center h-9 text-xs border-t border-gray-50 first:border-t-0">

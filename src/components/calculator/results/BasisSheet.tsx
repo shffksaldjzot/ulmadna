@@ -28,7 +28,7 @@ export default function BasisSheet({ onClose, area }: { onClose: () => void; are
   const c = pricebook.meta.counts;
   const row = 'flex items-center justify-between h-9 text-[13px]';
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40" onClick={onClose}>
+    <div className="fixed inset-0 z-50 m-0! flex items-end sm:items-center justify-center bg-black/40" onClick={onClose}>
       <div
         className="bg-white w-full max-w-lg max-h-[85vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl p-5 space-y-4"
         onClick={e => e.stopPropagation()}
@@ -52,7 +52,7 @@ export default function BasisSheet({ onClose, area }: { onClose: () => void; are
             <CalcIcon name="chev" size={12} />
           </Link>
           <Link href={siseHref(area)} className={`${row} text-gray-600 hover:text-brown`}>
-            <span>실제 견적 비교{siseHref(area) !== '/sise' ? ` · ${siseHref(area).includes('20py') ? '20' : '30'}평대 올수리` : ''}</span>
+            <span>실제 견적 비교{siseHref(area) !== '/sise' ? ` · ${siseHref(area).includes('20py') ? '20' : '30'}평대 올수리` : ''} (부가세 별도)</span>
             <CalcIcon name="chev" size={12} />
           </Link>
         </div>
@@ -75,7 +75,7 @@ export default function BasisSheet({ onClose, area }: { onClose: () => void; are
         </div>
 
         <p className="text-[11px] text-gray-400 leading-relaxed bg-cream rounded-xl p-3">
-          공과잡비·이윤 등은 별도 기재액 기준으로 공사비의 {(pricebook.meta.overheadRate * 100).toFixed(1)}%를 적용했어요.
+          공과잡비·이윤 등은 별도 기재액 기준으로 공사비의 {(pricebook.meta.overheadRate * 100).toFixed(1)}%를, 부가세는 10%를 더했어요.
           계약 전 견적으로 계산한 예산 참고값이고, 공사 범위·자재·업체에 따라 달라집니다. 공사 중 추가 비용은 들어 있지 않아요.
         </p>
       </div>

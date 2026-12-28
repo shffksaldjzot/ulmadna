@@ -72,6 +72,7 @@ export default function InputPanel({ input, output, dispatch }: InputPanelProps)
             <div className="flex items-center gap-2">
               <span className="text-[10px] text-gold tracking-widest font-medium">Step 02.</span>
               <span className="text-base font-bold text-brown">공정 세부 선택</span>
+              <span className="text-[10px] text-gray-400">부가세 전</span>
             </div>
             {/* 2026-10-29: tap-44 — 글자(11px) 그대로, 누르는 자리만 44px */}
             <button onClick={handleToggleAll} className="tap-44 text-[11px] text-gray-400 hover:text-gold transition-colors">

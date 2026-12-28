@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { getAllPostIndex } from "@/lib/blog";
 import { getCategory } from "@/lib/blog-categories";
+import Link from "next/link";
 import { BlogHeader } from "@/components/blog/BlogHeader";
 import { SiteFooter } from "@/components/blog/SiteFooter";
 import { MyPosts } from "@/components/blog/MyPosts";
+import CalcIcon from "@/components/calculator/icons";
 import "../blog.css";
 
 // 사람마다 브라우저 기록이 다른 "내 것만 보이는" 페이지라서 검색엔진에는 노출하지 않는다
@@ -33,6 +35,11 @@ export default function MyBlogPage() {
       <div className="wrap">
         <div className="blog-hero blog-hero-my">
           <h1>본 글·저장</h1>
+          {/* 휴대폰 상단바에는 "내 견적서"가 없어서, 저장한 것을 모아 보는 이 화면에 길을 둔다(2026-12-28) */}
+          <Link prefetch={false} href="/my-estimates" className="t-sub font-semibold text-accent inline-flex items-center gap-1 min-h-11">
+            내 견적서
+            <CalcIcon name="chev" size={14} />
+          </Link>
         </div>
         <MyPosts posts={meta} />
       </div>

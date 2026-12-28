@@ -16,6 +16,7 @@ import { useCalcTracking } from '@/hooks/useCalcTracking';
 import DwellTracker from '@/components/analytics/DwellTracker';
 import InputPanel from '@/components/calculator/InputPanel';
 import ResultPanel from '@/components/calculator/ResultPanel';
+import { perPyeongWithVat, toMan } from '@/lib/calc-v2/vat';
 import AdSlot from '@/components/ads/AdSlot';
 import InteriorResourceLinks from '@/components/common/InteriorResourceLinks';
 import ProcessTiles from '@/app/calc/ProcessTiles';
@@ -139,15 +140,15 @@ export default function HomeClient({
           <div className="flex items-center justify-between gap-3 max-w-[600px] mx-auto">
             {/* 좌측: 라벨(작게) + 금액(큰 글씨) 인라인 배치 */}
             <div className="flex items-baseline gap-1.5 min-w-0">
-              <span className="text-[10px] text-gray-400 shrink-0">예상 총 비용</span>
+              <span className="text-[10px] text-gray-400 shrink-0">부가세 포함</span>
               <span className="text-lg font-bold text-brown truncate">
-                {Math.round(state.output.total / 10000).toLocaleString()}만원
+                {toMan(state.output.totalWithVat).toLocaleString()}만원
               </span>
             </div>
             {/* 우측: 평당가 + 맨위로(↑) 버튼 */}
             <div className="flex items-center gap-2 shrink-0">
               <span className="text-[11px] text-gold font-medium">
-                평당 {Math.round(state.output.perPyeong / 10000).toLocaleString()}만
+                평당 {toMan(perPyeongWithVat(state.output.total, state.input.basic.area)).toLocaleString()}만
               </span>
               <button
                 onClick={scrollTop}
