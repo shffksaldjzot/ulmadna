@@ -2,7 +2,7 @@
 
 // 홈 견적 계산기 결과 패널
 // 2026년 12월 22일(실제 견적 기준 단가표로 교체하면서 바뀐 것)
-//  - 큰 숫자 = 공사비 + 공과잡비·이윤 등(부가세 별도). 예비비는 더하지 않는다. 부가세 포함액을 같이 적는다.
+//  - 큰 숫자 = 공사비 + 공과잡비·이윤 등 + 부가세 10%(2026년 12월 28일부터 부가세 포함). 예비비는 더하지 않는다.
 //  - "합리적인 수준이에요" 배지와 예비비 선택을 없앴다(근거를 댈 수 없는 판정·숫자).
 //  - 근거 표시: "올수리 견적 N장 기준" 알약 → 계산 근거 화면
 //  - 범위 띠: 집 전체 공사 상태일 때 검증 견적 약 절반이 든 범위
@@ -10,6 +10,7 @@
 import { useState, useRef } from 'react';
 import type { EstimateAction, EstimateInput, EstimateOutput } from '@/lib/calc-v2/types';
 import { pricebook, validation } from '@/lib/calc-v2/pricebook';
+import { costRowsMan, perPyeongWithVat, toMan, withVat } from '@/lib/calc-v2/vat';
 import { formatPerPyeong, formatWonExact, formatPercent } from '@/lib/format';
 import type { HistorySnapshot } from '@/hooks/useCalculator';
 import PdfDownload from './actions/PdfDownload';
@@ -53,7 +54,10 @@ export default function ResultPanel({ input, output }: ResultPanelProps) {
   // 이 평형대의 올수리 견적 수 — 40건 미만이면 "참고" 표시를 단다(40평대 24장, 10평대 12장 등)
   const bandN = validation.bands[bandOf(input.basic.area)] ?? 0;
   const thinBand = input.basic.area > 0 && bandN < 40;
-  const man = (v: number) => Math.round(v / 10000).toLocaleString('ko-KR');
+  // 사람이 보는 금액은 전부 부가세 포함(2026-12-28). 내역 세 줄은 더하면 합계와 꼭 같다
+  const cost = costRowsMan(output);
+  const n = (v: number) => v.toLocaleString('ko-KR');
+  const perPyeong = perPyeongWithVat(output.total, input.basic.area);
 
   const isEmpty = output.total === 0;
 
@@ -102,10 +106,10 @@ export default function ResultPanel({ input, output }: ResultPanelProps) {
         </p>
 
         <p className="text-3xl lg:text-4xl font-bold text-brown tracking-tight">
-          {man(output.total)}만원
-          <span className="text-xs font-medium text-gray-400 tracking-normal ml-2">부가세 별도</span>
+          {n(cost.total)}만원
+          <span className="text-xs font-medium text-gray-400 tracking-normal ml-2">부가세 포함</span>
         </p>
-        <p className="text-sm text-gray-400 mt-1">평당 {formatPerPyeong(output.perPyeong)}</p>
+        <p className="text-sm text-gray-400 mt-1">평당 {formatPerPyeong(perPyeong)}</p>
 
         {/* 근거 표시 — 누르면 계산 근거 화면 */}
         <button
@@ -121,7 +125,7 @@ export default function ResultPanel({ input, output }: ResultPanelProps) {
 
         {/* 범위 띠(집 전체 공사 상태) / 부분 공사 안내 / 근거가 적은 평형 안내 */}
         {output.range ? (
-          <RangeBand total={output.total} range={output.range} />
+          <RangeBand total={output.totalWithVat} range={{ low: withVat(output.range.low), high: withVat(output.range.high) }} />
         ) : (
           <p className="mt-3 text-xs text-gray-400">고른 공정만 계산 · 금액은 올수리 견적 기준</p>
         )}
@@ -131,10 +135,10 @@ export default function ResultPanel({ input, output }: ResultPanelProps) {
 
         {/* 금액 구성 */}
         <div className="mt-4 pt-3 border-t border-gray-100 space-y-1.5 text-sm">
-          <div className="flex justify-between"><span className="text-gray-500">공사비</span><span className="font-semibold text-brown tabular-nums">{man(output.subtotal)}만원</span></div>
-          <div className="flex justify-between"><span className="text-gray-500">공과잡비·이윤 등 {(output.overheadRate * 100).toFixed(1)}%</span><span className="font-semibold text-brown tabular-nums">{man(output.overhead)}만원</span></div>
-          <div className="flex justify-between pt-1.5 border-t border-gray-50"><span className="text-gray-500">부가세 10% 가정</span><span className="font-semibold text-brown tabular-nums">{man(output.vat)}만원</span></div>
-          <div className="flex justify-between"><span className="font-bold text-brown">부가세 포함 예상액</span><span className="font-bold text-brown text-base tabular-nums">{man(output.totalWithVat)}만원</span></div>
+          <div className="flex justify-between"><span className="text-gray-500">공사비</span><span className="font-semibold text-brown tabular-nums">{n(cost.subtotal)}만원</span></div>
+          <div className="flex justify-between"><span className="text-gray-500">공과잡비·이윤 등 {(output.overheadRate * 100).toFixed(1)}%</span><span className="font-semibold text-brown tabular-nums">{n(cost.overhead)}만원</span></div>
+          <div className="flex justify-between"><span className="text-gray-500">부가세 10%</span><span className="font-semibold text-brown tabular-nums">{n(cost.vat)}만원</span></div>
+          <div className="flex justify-between pt-1.5 border-t border-gray-100"><span className="font-bold text-brown">합계</span><span className="font-bold text-brown text-base tabular-nums">{n(cost.total)}만원</span></div>
         </div>
       </div>}
 
@@ -147,7 +151,7 @@ export default function ResultPanel({ input, output }: ResultPanelProps) {
       {/* 공정별 비용 비중 */}
       {!isEmpty && (
         <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
-          <h3 className="text-xs font-bold text-brown mb-3">공정별 비용 비중</h3>
+          <h3 className="text-xs font-bold text-brown mb-3 flex items-baseline justify-between">공정별 비용 비중<span className="text-[10px] font-medium text-gray-400">부가세 전</span></h3>
           <div className="space-y-2.5">
             {(showAll ? output.processes : output.processes.slice(0, 8)).map(p => (
               <div key={p.id} className="flex items-center gap-3">
@@ -241,7 +245,7 @@ export default function ResultPanel({ input, output }: ResultPanelProps) {
                         selectedIdx === i ? 'border-accent bg-accent/5 text-accent' : 'border-gray-100 text-gray-600 hover:border-gold/50'
                       }`}
                     >
-                      <span className="font-medium">{h.area}평 · {Math.round(h.total / 10000).toLocaleString()}만원</span>
+                      <span className="font-medium">{h.area}평 · {toMan(withVat(h.total)).toLocaleString()}만원</span>
                       <span className="text-gray-300 ml-2">{new Date(h.timestamp).toLocaleString('ko-KR', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
                       {/* 계산 기준이 바뀌기 전 기록(이윤·예비비가 더해진 금액)은 따로 표시한다 */}
                       {h.basis !== 2 && <span className="ml-2 text-[10px] text-gray-400 border border-gray-200 rounded px-1">예전 기준</span>}
@@ -251,8 +255,9 @@ export default function ResultPanel({ input, output }: ResultPanelProps) {
 
                 {selectedIdx !== null && (() => {
                   const sel = history[selectedIdx];
-                  const diffTotal = output.total - sel.total;
-                  const diffPP = output.perPyeong - sel.perPyeong;
+                  const diffTotal = output.totalWithVat - withVat(sel.total);
+                  const selPP = perPyeongWithVat(sel.total, sel.area);
+                  const diffPP = perPyeong - selPP;
 
                   // Build process comparison
                   const currentMap = new Map(output.processes.map(p => [p.id, { name: p.name, amount: p.amount }]));
@@ -282,13 +287,13 @@ export default function ResultPanel({ input, output }: ResultPanelProps) {
                       <div className="grid grid-cols-2 gap-3">
                         <div className="bg-cream/50 rounded-xl p-3 text-center">
                           <p className="text-[10px] text-gray-400 mb-1">현재 견적</p>
-                          <p className="text-lg font-bold text-brown">{Math.round(output.total / 10000).toLocaleString()}만원</p>
-                          <p className="text-[10px] text-gray-400">평당 {Math.round(output.perPyeong / 10000).toLocaleString()}만</p>
+                          <p className="text-lg font-bold text-brown">{n(cost.total)}만원</p>
+                          <p className="text-[10px] text-gray-400">평당 {toMan(perPyeong).toLocaleString()}만</p>
                         </div>
                         <div className="bg-gray-50 rounded-xl p-3 text-center">
                           <p className="text-[10px] text-gray-400 mb-1">이전 견적</p>
-                          <p className="text-lg font-bold text-gray-600">{Math.round(sel.total / 10000).toLocaleString()}만원</p>
-                          <p className="text-[10px] text-gray-400">평당 {Math.round(sel.perPyeong / 10000).toLocaleString()}만</p>
+                          <p className="text-lg font-bold text-gray-600">{toMan(withVat(sel.total)).toLocaleString()}만원</p>
+                          <p className="text-[10px] text-gray-400">평당 {toMan(selPP).toLocaleString()}만</p>
                         </div>
                       </div>
 

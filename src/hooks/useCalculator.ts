@@ -71,7 +71,7 @@ export interface HistorySnapshot {
   total: number;
   perPyeong: number;
   processes: { id: string; name: string; amount: number }[];
-  /** 계산 기준 판 번호. 2 = 실제 견적 기준 단가표(부가세 별도, 예비비 없음). 없으면 예전 기준(이윤·예비비 포함) */
+  /** 공급가(부가세 별도) 합계 기준. 판 번호 2 = 실제 견적 기준 단가표(예비비 없음). 없으면 예전 기준(이윤·예비비 포함) */
   basis?: number;
 }
 

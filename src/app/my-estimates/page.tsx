@@ -14,6 +14,7 @@ import { STORAGE_KEY } from '@/hooks/useCalculator';
 // 도배·바닥재 계산 결과도 같은 목록에 담긴다(2026-12-27)
 import { isSavedCalcInput, savedCalcHref } from '@/lib/v1/savedCalc';
 import { formatManRange } from '@/lib/v1/money';
+import { perPyeongWithVat, toMan, withVat } from '@/lib/calc-v2/vat';
 
 interface SavedEstimate {
   id: string;
@@ -30,6 +31,7 @@ interface SavedEstimate {
     groups?: unknown[];
   };
   output: {
+    /** 홈 견적은 언제 저장했든 공급가(부가세 별도)다 — 보여 줄 때만 부가세를 더한다(calc-v2/vat.ts) */
     total: number;
     perPyeong: number;
   };
@@ -174,11 +176,11 @@ export default function MyEstimatesPage() {
                 <span className="text-2xl font-bold text-ink">
                   {isSavedCalcInput(est.input)
                     ? formatManRange(est.input.min, est.input.max)
-                    : `${Math.round(est.output.total / 10000).toLocaleString()}만원`}
+                    : `${toMan(withVat(est.output.total)).toLocaleString()}만원`}
                 </span>
                 {!isSavedCalcInput(est.input) && (
                   <span className="t-sub text-ink-2">
-                    평당 {Math.round(est.output.perPyeong / 10000).toLocaleString()}만원
+                    부가세 포함 · 평당 {toMan(perPyeongWithVat(est.output.total, est.input.basic.area)).toLocaleString()}만원
                   </span>
                 )}
               </div>

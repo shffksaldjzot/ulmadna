@@ -11,12 +11,13 @@
  *   기본 상태 금액이 없는 묶음(타일·수납가구·마감·청소·확장·배관·설비)은 켠 항목의 합이다.
  *   업체 단가표 묶음(시스템 에어컨, 2026-12-22)은 표 한 칸(제품군 × 실내기 대수 × 평형) + 켠 세부 항목이다.
  *
- * 예상 금액 = 묶음 금액의 합(공사비) + 공과잡비·이윤 등(공사비 × 단가표의 비율). 부가세는 따로 적는다.
+ * 예상 금액 = 묶음 금액의 합(공사비) + 공과잡비·이윤 등(공사비 × 단가표의 비율). 부가세는 따로 계산한다(화면의 대표 금액은 부가세 포함 — vat.ts).
  * 연식 할인·기업 이윤 입력·예비비 합산·등급 단추는 없다(2026년 12월 22일 운영자 결정).
  *
  * 작성: 2026년 12월 22일
  */
 import { pricebook, validation } from './pricebook';
+import { vatOf } from './vat';
 import type {
   Amount,
   EstimateInput,
@@ -226,7 +227,7 @@ export function calculate(input: EstimateInput): EstimateOutput {
   const overheadRate = pricebook.meta.overheadRate;
   const overhead = Math.round(subtotal * overheadRate);
   const total = subtotal + overhead;
-  const vat = Math.round(total * 0.1);
+  const vat = vatOf(total);
   const fullRemodel = FULL_REMODEL_GROUP_IDS.every(id => enabled.has(id));
 
   return {

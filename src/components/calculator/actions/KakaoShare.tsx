@@ -14,7 +14,7 @@ interface KakaoShareProps {
 export default function KakaoShare({ input, output }: KakaoShareProps) {
   const handleShare = () => {
     const url = encodeToUrl(input);
-    const title = `${input.basic.area}평 리모델링 예상 견적: ${formatWon(output.total)} (부가세 별도)`;
+    const title = `${input.basic.area}평 리모델링 예상 견적: ${formatWon(output.totalWithVat)} (부가세 포함)`;
     const description = '얼마드나에서 확인 — 회원가입 없이 무료';
 
     // 카카오 SDK가 로드되어 있으면 카카오 공유, 아니면 클립보드 복사
