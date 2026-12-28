@@ -10,13 +10,13 @@
 import { useState, useRef } from 'react';
 import type { EstimateAction, EstimateInput, EstimateOutput } from '@/lib/calc-v2/types';
 import { pricebook, validation } from '@/lib/calc-v2/pricebook';
-import { costRowsMan, perPyeongWithVat, toMan, withVat } from '@/lib/calc-v2/vat';
+import { costRowsMan, perPyeongWithVat, withVat } from '@/lib/calc-v2/vat';
 import { formatPerPyeong, formatWonExact, formatPercent } from '@/lib/format';
-import type { HistorySnapshot } from '@/hooks/useCalculator';
 import PdfDownload from './actions/PdfDownload';
 import ExcelDownload from './actions/ExcelDownload';
 import KakaoShare from './actions/KakaoShare';
 import SaveEstimate from './actions/SaveEstimate';
+import CompareEstimates from './actions/CompareEstimates';
 import RangeBand from './results/RangeBand';
 import BasisSheet from './results/BasisSheet';
 import MissingChecklist from './results/MissingChecklist';
@@ -47,9 +47,6 @@ export default function ResultPanel({ input, output }: ResultPanelProps) {
   const [title, setTitle] = useState('');
   // SaveEstimate에서 "제목 입력 필요" alert 뜬 직후 자동 focus 이동을 위해 ref 보유
   const titleInputRef = useRef<HTMLInputElement>(null);
-  const [showCompare, setShowCompare] = useState(false);
-  const [history, setHistory] = useState<HistorySnapshot[]>([]);
-  const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [showBasis, setShowBasis] = useState(false);
   // 이 평형대의 올수리 견적 수 — 40건 미만이면 "참고" 표시를 단다(40평대 24장, 10평대 12장 등)
   const bandN = validation.bands[bandOf(input.basic.area)] ?? 0;
@@ -200,142 +197,8 @@ export default function ResultPanel({ input, output }: ResultPanelProps) {
         </div>
       )}
 
-      {/* 비교하기 */}
-      {!isEmpty && (
-        <button
-          onClick={() => {
-            try {
-              const raw = localStorage.getItem('ulmadna-history');
-              const parsed: HistorySnapshot[] = raw ? JSON.parse(raw) : [];
-              setHistory(parsed);
-            } catch {
-              setHistory([]);
-            }
-            setSelectedIdx(null);
-            setShowCompare(true);
-          }}
-          data-track="calc_cta_click" data-track-process="home" data-track-target="compare"
-          className="w-full py-3 text-sm font-medium text-brown bg-white border border-brown/20 rounded-2xl hover:bg-cream transition-colors"
-        >
-          이전 견적과 비교하기
-        </button>
-      )}
-
-      {/* 비교 모달 */}
-      {showCompare && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40" onClick={() => setShowCompare(false)}>
-          <div className="bg-white w-full max-w-lg max-h-[85vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl p-5 space-y-4" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-brown">견적 비교</h3>
-              <button onClick={() => setShowCompare(false)} className="text-gray-400 hover:text-gray-600 text-lg">&times;</button>
-            </div>
-
-            {history.length === 0 ? (
-              <p className="text-sm text-gray-400 text-center py-8">비교할 이전 견적이 없어요.<br/>견적을 변경하면 자동으로 기록돼요.</p>
-            ) : (
-              <>
-                <div className="space-y-2">
-                  <p className="text-[11px] text-gray-400">비교 대상 선택</p>
-                  {history.map((h, i) => (
-                    <button
-                      key={h.timestamp}
-                      onClick={() => setSelectedIdx(i)}
-                      // 선택된 비교 대상 채움·테두리는 강조색(accent)으로 통일
-                      className={`w-full text-left px-3 py-2.5 rounded-xl border text-xs transition-all ${
-                        selectedIdx === i ? 'border-accent bg-accent/5 text-accent' : 'border-gray-100 text-gray-600 hover:border-gold/50'
-                      }`}
-                    >
-                      <span className="font-medium">{h.area}평 · {toMan(withVat(h.total)).toLocaleString()}만원</span>
-                      <span className="text-gray-300 ml-2">{new Date(h.timestamp).toLocaleString('ko-KR', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
-                      {/* 계산 기준이 바뀌기 전 기록(이윤·예비비가 더해진 금액)은 따로 표시한다 */}
-                      {h.basis !== 2 && <span className="ml-2 text-[10px] text-gray-400 border border-gray-200 rounded px-1">예전 기준</span>}
-                    </button>
-                  ))}
-                </div>
-
-                {selectedIdx !== null && (() => {
-                  const sel = history[selectedIdx];
-                  const diffTotal = output.totalWithVat - withVat(sel.total);
-                  const selPP = perPyeongWithVat(sel.total, sel.area);
-                  const diffPP = perPyeong - selPP;
-
-                  // Build process comparison
-                  const currentMap = new Map(output.processes.map(p => [p.id, { name: p.name, amount: p.amount }]));
-                  const selMap = new Map(sel.processes.map(p => [p.id, { name: p.name, amount: p.amount }]));
-                  const allIds = new Set([...currentMap.keys(), ...selMap.keys()]);
-                  const diffs: { name: string; current: number; prev: number; diff: number }[] = [];
-                  allIds.forEach(id => {
-                    const cur = currentMap.get(id);
-                    const prev = selMap.get(id);
-                    const curAmt = cur?.amount || 0;
-                    const prevAmt = prev?.amount || 0;
-                    if (curAmt !== prevAmt) {
-                      diffs.push({ name: cur?.name || prev?.name || id, current: curAmt, prev: prevAmt, diff: curAmt - prevAmt });
-                    }
-                  });
-                  diffs.sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff));
-                  const topDiffs = diffs.slice(0, 5);
-
-                  return (
-                    <div className="space-y-3 border-t border-gray-100 pt-3">
-                      {sel.basis !== 2 && (
-                        <p className="text-[11px] text-gray-400 bg-cream rounded-lg px-3 py-2">
-                          이 기록은 계산 기준이 바뀌기 전 것이라(이윤·예비비 포함, 예전 단가) 금액과 공정 이름이 지금과 다르게 보일 수 있어요.
-                        </p>
-                      )}
-                      {/* Total comparison */}
-                      <div className="grid grid-cols-2 gap-3">
-                        <div className="bg-cream/50 rounded-xl p-3 text-center">
-                          <p className="text-[10px] text-gray-400 mb-1">현재 견적</p>
-                          <p className="text-lg font-bold text-brown">{n(cost.total)}만원</p>
-                          <p className="text-[10px] text-gray-400">평당 {toMan(perPyeong).toLocaleString()}만</p>
-                        </div>
-                        <div className="bg-gray-50 rounded-xl p-3 text-center">
-                          <p className="text-[10px] text-gray-400 mb-1">이전 견적</p>
-                          <p className="text-lg font-bold text-gray-600">{toMan(withVat(sel.total)).toLocaleString()}만원</p>
-                          <p className="text-[10px] text-gray-400">평당 {toMan(selPP).toLocaleString()}만</p>
-                        </div>
-                      </div>
-
-                      {/* Difference */}
-                      <div className={`text-center py-2 rounded-xl ${diffTotal > 0 ? 'bg-danger/5' : diffTotal < 0 ? 'bg-safe/5' : 'bg-gray-50'}`}>
-                        <span className={`text-sm font-bold ${diffTotal > 0 ? 'text-danger' : diffTotal < 0 ? 'text-safe' : 'text-gray-500'}`}>
-                          {diffTotal > 0 ? '+' : ''}{Math.round(diffTotal / 10000).toLocaleString()}만원
-                        </span>
-                        <span className="text-[10px] text-gray-400 ml-2">
-                          (평당 {diffPP > 0 ? '+' : ''}{Math.round(diffPP / 10000).toLocaleString()}만)
-                        </span>
-                      </div>
-
-                      {/* Top differences by process */}
-                      {topDiffs.length > 0 && (
-                        <div>
-                          <p className="text-[10px] text-gray-400 mb-2">공정별 주요 차이</p>
-                          <div className="space-y-1.5">
-                            {topDiffs.map(d => (
-                              <div key={d.name} className="flex items-center justify-between text-xs">
-                                <span className="text-gray-600 truncate w-24">{d.name}</span>
-                                <div className="flex items-center gap-2">
-                                  <span className="text-gray-400 w-16 text-right">{Math.round(d.prev / 10000).toLocaleString()}만</span>
-                                  <span className="text-gray-300">→</span>
-                                  <span className="text-brown w-16 text-right">{Math.round(d.current / 10000).toLocaleString()}만</span>
-                                  <span className={`w-14 text-right font-medium ${d.diff > 0 ? 'text-danger' : 'text-safe'}`}>
-                                    {d.diff > 0 ? '+' : ''}{Math.round(d.diff / 10000).toLocaleString()}만
-                                  </span>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })()}
-              </>
-            )}
-          </div>
-        </div>
-      )}
+      {/* 이전 견적과 비교하기 — 비교할 것이 있을 때만 보인다 */}
+      {!isEmpty && <CompareEstimates input={input} output={output} />}
 
       {/* 면책 + 출처 */}
       <div className="bg-cream rounded-2xl p-4 space-y-1.5">

@@ -22,6 +22,7 @@ import {
   toggleGroup,
 } from '@/lib/calc-v2/engine';
 import { normalizeInput } from '@/lib/calc-v2/migrate';
+import { saveToHistory } from '@/lib/calc-v2/history';
 import { areaFromQuery } from '@/lib/calc-v2/areas';
 import { decodeFromUrl, SHARE_PARAM_KEYS } from '@/lib/url-params';
 
@@ -29,7 +30,6 @@ import { decodeFromUrl, SHARE_PARAM_KEYS } from '@/lib/url-params';
 export const STORAGE_KEY = 'ulmadna-v5-input';
 /** 예전 구조 자동 저장 키 — 처음 한 번 읽어서 새 구조로 옮긴 뒤 지운다 */
 const LEGACY_STORAGE_KEY = 'ulmadna-v4-input';
-const HISTORY_KEY = 'ulmadna-history';
 
 interface CalculatorState {
   input: EstimateInput;
@@ -59,42 +59,6 @@ function saveInput(input: EstimateInput) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(input));
   } catch {
     // 저장 공간이 없거나 막혀 있으면 조용히 넘어간다
-  }
-}
-
-export interface HistorySnapshot {
-  timestamp: number;
-  area: number;
-  /** 예전 기록에만 있다(등급 단추가 있던 때) */
-  grade?: string;
-  housingType: string;
-  total: number;
-  perPyeong: number;
-  processes: { id: string; name: string; amount: number }[];
-  /** 공급가(부가세 별도) 합계 기준. 판 번호 2 = 실제 견적 기준 단가표(예비비 없음). 없으면 예전 기준(이윤·예비비 포함) */
-  basis?: number;
-}
-
-function saveHistory(output: EstimateOutput, input: EstimateInput) {
-  if (typeof window === 'undefined') return;
-  if (output.total <= 0) return;
-  try {
-    const existing: HistorySnapshot[] = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
-    const snapshot: HistorySnapshot = {
-      timestamp: Date.now(),
-      area: input.basic.area,
-      housingType: input.basic.housingType,
-      total: output.total,
-      perPyeong: output.perPyeong,
-      processes: output.processes.map(p => ({ id: p.id, name: p.name, amount: p.amount })),
-      basis: 2,
-    };
-    // 최근 3개만 남기고, 5초 안에 겹치는 기록은 하나로 본다
-    const filtered = existing.filter(h => Math.abs(h.timestamp - snapshot.timestamp) > 5000);
-    const updated = [snapshot, ...filtered].slice(0, 3);
-    localStorage.setItem(HISTORY_KEY, JSON.stringify(updated));
-  } catch {
-    // 무시
   }
 }
 
@@ -144,10 +108,15 @@ export function useCalculator() {
   const initialized = useRef(false);
   /** 공유 주소로 연 견적(받은 사람이 아직 고치지 않은 동안만). 이 동안은 내 자동 저장·기록을 건드리지 않는다 */
   const shared = useRef<EstimateInput | null>(null);
+  /** 저장돼 있던 견적을 연 그대로인 동안의 입력 — 기록에 "열기만 한 것"으로 남긴다(고치면 새 줄이 되어 비교할 수 있다) */
+  const opened = useRef<EstimateInput | null>(null);
+  /** 이번에 화면을 연 번호(연 시각). 같은 번호·평형·연식의 기록은 한 줄을 갱신한다 */
+  const visit = useRef(0);
 
   useEffect(() => {
     if (initialized.current) return;
     initialized.current = true;
+    visit.current = Date.now();
     // 공유받은 주소면 보낸 사람의 평형·연식·켠 공정·세부 선택 그대로 연다(2026-12-26).
     // 고치기 전까지 주소를 그대로 둬서 새로고침해도 같은 견적이 보인다.
     const fromLink = decodeFromUrl(new URLSearchParams(window.location.search));
@@ -165,7 +134,10 @@ export function useCalculator() {
       const url = new URL(window.location.href);
       url.searchParams.delete('a');
       window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
-    } else if (saved) dispatch({ type: 'LOAD_INPUT', payload: saved });
+    } else if (saved) {
+      opened.current = saved;
+      dispatch({ type: 'LOAD_INPUT', payload: saved });
+    }
   }, []);
 
   useEffect(() => {
@@ -180,7 +152,9 @@ export function useCalculator() {
       window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
     }
     saveInput(state.input);
-    saveHistory(state.output, state.input);
+    // [초기화]를 누른 뒤에 만드는 것은 새 견적이다 — 지우기 전 견적이 기록에 남게 번호를 새로 딴다
+    if (state.input.basic.area === 0) visit.current = Date.now();
+    saveToHistory(state.input, state.output, state.input === opened.current ? undefined : visit.current);
   }, [state.input, state.output]);
 
   return { state, dispatch };
