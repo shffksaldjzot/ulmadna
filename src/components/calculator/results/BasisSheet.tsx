@@ -28,7 +28,7 @@ export default function BasisSheet({ onClose, area }: { onClose: () => void; are
   const c = pricebook.meta.counts;
   const row = 'flex items-center justify-between h-9 text-[13px]';
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40" onClick={onClose}>
+    <div className="fixed inset-0 z-50 m-0! flex items-end sm:items-center justify-center bg-black/40" onClick={onClose}>
       <div
         className="bg-white w-full max-w-lg max-h-[85vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl p-5 space-y-4"
         onClick={e => e.stopPropagation()}
