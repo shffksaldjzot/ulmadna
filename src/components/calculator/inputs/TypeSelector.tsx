@@ -7,7 +7,7 @@ import type { HousingType } from '@/types/calculator';
 //   값 이름은 그대로 under10 / over20(예전 ten20 저장분은 over20 으로 열린다 — calc-v2/migrate.ts normalizeHousing).
 const OPTIONS: { value: HousingType; label: string; desc: string }[] = [
   { value: 'under10', label: '10년 미만', desc: '철거·창호·설비 빼고' },
-  { value: 'over20', label: '10년 이상', desc: '전체 공정' },
+  { value: 'over20', label: '10년 이상', desc: '철거·창호·설비 포함' },
 ];
 
 interface TypeSelectorProps {

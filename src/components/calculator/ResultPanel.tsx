@@ -59,7 +59,7 @@ export default function ResultPanel({ input, output }: ResultPanelProps) {
 
   return (
     // data-dwell: 홈 계산기 구역별 머문 시간(DwellTracker) — 결과 쪽 전체를 한 구역으로 센다
-    <div className="bg-cream/50 p-4 lg:p-6 space-y-4" data-dwell="result" data-dwell-title="결과">
+    <div className="bg-cream/50 p-4 lg:p-6 lg:h-full space-y-4" data-dwell="result" data-dwell-title="결과">
       {/* 빈 상태 안내 */}
       {isEmpty && (
         <div className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 text-center">
@@ -94,8 +94,9 @@ export default function ResultPanel({ input, output }: ResultPanelProps) {
       )}
 
       {/* 견적 카드
-          * id="result-card": 하단 고정바 숨김 판정용 IntersectionObserver 타겟 (v2 명세 §7.2) */}
-      {!isEmpty && <div id="result-card" className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+          * id="result-card": 하단 고정바 숨김 판정용 IntersectionObserver 타겟 (v2 명세 §7.2)
+          * PC: 공정을 만지는 동안 상단바(PC 65px) 바로 아래에 붙어 따라온다(2026-12-28). 아래 카드들은 이 카드 뒤로 지나간다 */}
+      {!isEmpty && <div id="result-card" className="lg:sticky lg:top-[65px] lg:z-10 bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
         <p className="text-xs text-gray-400 mb-3">
           {input.basic.area}평 · {HOUSING_LABELS[input.basic.housingType]}
         </p>

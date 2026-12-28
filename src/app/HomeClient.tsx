@@ -93,7 +93,8 @@ export default function HomeClient({
           여백만 걷어낸다(아래 InputPanel.tsx의 lg:m-2 제거와 짝) — Container의 padding이
           곧 카드 바깥 가장자리가 되도록. */}
       {/* id="calc": 블로그 예산 칸 "세부 항목까지 조정하기"(/?a=34#calc)가 계산기로 바로 내려오게(2026-12-22) */}
-      <main id="calc" className="bg-white overflow-hidden scroll-mt-[52px]">
+      {/* PC 는 overflow-clip(2026-12-28): overflow-hidden 은 스크롤 상자를 만들어 안쪽 합계 카드의 sticky 를 막는다. 넘친 것을 자르는 모양은 같다 */}
+      <main id="calc" className="bg-white overflow-hidden lg:overflow-clip scroll-mt-[52px]">
         <Container>
           {/* 견적 계산기 제목 — 타일 제목과 같은 정렬, 글자 단계만 새 정본(t-section) 적용 */}
           <div className="w-full lg:w-[58%] pt-2 pb-1">
@@ -106,8 +107,9 @@ export default function HomeClient({
               <InputPanel input={state.input} output={state.output} dispatch={dispatch} />
             </div>
 
-            {/* 우측: 결과 패널 — 고정 너비, sticky */}
-            <div className="w-full lg:w-[42%] min-w-0 overflow-hidden lg:sticky lg:top-[52px] lg:h-[calc(100vh-52px)] lg:overflow-y-auto">
+            {/* 우측: 결과 패널 — 고정 너비. 따라오는 것은 이 칸 전체가 아니라 합계 카드(#result-card)만이다(2026-12-28).
+                칸 높이는 왼쪽 공정 목록과 같게 늘어나서, 맨 아래 공정까지 카드가 따라 내려간다 */}
+            <div className="w-full lg:w-[42%] min-w-0 overflow-hidden lg:overflow-visible">
               <ResultPanel input={state.input} output={state.output} dispatch={dispatch} />
             </div>
           </div>

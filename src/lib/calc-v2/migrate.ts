@@ -182,7 +182,7 @@ export function sanitizeV5(raw: EstimateInput): EstimateInput {
         if (typeof v === 'boolean') extras[x.id] = v;
       }
       const choice = st?.choice && g.choice?.options.some(o => o.id === st.choice) ? st.choice : undefined;
-      return { id: g.id, enabled: !!st?.enabled, ...(choice ? { choice } : {}), qty, extras };
+      return { id: g.id, enabled: !!st?.enabled, ...(choice ? { choice } : {}), qty, extras, ...(st?.touched ? { touched: true as const } : {}) };
     }),
   };
 }

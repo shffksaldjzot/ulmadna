@@ -65,8 +65,9 @@ export default function InputPanel({ input, output, dispatch }: InputPanelProps)
           </div>
         </div>
 
-        {/* Step 02 + 모두 펼치기/접기 */}
-        <div>
+        {/* Step 02 + 모두 펼치기/접기
+            평형이 정해지기 전에는 숨긴다(2026-12-28) — 평형 0 으로 계산된 틀린 금액이 보이지 않게 */}
+        <div className={input.basic.area > 0 ? '' : 'hidden'}>
           <div className="flex items-center justify-between mb-4 lg:mb-6">
             <div className="flex items-center gap-2">
               <span className="text-[10px] text-gold tracking-widest font-medium">Step 02.</span>

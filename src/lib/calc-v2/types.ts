@@ -179,6 +179,8 @@ export interface GroupState {
   qty: Record<string, number>;
   /** 사용자가 직접 켜고 끈 세부 항목만 들어 있다. 없으면 항목의 기본값 */
   extras: Record<string, boolean>;
+  /** 연식이 켜고 끄는 묶음(철거·창호·설비)을 사용자가 직접 만졌다는 표시 — 연식을 바꿔도 그대로 둔다(2026-12-28) */
+  touched?: true;
 }
 
 export interface EstimateInput {

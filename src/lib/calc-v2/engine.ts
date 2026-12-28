@@ -274,10 +274,41 @@ export function applyArea(input: EstimateInput, area: number): EstimateInput {
   return input.basic.area === 0 && area > 0 ? enableDefaultGroups(next) : next;
 }
 
-/** 연식 바꾸기 — 평형을 이미 골랐으면 기본 켜짐 묶음을 다시 맞춘다 */
+/** 연식에 따라 기본 켜짐이 달라지는 묶음인가(지금 단가표에서는 철거·창호·배관·설비 셋) */
+export function dependsOnHousing(groupId: string): boolean {
+  const on = pricebook.groups.find(g => g.id === groupId)?.defaultOn;
+  return !!on && on.under10 !== on.over20;
+}
+
+/**
+ * 연식 바꾸기 — 연식이 좌우하는 묶음 가운데 사용자가 손대지 않은 것만 새 연식의 기본값으로 맞춘다(2026-12-28).
+ * 나머지 묶음과 세부 선택은 그대로 둔다. 손댄 것 = 직접 만진 표시(touched)가 있거나,
+ * 표시가 없어도(예전 저장분·공유 주소) 지금 상태가 이 연식의 기본값과 다른 것.
+ */
 export function applyHousingType(input: EstimateInput, housingType: HousingType): EstimateInput {
-  if (input.basic.area <= 0) return { ...input, basic: { ...input.basic, housingType } };
-  return enableDefaultGroups(input, housingType);
+  const basic = { ...input.basic, housingType };
+  if (input.basic.area <= 0) return { ...input, basic };
+  return {
+    ...input,
+    basic,
+    groups: input.groups.map(st => {
+      const g = pricebook.groups.find(x => x.id === st.id);
+      if (!g || !dependsOnHousing(st.id) || st.touched) return st;
+      // 표시를 남겨야 연식을 되돌렸을 때도 직접 고친 것으로 남는다
+      if (st.enabled !== g.defaultOn[input.basic.housingType]) return { ...st, touched: true as const };
+      return { ...st, enabled: g.defaultOn[housingType] };
+    }),
+  };
+}
+
+/** 사용자가 직접 만졌다는 표시를 단다. 연식과 상관없는 묶음은 원래 바뀌지 않으므로 달지 않는다 */
+function touch(st: GroupState): GroupState {
+  return dependsOnHousing(st.id) ? { ...st, touched: true } : st;
+}
+
+/** 세부 선택을 고쳤을 때 — 꺼진 묶음은 뺀다(설비가 꺼진 채 욕실 안에서 "욕실 방수"를 만진 것은 설비를 만진 것이 아니다) */
+function touchIfOn(st: GroupState): GroupState {
+  return st.enabled ? touch(st) : st;
 }
 
 function mapGroup(input: EstimateInput, groupId: string, fn: (st: GroupState) => GroupState): EstimateInput {
@@ -285,19 +316,19 @@ function mapGroup(input: EstimateInput, groupId: string, fn: (st: GroupState) =>
 }
 
 export function toggleGroup(input: EstimateInput, groupId: string): EstimateInput {
-  return mapGroup(input, groupId, st => ({ ...st, enabled: !st.enabled }));
+  return mapGroup(input, groupId, st => touch({ ...st, enabled: !st.enabled }));
 }
 
 export function setChoice(input: EstimateInput, groupId: string, choice: string): EstimateInput {
-  return mapGroup(input, groupId, st => ({ ...st, choice }));
+  return mapGroup(input, groupId, st => touchIfOn({ ...st, choice }));
 }
 
 export function setQty(input: EstimateInput, groupId: string, qtyId: string, value: number): EstimateInput {
-  return mapGroup(input, groupId, st => ({ ...st, qty: { ...st.qty, [qtyId]: value } }));
+  return mapGroup(input, groupId, st => touchIfOn({ ...st, qty: { ...st.qty, [qtyId]: value } }));
 }
 
 export function setExtra(input: EstimateInput, groupId: string, extraId: string, on: boolean): EstimateInput {
-  return mapGroup(input, groupId, st => ({ ...st, extras: { ...st.extras, [extraId]: on } }));
+  return mapGroup(input, groupId, st => touchIfOn({ ...st, extras: { ...st.extras, [extraId]: on } }));
 }
 
 export { pricebook, validation };

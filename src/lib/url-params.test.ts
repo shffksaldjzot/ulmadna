@@ -12,9 +12,11 @@ const read = (q: string) => decodeFromUrl(new URLSearchParams(q));
 const roundTrip = (input: EstimateInput) => decodeFromUrl(new URL(withShareUtm(encodeToUrl(input), 'kakao', 'home')).searchParams);
 const onIds = (i: EstimateInput | null) => i!.groups.filter((g) => g.enabled).map((g) => g.id);
 const start = (area = 34) => applyArea(createDefaultInput(), area);
+/** 직접 만졌다는 표시(touched)는 보낸 사람 화면에서만 쓰는 값이라 주소에 담지 않는다 */
+const plain = (i: EstimateInput): EstimateInput => ({ ...i, groups: i.groups.map((g) => { const c = { ...g }; delete c.touched; return c; }) });
 const same = (input: EstimateInput) => {
   const got = roundTrip(input)!;
-  expect(got).toEqual(input);
+  expect(got).toEqual(plain(input));
   expect(calculate(got)).toEqual(calculate(input));
 };
 
