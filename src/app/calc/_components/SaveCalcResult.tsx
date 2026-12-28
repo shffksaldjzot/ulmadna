@@ -23,6 +23,7 @@ import { FabSaveContext } from '@/components/v1/Fab';
 import { IconChevronRight } from '@/components/v1/icons';
 import Toast, { showToast } from '@/components/v1/Toast';
 import { trackBh } from '@/lib/behavior';
+import { postEstimate } from '@/lib/saveEstimate';
 import { isSavedCalcInput, type SavedCalcInput, type SavedCalcProcess } from '@/lib/v1/savedCalc';
 
 /** 로그인하고 돌아왔을 때 이어서 저장할 결과의 d 값을 잠깐 적어 두는 자리(이 탭에서만) */
@@ -76,21 +77,17 @@ export default function SaveCalcResult({ process, d, title, summary, cost, pyeon
         basic: { area: pyeong ?? 0, housingType: '' },
       };
       const output = { total: cost.mid, perPyeong: pyeong ? Math.round(cost.mid / pyeong) : 0 };
-      const res = await fetch('/api/estimates', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title, input, output }),
-      });
-      if (res.status === 401) {
+      // 10개가 찼으면 무엇이 지워지는지 먼저 물어본다(lib/saveEstimate.ts, 2026-12-28)
+      const r = await postEstimate({ title, input, output });
+      if (r.status === 'login') {
         goLogin();
         return;
       }
-      const row = res.ok ? await res.json().catch(() => null) : null;
-      if (!row?.id) {
-        showToast(setToast, '저장하지 못했어요');
+      if (r.status !== 'saved') {
+        if (r.status === 'failed') showToast(setToast, '저장하지 못했어요');
         return;
       }
-      setSavedId(String(row.id));
+      setSavedId(r.id);
       trackBh('calc_cta_click', { process, place: 'calc_result', target: 'save_done' });
       showToast(setToast, '저장했어요');
     } catch {

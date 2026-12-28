@@ -11,6 +11,12 @@ function getAdminClientOrThrow() {
   return getSupabaseAdmin();
 }
 
+/** DB 오류는 서버 기록에만 남기고, 화면에는 영어 오류문 대신 한 줄만 준다 */
+function dbError(where: string, error: { message: string }) {
+  console.error(`[estimates][${where}]`, error.message);
+  return NextResponse.json({ error: '잠시 뒤 다시 해 주세요' }, { status: 500 });
+}
+
 export async function GET() {
   const session = await auth();
   if (!session?.user?.id) {
@@ -33,9 +39,7 @@ export async function GET() {
     .order('created_at', { ascending: false })
     .limit(MAX_ESTIMATES);
 
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
-  }
+  if (error) return dbError('GET', error);
 
   return NextResponse.json(data);
 }
@@ -54,28 +58,24 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'DB 연결 설정 오류 (SUPABASE_SERVICE_ROLE_KEY 확인 필요)' }, { status: 500 });
   }
 
-  const body = await req.json();
+  const body = await req.json().catch(() => null);
+  if (!body?.input || typeof body.output?.total !== 'number') {
+    return NextResponse.json({ error: '저장할 견적이 없어요' }, { status: 400 });
+  }
   const userId = session.user.id;
 
-  // 10건 초과 체크 → 가장 오래된 것 삭제 (본인 것만, user_id 필터 필수)
-  const { count } = await supabase
+  // 10개가 찼으면 말없이 지우지 않는다(2026-12-28) — 가장 오래된 것이 무엇인지 돌려주고(409),
+  // 화면이 물어본 뒤 replaceId 로 그 견적을 짚어 다시 보낼 때만 바꿔 저장한다
+  const { data: mine, error: listError } = await supabase
     .from('saved_estimates')
-    .select('*', { count: 'exact', head: true })
-    .eq('user_id', userId);
+    .select('id, title, created_at')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: true });
+  if (listError) return dbError('POST', listError);
 
-  if (count !== null && count >= MAX_ESTIMATES) {
-    const { data: oldest } = await supabase
-      .from('saved_estimates')
-      .select('id')
-      .eq('user_id', userId)
-      .order('created_at', { ascending: true })
-      .limit(1)
-      .single();
-
-    if (oldest) {
-      // 삭제할 때도 user_id를 한 번 더 걸어서 이중 방어(설계상 이미 본인 것만 조회됐지만 안전하게)
-      await supabase.from('saved_estimates').delete().eq('id', oldest.id).eq('user_id', userId);
-    }
+  const oldest = mine.length >= MAX_ESTIMATES ? mine[0] : null;
+  if (oldest && body.replaceId !== oldest.id) {
+    return NextResponse.json({ error: `저장은 ${MAX_ESTIMATES}개까지예요`, max: MAX_ESTIMATES, oldest }, { status: 409 });
   }
 
   const { data, error } = await supabase
@@ -84,6 +84,7 @@ export async function POST(req: Request) {
       user_id: userId,
       title: body.title || '내 견적',
       input: body.input,
+      // total·perPyeong·subtotal 은 공급가(부가세 별도) — 예전 저장분과 같은 뜻이다. 부가세는 보여 줄 때 더한다(calc-v2/vat.ts)
       output: {
         total: body.output.total,
         perPyeong: body.output.perPyeong,
@@ -94,8 +95,12 @@ export async function POST(req: Request) {
     .select()
     .single();
 
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  if (error) return dbError('POST', error);
+
+  // 새 견적이 들어간 뒤에 지운다 — 넣기가 실패해 옛 것만 사라지는 일이 없게. 본인 것만(user_id) 지운다
+  if (oldest) {
+    const { error: delError } = await supabase.from('saved_estimates').delete().eq('id', oldest.id).eq('user_id', userId);
+    if (delError) console.error('[estimates][POST] 오래된 견적 삭제 실패:', delError.message);
   }
 
   return NextResponse.json(data);
@@ -128,9 +133,7 @@ export async function DELETE(req: Request) {
     .eq('id', id)
     .eq('user_id', session.user.id);
 
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
-  }
+  if (error) return dbError('DELETE', error);
 
   return NextResponse.json({ success: true });
 }

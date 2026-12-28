@@ -193,6 +193,7 @@ export default function ResultPanel({ input, output }: ResultPanelProps) {
             output={output}
             title={title}
             onTitleRequired={() => titleInputRef.current?.focus()}
+            onTitleRestored={setTitle}
           />
         </div>
       )}
