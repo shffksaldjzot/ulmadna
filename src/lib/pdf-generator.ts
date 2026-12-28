@@ -190,6 +190,11 @@ export async function generatePdf(input: CalculatorInput, output: CalculatorOutp
   const container = document.createElement('div');
   container.id = '__pdf_root';
   container.style.cssText = 'position:fixed;left:-9999px;top:0;z-index:-1;';
+  // html2canvas 는 글자 높이를 문서에 잠깐 붙인 1px 그림으로 잰다. 사이트 공통 규칙(img 는 블록)이 걸리면
+  // 잘못 재서 글자가 줄 아래로 처지므로, 그 그림에만 원래 규칙을 돌려준다(다른 그림에는 영향 없음)
+  const metricsFix = document.createElement('style');
+  metricsFix.textContent = 'body > div > img[src^="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP"]{display:inline !important}';
+  container.appendChild(metricsFix);
   document.body.appendChild(container);
 
   /** 한 쪽(또는 높이를 재는 긴 종이) */
