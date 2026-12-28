@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { withShareUtm, type ShareCampaign } from "@/lib/share-utm";
 import { trackShare, type ShareMethod } from "@/lib/share-track";
+import { getKakaoShare, loadKakaoShare } from "@/lib/kakao-sdk";
 
 // 카카오 SDK 최소 타입 (window.Kakao)
 type KakaoSDK = {
@@ -26,40 +27,23 @@ declare global {
 export function useKakaoShare({ url, title, description, image, campaign = "blog" }: { url: string; title: string; description?: string; image?: string; campaign?: ShareCampaign }) {
   const [ready, setReady] = useState(false);
   useEffect(() => {
-    // 카카오 JS SDK 로드 + 초기화 (키는 공개용 NEXT_PUBLIC)
-    const KEY = process.env.NEXT_PUBLIC_KAKAO_JS_KEY;
-    if (!KEY) return;
-    const init = () => {
-      try {
-        if (window.Kakao && !window.Kakao.isInitialized()) window.Kakao.init(KEY);
-        if (window.Kakao?.isInitialized()) setReady(true);
-      } catch {
-        /* 초기화 실패 시 카톡 버튼만 숨김 */
-      }
+    // 카카오 도구 불러오기·초기화는 lib/kakao-sdk.ts 한 곳에서 한다. 스위치(KAKAO_SHARE_ON)가 꺼져 있거나
+    // 못 불러오면 null 이라 카톡 단추만 안 보인다
+    let alive = true;
+    void loadKakaoShare().then((kakao) => {
+      if (alive && kakao) setReady(true);
+    });
+    return () => {
+      alive = false;
     };
-    if (window.Kakao) {
-      init();
-      return;
-    }
-    // SDK 스크립트가 아직 없으면 주입
-    const existing = document.getElementById("kakao-sdk");
-    if (existing) {
-      existing.addEventListener("load", init);
-      return;
-    }
-    const s = document.createElement("script");
-    s.id = "kakao-sdk";
-    s.src = "https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js";
-    s.crossOrigin = "anonymous";
-    s.onload = init;
-    document.head.appendChild(s);
   }, []);
 
   // 카카오톡 공유 (피드 카드: 제목·설명·썸네일·링크)
   const share = () => {
-    if (!window.Kakao?.Share) return;
+    const kakao = getKakaoShare();
+    if (!kakao) return;
     const link = withShareUtm(url, "kakao", campaign);
-    window.Kakao.Share.sendDefault({
+    kakao.sendDefault({
       objectType: "feed",
       content: {
         title,
