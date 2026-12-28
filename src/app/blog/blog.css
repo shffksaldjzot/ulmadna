@@ -680,6 +680,7 @@
 .nx-budget{background:var(--card);border:1px solid var(--beige-200);border-radius:14px;padding:16px;}
 .nx-budget-head{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:800;color:var(--brown-700);}
 .nx-budget-head svg{color:var(--accent);}
+.nx-budget-vat{margin-left:auto;font-size:12.5px;font-weight:500;color:var(--ink-2);}
 .nx-chips{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:12px;}
 .nx-chip{height:40px;border-radius:10px;border:1.5px solid var(--beige-200);background:var(--card);color:var(--brown-700);
   font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;padding:0;}
