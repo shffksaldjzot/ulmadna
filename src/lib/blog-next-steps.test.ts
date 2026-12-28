@@ -13,6 +13,7 @@ import {
   splitSlots,
 } from './blog-next-steps';
 import { applyArea, calculate, createDefaultInput, pricebook } from './calc-v2/engine';
+import { costRowsMan } from './calc-v2/vat';
 import { areaFromQuery, PRESET_AREAS } from './calc-v2/areas';
 import { publishedPages } from './sise/data';
 
@@ -24,12 +25,13 @@ describe('예산 칸 숫자 = 홈 계산기 같은 평형 기본 상태', () => 
     it(`${pyeong}평`, () => {
       const home = calculate(applyArea(createDefaultInput(), pyeong));
       const box = budgetFor(pyeong);
-      // 결과 카드 큰 숫자(만원 반올림)와 같다
-      expect(box.totalMan).toBe(Math.round(home.total / 10000));
+      // 결과 카드 큰 숫자(부가세 포함, 만원 반올림)·내역 줄과 같다
+      const card = costRowsMan(home);
+      expect(box.totalMan).toBe(Math.round(home.totalWithVat / 10000));
+      expect([box.overheadMan, box.vatMan, box.totalMan]).toEqual([card.overhead, card.vat, card.total]);
       // 묶음 줄 = 홈 "공정별 비용 비중" 줄(이름·순서·금액)
       expect(box.lines.map((l) => [l.id, l.name])).toEqual(home.processes.map((p) => [p.id, p.name]));
       expect(box.lines.map((l) => l.man)).toEqual(home.processes.map((p) => Math.round(p.amount / 10000)));
-      expect(box.overheadMan).toBe(Math.round(home.overhead / 10000));
       // 금액 큰 순
       for (let i = 1; i < box.lines.length; i++) expect(box.lines[i - 1].man).toBeGreaterThanOrEqual(box.lines[i].man);
     });

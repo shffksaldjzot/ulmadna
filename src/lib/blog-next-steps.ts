@@ -19,6 +19,7 @@
 
 import { applyArea, calculate, createDefaultInput, pricebook } from "@/lib/calc-v2/engine";
 import { PRESET_AREAS } from "@/lib/calc-v2/areas";
+import { costRowsMan, toMan } from "@/lib/calc-v2/vat";
 
 /** 길잡이 띠 한 걸음 */
 export interface PathStep {
@@ -540,14 +541,14 @@ export interface BudgetLine {
 export interface BudgetForArea {
   area: number;
   lines: BudgetLine[];
-  /** 공과잡비·이윤 등(만원) */
+  /** 공과잡비·이윤 등(만원) — 홈 계산기 결과 카드 내역 줄과 같은 값 */
   overheadMan: number;
   overheadRate: number;
-  /** 예상 금액(만원, 부가세 별도) — 홈 계산기 결과 카드 큰 숫자와 같은 값 */
+  /** 부가세(만원) — 홈 계산기 결과 카드 내역 줄과 같은 값 */
+  vatMan: number;
+  /** 예상 금액(만원, 부가세 포함 — 2026-12-28) — 홈 계산기 결과 카드 큰 숫자와 같은 값 */
   totalMan: number;
 }
-
-const toMan = (v: number) => Math.round(v / 10000);
 
 /**
  * 평형 하나의 "홈 계산기 기본 상태" 숫자.
@@ -556,12 +557,15 @@ const toMan = (v: number) => Math.round(v / 10000);
 export function budgetFor(area: number): BudgetForArea {
   const out = calculate(applyArea(createDefaultInput(), area));
   const icons = new Map(pricebook.groups.map((g) => [g.id, g.icon]));
+  // 합계·공과잡비·부가세는 홈 결과 카드와 같은 함수로 만든다. 묶음 줄은 홈처럼 부가세 전 금액
+  const cost = costRowsMan(out);
   return {
     area,
     lines: out.processes.map((p) => ({ id: p.id, name: p.name, icon: icons.get(p.id) ?? "doc", man: toMan(p.amount) })),
-    overheadMan: toMan(out.overhead),
+    overheadMan: cost.overhead,
     overheadRate: out.overheadRate,
-    totalMan: toMan(out.total),
+    vatMan: cost.vat,
+    totalMan: cost.total,
   };
 }
 
