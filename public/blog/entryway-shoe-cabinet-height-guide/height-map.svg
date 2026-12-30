@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 640" width="720" height="640" font-family="'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif" role="img" aria-label="현관 바닥부터 잰 신발장 높이 기준: 하부 띄움 20~30cm, 벤치 40~45cm, 우산 봉 약 85cm, 일괄소등 스위치 110~120cm">
+  <rect width="720" height="640" fill="#FBF8F4"/>
+  <text x="360" y="44" text-anchor="middle" font-size="28" font-weight="700" fill="#2B2622">현관 바닥에서 잰 높이</text>
+  <!-- cabinet: floor y=580, 1cm = 4px -->
+  <rect x="60" y="80" width="220" height="400" fill="#EFE6DA" stroke="#8A7A6A" stroke-width="3"/>
+  <line x1="170" y1="80" x2="170" y2="480" stroke="#8A7A6A" stroke-width="2"/>
+  <rect x="156" y="260" width="5" height="50" fill="#8A7A6A"/>
+  <rect x="179" y="260" width="5" height="50" fill="#8A7A6A"/>
+  <line x1="30" y1="580" x2="690" y2="580" stroke="#2B2622" stroke-width="4"/>
+  <text x="60" y="612" font-size="22" fill="#6B5F55">바닥 0cm</text>
+  <!-- switch 110~120 -->
+  <rect x="290" y="100" width="40" height="40" fill="#C8663F" opacity="0.35"/>
+  <line x1="330" y1="120" x2="356" y2="120" stroke="#C8663F" stroke-width="3"/>
+  <text x="366" y="116" font-size="26" font-weight="700" fill="#2B2622">110~120cm</text>
+  <text x="366" y="146" font-size="22" fill="#6B5F55">일괄소등 스위치</text>
+  <!-- umbrella bar 85 -->
+  <line x1="290" y1="240" x2="356" y2="240" stroke="#C8663F" stroke-width="3"/>
+  <text x="366" y="236" font-size="26" font-weight="700" fill="#2B2622">약 85cm</text>
+  <text x="366" y="266" font-size="22" fill="#6B5F55">도어 안쪽 우산 봉</text>
+  <!-- bench 40~45 -->
+  <rect x="290" y="400" width="40" height="20" fill="#C8663F" opacity="0.35"/>
+  <line x1="330" y1="410" x2="356" y2="390" stroke="#C8663F" stroke-width="3"/>
+  <text x="366" y="382" font-size="26" font-weight="700" fill="#2B2622">40~45cm</text>
+  <text x="366" y="412" font-size="22" fill="#6B5F55">앉아서 신는 벤치 면</text>
+  <!-- float 20~30 -->
+  <rect x="60" y="460" width="220" height="40" fill="#C8663F" opacity="0.35"/>
+  <line x1="280" y1="480" x2="356" y2="500" stroke="#C8663F" stroke-width="3"/>
+  <text x="366" y="500" font-size="26" font-weight="700" fill="#2B2622">20~30cm</text>
+  <text x="366" y="530" font-size="22" fill="#6B5F55">신발장 밑 띄움 공간</text>
+</svg>
