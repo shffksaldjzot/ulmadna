@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" font-family="Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif" role="img" aria-label="시스템행거 고르는 기준: 폭 600mm 66kg, 800mm 57kg, 1200mm 43kg">
+  <rect width="640" height="400" fill="#faf7f2"/>
+  <text x="320" y="42" text-anchor="middle" font-size="26" font-weight="700" fill="#2b2b2b">폭이 넓을수록 표기 하중은 줄어듭니다</text>
+  <text x="320" y="72" text-anchor="middle" font-size="18" fill="#666">스피드랙 홈던트하우스, 깊이 500mm 표기 기준</text>
+  <line x1="60" y1="330" x2="580" y2="330" stroke="#bbb" stroke-width="2"/>
+  <rect x="100" y="132" width="100" height="198" rx="6" fill="#c0653f"/>
+  <rect x="270" y="159" width="100" height="171" rx="6" fill="#d08a68"/>
+  <rect x="440" y="201" width="100" height="129" rx="6" fill="#e0b096"/>
+  <g font-size="26" font-weight="700" fill="#2b2b2b" text-anchor="middle">
+    <text x="150" y="120">66kg</text>
+    <text x="320" y="147">57kg</text>
+    <text x="490" y="189">43kg</text>
+  </g>
+  <g font-size="20" fill="#444" text-anchor="middle">
+    <text x="150" y="362">폭 600mm</text>
+    <text x="320" y="362">폭 800mm</text>
+    <text x="490" y="362">폭 1,200mm</text>
+  </g>
+</svg>
